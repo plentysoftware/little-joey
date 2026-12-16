@@ -3,6 +3,7 @@
 ## Version
 
 **Released: 0.1.0 (beta), 16 December 2026** (GitHub pre-release `v0.1.0`, three APKs, VERSION_CODE 10: 101 armv7, 102 x86_64, 103 arm64). App ID `org.plentysoftware.littlejoey`. On Plenty Core 0.28.0. Its own F-Droid repo: https://littlejoey.plentysoftware.org/ (fingerprint `35ad9730b55364f48ce48602eb31519b30dea5ba7abdb646788415fb89d772a5`; the repo key is the `FDROID_KEYSTORE` secret, rebuilt by `fdroid-repo.yml` after each Release run). No older releases to delete. **Plenty Connect sync needs Plenty Connect 0.32.0** (released 16 Dec, Rust server: the `littlejoey` collection, log only, the live channel `POST /api/v1/live`, the web page's entry showing nothing of the baby's; the Node draft `joey-connect`, PR #3, closed for the Rust port). An older server answers `unknown-collection` and the app tries again later. Goal: in testing by mid-January 2027.
+- **Plenty Software row (17 Dec):** Settings › Help's Plenty Software row opens plentysoftware.org (it only logged "not here yet"); `rust` 52d0f17, Build 49861750201 green. Core's `housekeeping-core` makes it work without the case (`Tapped::Open`); add `Tapped::Open(url) => phone.open_link(&url)` when this app takes that Core. Reaches `main` at the next update.
 
 ## Part A (laptop, 16 Dec 2026)
 
