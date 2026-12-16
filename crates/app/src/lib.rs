@@ -70,6 +70,10 @@ pub trait AppPhone: Phone {
     fn secure_screen(&self, _on: bool) {}
     /// Asks for a permission (`notifications`).
     fn ask(&self, _permission: &str) {}
+    /// Writes a backup into the folder the person picked (its address).
+    fn backup_to_folder(&self, _k: &Kept, _tree: &str) -> Result<(), String> {
+        Ok(())
+    }
     /// Notifications are allowed.
     fn notifications_allowed(&self) -> bool {
         true

@@ -172,6 +172,9 @@ impl crate::AppPhone for Android<'static> {
                 plenty_shell::permission::ask(self.0, &[plenty_shell::permission::NOTIFICATIONS]);
         }
     }
+    fn backup_to_folder(&self, k: &Kept, tree: &str) -> Result<(), String> {
+        backup_to_tree(self.0, k, tree)
+    }
     fn notifications_allowed(&self) -> bool {
         plenty_shell::notify::allowed(self.0)
     }
