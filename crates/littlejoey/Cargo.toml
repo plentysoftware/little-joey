@@ -1,0 +1,16 @@
+[package]
+name = "littlejoey"
+description = "Little Joey's engine: children and their entries, running timers (start and paused spans, sides), days and totals, ages and corrected age, night look's rule, the milk stash, nudges and quiet hours, night shifts, Already logged, who may do what (log only), Last 24 hours, growth bands from the WHO standards, settings and what stays on the phone, CSV rows and Baby Buddy both ways, and the words"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+jiff = { version = "0.2", default-features = false, features = ["std", "tzdb-bundle-always"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+csv = "1"
+plenty-model = { path = "../../plenty-core/crates/plenty-model" }
+
+[lints]
+workspace = true
