@@ -282,6 +282,39 @@ pub fn form(id: &str, child: Option<&Child>) -> Form {
                 time_field(),
             ],
         ),
+        "nappy" => (
+            "lj_nappy",
+            vec![
+                choice(
+                    "wet",
+                    "lj_how_wet",
+                    &[
+                        ("none", "lj_wet_none"),
+                        ("bit", "lj_wet_bit"),
+                        ("normal", "lj_wet_normal"),
+                        ("heavy", "lj_wet_heavy"),
+                    ],
+                    "normal",
+                ),
+                f("dirty", "lj_dirty", FieldKind::Switch, ""),
+                choice(
+                    "colour",
+                    "lj_nappy_colour",
+                    &[
+                        ("", "lj_colour_not_noted"),
+                        ("yellow", "lj_colour_yellow"),
+                        ("green", "lj_colour_green"),
+                        ("brown", "lj_colour_brown"),
+                        ("dark", "lj_colour_dark"),
+                    ],
+                    "",
+                ),
+                f("rash", "lj_rash", FieldKind::Switch, ""),
+                f("cream", "lj_cream_on", FieldKind::Switch, ""),
+                time_field(),
+                note_field(),
+            ],
+        ),
         "stash" => (
             "lj_add_stash",
             vec![
@@ -555,6 +588,22 @@ pub fn save(
             e.extra
                 .insert("liked".into(), serde_json::Value::Bool(on(a, "liked")));
         }
+        "nappy" => {
+            e.kind = EntryType::Nappy;
+            e.wet = Some(match a.get("wet").map(String::as_str) {
+                Some("none") => crate::model::Wet::None,
+                Some("bit") => crate::model::Wet::Bit,
+                Some("heavy") => crate::model::Wet::Heavy,
+                _ => crate::model::Wet::Normal,
+            });
+            e.dirty = Some(on(a, "dirty"));
+            e.colour = text(a, "colour");
+            for k in ["rash", "cream"] {
+                if on(a, k) {
+                    e.extra.insert(k.into(), serde_json::Value::Bool(true));
+                }
+            }
+        }
         "tummy" => {
             e.kind = EntryType::Tummy;
             let m = num(a, "minutes", 1.0, 240.0)?.ok_or_else(|| w("lj_fill_in"))?;
@@ -761,6 +810,7 @@ mod tests {
             "pump",
             "solids",
             "tummy",
+            "nappy",
             "stash",
             "stock",
             "info",
@@ -924,6 +974,38 @@ mod tests {
             panic!()
         };
         assert_eq!(e.kind, EntryType::Potty);
+    }
+
+    #[test]
+    fn nappy_details_keep_how_wet_colour_rash_and_cream() {
+        let c = Child {
+            id: "c1".into(),
+            ..Child::default()
+        };
+        let s = save(
+            "nappy",
+            &ans(&[
+                ("wet", "heavy"),
+                ("dirty", "on"),
+                ("colour", "green"),
+                ("rash", "on"),
+            ]),
+            &c,
+            &Who::default(),
+            0,
+            &tz(),
+            &crate::stash::UseBy::default(),
+        )
+        .unwrap();
+        let Record::Entry(e) = &s.records[0].1 else {
+            panic!()
+        };
+        assert_eq!(e.kind, EntryType::Nappy);
+        assert_eq!(e.wet, Some(crate::model::Wet::Heavy));
+        assert_eq!(e.dirty, Some(true));
+        assert_eq!(e.colour.as_deref(), Some("green"));
+        assert_eq!(e.extra.get("rash"), Some(&serde_json::Value::Bool(true)));
+        assert!(e.extra.get("cream").is_none());
     }
 
     #[test]

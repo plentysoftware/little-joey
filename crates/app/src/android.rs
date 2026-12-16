@@ -172,6 +172,9 @@ impl crate::AppPhone for Android<'static> {
                 plenty_shell::permission::ask(self.0, &[plenty_shell::permission::NOTIFICATIONS]);
         }
     }
+    fn notifications_allowed(&self) -> bool {
+        plenty_shell::notify::allowed(self.0)
+    }
     fn country(&self) -> String {
         plenty_shell::phone::country(self.0).unwrap_or_else(|| "AU".into())
     }

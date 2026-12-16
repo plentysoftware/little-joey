@@ -175,7 +175,11 @@ pub fn more(b: &Book, child: &Child) -> Vec<Item> {
         Kind::Row,
         "page:last24",
         &w("lj_last_24"),
-        &fill("lj_n_feeds", &[&s.feeds.to_string()]),
+        &if s.feeds == 1 {
+            w("lj_n_feeds_one")
+        } else {
+            fill("lj_n_feeds", &[&s.feeds.to_string()])
+        },
         "",
     ));
     if on.parents {
@@ -300,7 +304,11 @@ pub fn page(b: &Book, id: &str, child: &Child, chip: usize) -> Page {
                 Kind::Big,
                 "",
                 &w("lj_feeds_word"),
-                &format!("{last} · {}", fill("lj_n_ml", &[&s.bottle_ml.to_string()])),
+                &if s.bottle_ml > 0 {
+                    format!("{last} · {}", fill("lj_n_ml", &[&s.bottle_ml.to_string()]))
+                } else {
+                    last
+                },
                 &s.feeds.to_string(),
             ));
             let wet = s

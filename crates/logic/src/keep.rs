@@ -74,6 +74,46 @@ impl State {
     }
 }
 
+/// Plenty Connect's own small file (`littlejoey-sync.json`): when the last sync worked, the last problem in plain
+/// words, and how often to sync. Only the sync job and the Plenty Connect page write it, so it never undoes the rest
+/// of what's kept (the job keeps its own copy of it).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct SyncInfo {
+    /// When the last sync worked (ms since 1970), 0 for never.
+    pub last: i64,
+    /// What went wrong the last time, or "".
+    pub problem: String,
+    /// Minutes between syncs (0: the usual 15).
+    pub minutes: i64,
+}
+
+impl SyncInfo {
+    /// Reads the file in `dir` (nothing yet: all empty).
+    pub fn read(dir: &Path) -> SyncInfo {
+        let v: Value = std::fs::read_to_string(dir.join("littlejoey-sync.json"))
+            .ok()
+            .and_then(|t| serde_json::from_str(&t).ok())
+            .unwrap_or(Value::Null);
+        SyncInfo {
+            last: v.get("last").and_then(Value::as_i64).unwrap_or(0),
+            problem: v
+                .get("problem")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string(),
+            minutes: v.get("minutes").and_then(Value::as_i64).unwrap_or(0),
+        }
+    }
+
+    /// Changes the file in `dir`: reads it fresh, lets `f` change it, writes it.
+    pub fn change(dir: &Path, f: impl FnOnce(&mut SyncInfo)) {
+        let mut i = SyncInfo::read(dir);
+        f(&mut i);
+        let v = json!({"last": i.last, "problem": i.problem, "minutes": i.minutes});
+        let _ = std::fs::write(dir.join("littlejoey-sync.json"), v.to_string());
+    }
+}
+
 /// Everything kept, open.
 pub struct Kept {
     /// The store.
@@ -90,6 +130,11 @@ pub struct Kept {
 pub struct Problem(pub String);
 
 impl Kept {
+    /// The folder everything is kept in.
+    pub fn dir(&self) -> &Path {
+        &self.dir
+    }
+
     /// Opens (or makes) what's kept in `dir`.
     pub fn open(dir: &Path) -> Result<Kept, Problem> {
         std::fs::create_dir_all(dir).map_err(|e| Problem(e.to_string()))?;

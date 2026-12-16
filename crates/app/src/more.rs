@@ -5,8 +5,9 @@ use std::collections::HashMap;
 
 use littlejoey::forms::FieldKind;
 use littlejoey::model::{Child, Record};
+use littlejoey_logic::phone::jobs;
 use littlejoey_logic::{act, data, fill, w};
-use plenty_ui::settings::{Page, Row, Value};
+use plenty_ui::settings::{Page, Row, Section, Value};
 use slint::{ComponentHandle, SharedString};
 
 use crate::{
@@ -43,8 +44,10 @@ fn me(st: &mut Ui, phone: &dyn AppPhone) -> String {
 }
 
 fn people(st: &Ui, phone: &dyn AppPhone) -> Vec<(String, String)> {
+    let joined = phone.client().is_some_and(|c| c.is_joined());
     let mut v = phone.client().map(|c| c.people()).unwrap_or_default();
-    if v.is_empty() {
+    // on this phone alone, just the one person; joined, only who the server says
+    if v.is_empty() && !joined {
         v.push((st.k.state.me.clone(), st.k.state.my_name.clone()));
     }
     v
@@ -204,6 +207,7 @@ pub fn asked(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, yes: bool) {
             st.more.pages.pop();
             show_page(win, st, phone);
         }
+        (d, true) if d == "leave_one" || d == "leave_all" => leave(win, phone, d == "leave_all"),
         ("form", true) => save_form(win, st, phone),
         ("form", false) => {
             st.more.form = None;
@@ -1039,4 +1043,165 @@ pub fn opened(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, place: &str) 
 pub fn child_page(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, c: &Child) {
     st.more.pages = vec![(format!("child:{}", c.id), 0)];
     show_page(win, st, phone);
+}
+
+/// "Disconnect this app" and "Disconnect all Plenty apps": asks first.
+pub fn leave_ask(win: &JoeyWindow, st: &mut Ui, all: bool) {
+    let (title, text) = if all {
+        (
+            w("plenty_connect_leave_all"),
+            w("plenty_connect_leave_all_info"),
+        )
+    } else {
+        (
+            w("plenty_connect_leave"),
+            w("plenty_connect_leave_one_confirm").replace("%1$s", &w("plenty_connect")),
+        )
+    };
+    ask(
+        win,
+        st,
+        if all { "leave_all" } else { "leave_one" },
+        &title,
+        &text,
+        &title,
+        true,
+    );
+}
+
+/// Leaves the server (away from the screen), then says so. What's on this phone stays.
+fn leave(win: &JoeyWindow, phone: &dyn AppPhone, all: bool) {
+    let Some(c) = phone.client() else {
+        return;
+    };
+    let weak = win.as_weak();
+    std::thread::spawn(move || {
+        let r = c.leave(all).map_err(|e| e.message);
+        let _ = slint::invoke_from_event_loop(move || {
+            let Some(win) = weak.upgrade() else {
+                return;
+            };
+            crate::with_state(|st, phone| {
+                if r.is_ok() {
+                    phone.every(jobs::SYNC, 0);
+                    phone.listen(false);
+                }
+                let said = r
+                    .map(|_| w("plenty_connect_left_keep"))
+                    .unwrap_or_else(|e| e);
+                crate::say(&win, &said, false);
+                crate::show_settings(&win, st, phone);
+            });
+        });
+    });
+}
+
+/// Settings › Plenty Connect: Plenty Core's page, filled from the client (there's no QR scanner in Little Joey, so
+/// no Scan row).
+pub fn connect_page(phone: &dyn AppPhone) -> Page {
+    use plenty_ui::settings::{Connect, Encrypted, SyncNow};
+    let c = phone.client();
+    let joined = c.as_ref().is_some_and(|c| c.is_joined());
+    let info = phone
+        .data_dir()
+        .map(|d| littlejoey_logic::keep::SyncInfo::read(&d))
+        .unwrap_or_default();
+    let encrypted = match c.as_ref() {
+        Some(c) if c.needs_rejoin() => Encrypted::Rejoin,
+        Some(c) if c.is_key_checked() => Encrypted::Yes,
+        Some(c) if c.is_encrypted() => Encrypted::Unchecked,
+        _ => Encrypted::No,
+    };
+    let mut p = plenty_ui::settings::connect(&Connect {
+        description: None,
+        note: None,
+        joined,
+        needs_rejoin: c.as_ref().is_some_and(|c| c.needs_rejoin()),
+        server: c.as_ref().and_then(|c| c.server_name()),
+        person: c.as_ref().and_then(|c| c.person_name()),
+        device: c.as_ref().and_then(|c| c.device_name()),
+        home: c.as_ref().and_then(|c| c.home()),
+        away: c.as_ref().and_then(|c| c.away()),
+        encrypted,
+        last_sync: info.last,
+        now: phone.now(),
+        last_problem: Some(info.problem).filter(|p| !p.is_empty()),
+        sync_now: SyncNow::Idle,
+        waiting_for: None,
+        every: if info.minutes > 0 { info.minutes } else { 15 },
+        kinds: Vec::new(),
+        stays_here: Vec::new(),
+        welcome_back: None,
+    });
+    for s in &mut p.sections {
+        s.rows
+            .retain(|r| !matches!(r, Row::Action { id: "scan", .. }));
+    }
+    p.sections.retain(|s| !s.rows.is_empty());
+    p
+}
+
+/// A picked folder's name from Android's address for it.
+fn folder_name(tree: &str) -> String {
+    let id = tree
+        .rsplit('/')
+        .next()
+        .unwrap_or(tree)
+        .replace("%3A", ":")
+        .replace("%2F", "/")
+        .replace("%20", " ");
+    let name = id.rsplit(['/', ':']).find(|s| !s.is_empty()).unwrap_or("");
+    if name.is_empty() || name == "primary" {
+        w("lj_phone_storage")
+    } else {
+        name.to_string()
+    }
+}
+
+/// Settings › Backups: Plenty Core's page with only what Little Joey has (a backup a day, the newest 7 kept, a second
+/// copy in a folder the person picks, and Back up now).
+pub fn backups_page(st: &Ui, phone: &dyn AppPhone) -> Page {
+    let last = phone
+        .data_dir()
+        .and_then(|d| std::fs::read_dir(d.join("backups")).ok())
+        .and_then(|d| {
+            d.filter_map(|e| e.ok()?.metadata().ok()?.modified().ok())
+                .max()
+        })
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or(0);
+    let tree = &st.k.state.backup_tree;
+    let mut p = plenty_ui::settings::backups(&plenty_ui::settings::Backups {
+        folder: (!tree.is_empty()).then(|| folder_name(tree)),
+        every: "DAILY".into(),
+        password: false,
+        joined: false,
+        to_connect: false,
+        last,
+        now: phone.now(),
+        problem: None,
+        keep: 7,
+    });
+    for s in &mut p.sections {
+        s.rows.retain(|r| matches!(r, Row::Action { .. }));
+    }
+    p.sections.push(Section {
+        label: None,
+        rows: vec![plenty_ui::settings::make::note(&w("lj_backups_note"))],
+    });
+    p
+}
+
+/// Settings › Permissions: notifications are all Little Joey asks for (photos come through Android's picker).
+pub fn permissions_page(phone: &dyn AppPhone) -> Page {
+    plenty_ui::settings::permissions(
+        &[plenty_ui::settings::Need {
+            id: "notifications",
+            title: w("plenty_perm_notifications"),
+            why: w("plenty_perm_notifications_why"),
+            allowed: phone.notifications_allowed(),
+        }],
+        Vec::new(),
+    )
 }
