@@ -11,9 +11,11 @@ Not released. Building **0.1.0 (beta)** in Rust on Plenty Core, branch `rust`. A
 - **Pass 3 (done, Build green at e7bcad6, three debug APKs):** Plenty Core's pieces on `joey-core`; `crates/logic` (the store, changes with Undo and the bin, the timer notifications, Plenty Connect's round, Need a hand?, Settings pages); `crates/app` (first open and its two steps, Today with timer cards and tiles, the Feed, Nappy and Log something else panels, the bottle, the breastfeed timer, Timeline with search and delete, Trends' numbers, More with Need a hand? and Night look, Settings in the family order, the bin, a pasted join link); `android/` (manifest with the listening service, NFC filter, `proguard-rules.pro`); `build.yml`, `release.yml`.
 - **Pass 4 (done):** Plenty Connect on `joey-connect` (draft PR #3, Node server): the collection and app, a child's records following the child, log only, the live channel. Test and blackbox green on GitHub (20c7a28).
 
-## Not built yet (next passes, in the handover's order)
+- **Second pass (16 Dec):** the engine's `pages` and `forms` (More's hubs and pages and the short forms as data, tested: 75 tests); Family (who's on, Need a hand?, while you were away, pinned note, who looks after them, key info), Health (growth with the WHO middle line and band, medicines, vaccines, visits; hidden for log only), Feeding (stash with Use and Thaw, formula and stock, solids, pumping), Memories, Last 24 hours (Call Healthdirect opens the dialer), Night shifts with Swap tonight, Feeding both, the feeding light (screen kept on, brightness slider), Babysitter mode (asks before leaving), Bub's here! and every short form (one Save, "Save your changes?"); a child's page and who looks after them (Plenty Core's share sheet with a Log only chip); Your data (backup, bring back, CSV, Baby Buddy both ways, the nurse or GP PDF), a backup a day kept 7; App lock; Make it yours with Colour ideas and the colour picker; the widget, four Quick Settings tiles, three shortcuts, NFC stickers (write one that logs a wet nappy); night look following the phone's dark mode.
 
-More's hubs (Family, Health, Feeding, Memories) and their pages; Night shifts; Feeding both; Last 24 hours' own screen; Feeding light; Babysitter mode; Before baby and Bub's here!'s form; the short forms (temperature, medicine, growth…); a child's page and Who looks after them (ShareSheet with log only); widgets, tiles, shortcuts and NFC stickers in Settings; Your data (CSV, Baby Buddy, the nurse or GP PDF, the baby book); Backups; App lock; the colour picker on Make it yours; the Colour ideas row; Home Assistant.
+## Not built yet
+
+Routines and white noise; Teething and potty's own page; the baby book and the monthly photo card; photos on moments; time pickers (times are typed as 3:05 for now); several NFC sticker kinds (only "a wet nappy" so far); Home Assistant (held).
 
 ## Decisions made for Declan
 
@@ -29,7 +31,10 @@ More's hubs (Family, Health, Feeding, Memories) and their pages; Night shifts; F
 - 16 Dec: **Running timers can be turned off** in Android's settings like every notification (family answer 26); the ⓘ says timers still run but only show in the app. The handover said "Always on".
 - 16 Dec: times are kept as ms since 1970; a due date as `YYYY-MM-DD`.
 - 16 Dec: a finished timer's record goes to the store's bin (so other phones hear it's gone) but never shows in the Recycle bin.
-- 16 Dec: night look follows the clock for now; "Also when the phone goes dark" needs the phone's dark-mode change time, which the shell doesn't give yet (asked of Plenty Core).
+- 16 Dec: night look follows the phone's dark mode when it comes on while the app is open (Plenty Core's `screen::dark_since`); while the app was closed, the clock rule holds.
+- 16 Dec (second pass): daily backups go to the app's own folder (`files/rust/backups`, newest 7); Back up now hands the file to Android's share sheet. A picked backup folder comes with Plenty Core's Backups page wiring later.
+- 16 Dec (second pass): records not under one child (stash, stock, night shifts, Need a hand?) are shared, at can edit, with everyone who looks after any of your children.
+- 16 Dec (second pass): times in the short forms are typed (3:05, 2027-03-01) until a time picker is wired; empty means now.
 
 ## Held (each with the suggestion being built)
 
@@ -40,7 +45,7 @@ More's hubs (Family, Health, Feeding, Memories) and their pages; Night shifts; F
 ## For the Plenty Core chat
 
 - `joey-core`: `share::log_people`/`with_log`, `plenty_sync::live`, the shell's `listen` and `nfc`, `theme::Overlay`, `apply_theme_over`, `make_it_yours_with`. Not merged, no version bump.
-- Asks: when the phone's dark mode came on (for night look); the shell manifest's `<queries>` to list `org.plentysoftware.littlejoey` for the family door.
+- Second pass: `screen::phone_dark`/`dark_since`, `<queries>` list Little Joey, `ShareSheet` takes a `log-label` (log only chip). Done on `joey-core`.
 
 ## Open questions
 

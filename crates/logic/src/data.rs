@@ -282,7 +282,7 @@ pub fn report(k: &Kept, phone: &dyn Phone, child: &Child, days: i64) -> Result<V
         title: crate::fill("lj_report_title", &[&child.name]),
         blocks,
     };
-    write(&doc).map_err(|e| e.to_string())
+    write(&doc).map_err(|_| crate::w("lj_report_failed"))
 }
 
 #[cfg(test)]
