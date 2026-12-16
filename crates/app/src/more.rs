@@ -612,6 +612,7 @@ pub fn share_done(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
     let share = littlejoey::forms::child_share(&rights);
     let child = st.more.sharing.clone();
     act::set_child_share(&mut st.k, phone, &child, &share);
+    listen_default(st, phone);
     let name =
         st.k.children()
             .into_iter()
@@ -1210,4 +1211,17 @@ pub fn permissions_page(phone: &dyn AppPhone) -> Page {
         }],
         Vec::new(),
     )
+}
+
+/// Get Need a hand? straight away is on by default once a child is shared (Declan's answer 4): starts listening.
+pub fn listen_default(st: &Ui, phone: &dyn AppPhone) {
+    let me = crate::joined(phone)
+        .map(|(id, _)| id)
+        .unwrap_or_else(|| st.k.state.me.clone());
+    let shared = act::shares(&st.k, &me)
+        .iter()
+        .any(|(_, _, s)| !s.is_empty() && s != "private");
+    if shared && st.k.settings.help_straight_away(true) {
+        phone.listen(true);
+    }
 }
