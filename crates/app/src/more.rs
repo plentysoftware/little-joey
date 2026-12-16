@@ -240,7 +240,9 @@ pub fn page_tapped(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, id: &str
     if let Some(p) = id.strip_prefix("page:") {
         open_page(win, st, phone, p);
     } else if let Some(f) = id.strip_prefix("form:") {
-        open_form(win, st, f, top.strip_prefix("child:"));
+        let now_minute =
+            littlejoey::time::minute_of_day(phone.now(), &littlejoey_logic::phone::tz(phone));
+        open_form(win, st, f, top.strip_prefix("child:"), now_minute);
     } else if let Some(t) = id.strip_prefix("tile:") {
         crate::tile_tapped(win, st, phone, t);
     } else if let Some(b) = id.strip_prefix("use:") {
@@ -262,6 +264,25 @@ pub fn page_tapped(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, id: &str
         );
         crate::say(win, &w("lj_saved_undo"), false);
     } else {
+        if let Some(k) = id.strip_prefix("noise:") {
+            if k == "stop" {
+                phone.play_noise(None);
+            } else {
+                phone.play_noise(Some(k));
+                let name = littlejoey::noise::Kind::all()
+                    .iter()
+                    .find(|(x, _)| *x == k)
+                    .map(|(_, wd)| w(wd))
+                    .unwrap_or_default();
+                crate::say(win, &fill("lj_noise_playing", &[&name]), false);
+            }
+            return;
+        }
+        if let Some(c) = id.strip_prefix("check:") {
+            act::bedtime(&mut st.k, phone, c.parse().ok());
+            show_page(win, st, phone);
+            return;
+        }
         match id {
             "hand" => crate::need_a_hand(win, st, phone),
             "swap" => {
@@ -278,6 +299,50 @@ pub fn page_tapped(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, id: &str
                 }
             }
             "call" => phone.open_link("tel:1800022222"),
+            "book" => {
+                if let Some(c) = st.k.current_child() {
+                    match data::baby_book(&st.k, phone, &c) {
+                        Ok(pdf) => {
+                            let name = format!(
+                                "{}-baby-book.pdf",
+                                c.name.to_lowercase().replace(' ', "-")
+                            );
+                            let _ = phone.share_files(&[(name, "application/pdf".into(), pdf)]);
+                        }
+                        Err(e) => crate::say(win, &e, false),
+                    }
+                }
+            }
+            "card" => {
+                let weak = win.as_weak();
+                phone.pick_file(
+                    "image/jpeg",
+                    Box::new(move |got| {
+                        let _ = slint::invoke_from_event_loop(move || {
+                            let (Some(win), Some(bytes)) = (weak.upgrade(), got) else {
+                                return;
+                            };
+                            crate::with_state(|st, phone| {
+                                let Some(c) = st.k.current_child() else {
+                                    return;
+                                };
+                                let made = data::keep_photo(&st.k, bytes)
+                                    .and_then(|h| data::monthly_card(&st.k, phone, &c, &h));
+                                match made {
+                                    Ok(pdf) => {
+                                        let _ = phone.share_files(&[(
+                                            "monthly-card.pdf".into(),
+                                            "application/pdf".into(),
+                                            pdf,
+                                        )]);
+                                    }
+                                    Err(e) => crate::say(&win, &e, false),
+                                }
+                            });
+                        });
+                    }),
+                );
+            }
             "light" => light(win, st, phone, true),
             "report" => report(win, st, phone),
             "leave" => page_back(win, st, phone),
@@ -313,7 +378,7 @@ pub fn page_tapped(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, id: &str
 }
 
 /// Opens form `id` (for the child shown, or `child`).
-pub fn open_form(win: &JoeyWindow, st: &mut Ui, id: &str, child: Option<&str>) {
+pub fn open_form(win: &JoeyWindow, st: &mut Ui, id: &str, child: Option<&str>, now_minute: i32) {
     let c = child
         .and_then(|cid| st.k.children().into_iter().find(|c| c.id == cid))
         .or_else(|| st.k.current_child());
@@ -324,6 +389,16 @@ pub fn open_form(win: &JoeyWindow, st: &mut Ui, id: &str, child: Option<&str>) {
         .filter(|x| !x.key.is_empty())
         .map(|x| (x.key.clone(), x.value.clone()))
         .collect();
+    for x in f
+        .fields
+        .iter()
+        .filter(|x| x.kind == FieldKind::Time && x.value.is_empty())
+    {
+        st.more.answers.insert(
+            x.key.clone(),
+            littlejoey::forms::step_time("", now_minute, 0, 0),
+        );
+    }
     if let Some(c) = &c {
         st.more.answers.insert("child".into(), c.id.clone());
     }
@@ -342,6 +417,12 @@ fn show_form(win: &JoeyWindow, st: &Ui) {
             .iter()
             .map(|x| {
                 let value = st.more.answers.get(&x.key).cloned().unwrap_or_default();
+                let m = littlejoey::forms::minutes(&value).unwrap_or(0);
+                let h12 = match m / 60 {
+                    0 => 12,
+                    h if h > 12 => h - 12,
+                    h => h,
+                };
                 FormField {
                     kind: x.kind.code(),
                     key: x.key.clone().into(),
@@ -354,6 +435,10 @@ fn show_form(win: &JoeyWindow, st: &Ui) {
                         .position(|(v, _)| *v == value)
                         .map(|i| i as i32)
                         .unwrap_or(-1),
+                    hour: h12.to_string().into(),
+                    minute: format!("{:02}", m % 60).into(),
+                    pm: m >= 720,
+                    words: littlejoey::time::clock_of(m, false).into(),
                     value: value.into(),
                 }
             })
@@ -702,17 +787,136 @@ pub fn widgets() -> Vec<Row> {
     ]
 }
 
-/// NFC stickers: write one that logs a wet nappy (more kinds to come from the sticker list).
+/// What a sticker can log, one tap each: (its link's words, the word key).
+pub const STICKERS: [(&str, &str); 7] = [
+    ("nappy-wet", "lj_nfc_wet"),
+    ("nappy-dirty", "lj_nfc_dirty"),
+    ("bottle", "lj_nfc_bottle"),
+    ("feed", "lj_nfc_feed"),
+    ("sleep", "lj_nfc_sleep"),
+    ("pump", "lj_nfc_pump"),
+    ("tummy", "lj_nfc_tummy"),
+];
+
+/// NFC stickers: pick what the sticker logs, then hold it to the phone.
 pub fn nfc(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
+    let _ = st;
     if !phone.nfc_available() {
         crate::say(win, &w("lj_nfc_none"), false);
         return;
     }
-    if let Some(link) = plenty_shell::nfc::link(littlejoey::APP_KEY, "log/nappy-wet") {
+    let buttons = STICKERS
+        .iter()
+        .map(|(k, word)| (format!("nfc:{k}"), w(word)))
+        .collect();
+    crate::panel_owned(win, &w("lj_nfc_stickers"), &w("lj_nfc_pick"), buttons, 4);
+}
+
+/// Writes a sticker for `what`.
+pub fn nfc_write(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, what: &str) {
+    if let Some(link) = plenty_shell::nfc::link(littlejoey::APP_KEY, &format!("log/{what}")) {
         phone.nfc_write(&link);
         st.more.nfc_waiting = true;
         crate::say(win, &w("lj_nfc_hold"), false);
     }
+}
+
+/// Picks the folder backups go to (kept on this phone only).
+pub fn pick_backup_folder(win: &JoeyWindow, phone: &dyn AppPhone) {
+    let weak = win.as_weak();
+    phone.pick_folder(Box::new(move |got| {
+        let _ = slint::invoke_from_event_loop(move || {
+            let (Some(win), Some(tree)) = (weak.upgrade(), got) else {
+                return;
+            };
+            crate::with_state(|st, _| {
+                st.k.state.backup_tree = tree;
+                let _ = st.k.save();
+                crate::say(&win, &w("lj_backup_folder_set"), false);
+            });
+        });
+    }));
+}
+
+/// A time field's picker moved.
+pub fn form_time(
+    win: &JoeyWindow,
+    st: &mut Ui,
+    phone: &dyn AppPhone,
+    i: usize,
+    which: i32,
+    by: i32,
+) {
+    let now = littlejoey::time::minute_of_day(phone.now(), &littlejoey_logic::phone::tz(phone));
+    let Some(key) = st
+        .more
+        .form
+        .as_ref()
+        .and_then(|f| f.fields.get(i))
+        .map(|x| x.key.clone())
+    else {
+        return;
+    };
+    let v = st.more.answers.get(&key).cloned().unwrap_or_default();
+    st.more
+        .answers
+        .insert(key, littlejoey::forms::step_time(&v, now, which, by));
+    st.more.edited = true;
+    show_form(win, st);
+}
+
+/// Morning or afternoon on a time field.
+pub fn form_half(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, i: usize, pm: bool) {
+    let now = littlejoey::time::minute_of_day(phone.now(), &littlejoey_logic::phone::tz(phone));
+    let Some(key) = st
+        .more
+        .form
+        .as_ref()
+        .and_then(|f| f.fields.get(i))
+        .map(|x| x.key.clone())
+    else {
+        return;
+    };
+    let v = st.more.answers.get(&key).cloned().unwrap_or_default();
+    st.more
+        .answers
+        .insert(key, littlejoey::forms::set_half(&v, now, pm));
+    st.more.edited = true;
+    show_form(win, st);
+}
+
+/// A photo for a moment, from Android's photo picker (no permission, no media listing).
+pub fn form_photo(win: &JoeyWindow, phone: &dyn AppPhone, i: usize) {
+    let weak = win.as_weak();
+    phone.pick_file(
+        "image/*",
+        Box::new(move |got| {
+            let _ = slint::invoke_from_event_loop(move || {
+                let (Some(win), Some(bytes)) = (weak.upgrade(), got) else {
+                    return;
+                };
+                crate::with_state(|st, _| {
+                    let Some(key) = st
+                        .more
+                        .form
+                        .as_ref()
+                        .and_then(|f| f.fields.get(i))
+                        .map(|x| x.key.clone())
+                    else {
+                        return;
+                    };
+                    match data::keep_photo(&st.k, bytes) {
+                        Ok(hash) => {
+                            st.more.answers.insert(key, hash);
+                            st.more.edited = true;
+                            show_form(&win, st);
+                        }
+                        Err(e) => win.set_fm_problem(e.into()),
+                    }
+                });
+            });
+        }),
+    );
 }
 
 /// On the tick: how writing a sticker went.
@@ -739,6 +943,79 @@ pub fn opened(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, place: &str) 
         return;
     };
     match place {
+        "log/nappy-dirty" => {
+            let who = crate::who(st, phone);
+            if let Some(e) = littlejoey::act::nappy(&child.id, "dirty", phone.now(), &who) {
+                if let Ok(id) = act::log(&mut st.k, phone, &prefix(phone), e) {
+                    crate::saved(
+                        win,
+                        st,
+                        phone,
+                        id,
+                        &fill("lj_nappy_saved", &[&w("lj_dirty")]),
+                    );
+                }
+            }
+        }
+        "log/bottle" => {
+            let d = st.k.settings.get("bottle.default");
+            let ml = d
+                .get("ml")
+                .and_then(serde_json::Value::as_i64)
+                .unwrap_or(120);
+            let milk = d
+                .get("milk")
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or("formula")
+                .to_string();
+            let who = crate::who(st, phone);
+            if let Some(e) = littlejoey::act::bottle(&child.id, ml, &milk, phone.now(), &who) {
+                if let Ok(id) = act::log(&mut st.k, phone, &prefix(phone), e) {
+                    crate::saved(win, st, phone, id, &w("lj_saved_undo"));
+                }
+            }
+        }
+        "log/pump" | "log/tummy" | "log/sleep" => {
+            let kind = match place {
+                "log/pump" => littlejoey::model::TimerType::Pump,
+                "log/tummy" => littlejoey::model::TimerType::Tummy,
+                _ => littlejoey::model::TimerType::Sleep,
+            };
+            let who = crate::who(st, phone);
+            match st
+                .k
+                .timers()
+                .into_iter()
+                .find(|t| t.child_id == child.id && t.kind == kind)
+            {
+                Some(t) => {
+                    let _ = act::timer_done(&mut st.k, phone, &prefix(phone), &t.id, &who);
+                }
+                None => {
+                    let _ = act::start_timer(
+                        &mut st.k,
+                        phone,
+                        &prefix(phone),
+                        &child.id,
+                        kind,
+                        None,
+                        &who,
+                    );
+                }
+            }
+        }
+        "log/feed" => {
+            let who = crate::who(st, phone);
+            let _ = act::start_timer(
+                &mut st.k,
+                phone,
+                &prefix(phone),
+                &child.id,
+                littlejoey::model::TimerType::Breast,
+                None,
+                &who,
+            );
+        }
         "log/nappy-wet" | "tile:nappy" | "nappy" => {
             let who = crate::who(st, phone);
             if let Some(e) = littlejoey::act::nappy(&child.id, "wet", phone.now(), &who) {

@@ -24,6 +24,7 @@
 pub mod access;
 pub mod act;
 pub mod age;
+pub mod book;
 pub mod day;
 pub mod dupes;
 pub mod export;
@@ -31,6 +32,7 @@ pub mod forms;
 pub mod growth;
 pub mod model;
 pub mod night;
+pub mod noise;
 pub mod nudge;
 pub mod pages;
 pub mod settings;

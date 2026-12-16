@@ -240,6 +240,10 @@ pub fn more(b: &Book, child: &Child) -> Vec<Item> {
         "",
         "",
     ));
+    v.push(item(Kind::Row, "page:routines", &w("lj_routines"), "", ""));
+    if on.teething {
+        v.push(item(Kind::Row, "page:teething", &w("lj_teething"), "", ""));
+    }
     v.push(item(Kind::Row, "light", &w("lj_feeding_light"), "", ""));
     v.push(item(
         Kind::Row,
@@ -636,7 +640,43 @@ pub fn page(b: &Book, id: &str, child: &Child, chip: usize) -> Page {
                 2 => &[EntryType::Journal],
                 _ => &[EntryType::First, EntryType::Moment, EntryType::Journal],
             };
-            p.items.extend(b.rows_of(&child.id, kinds, 60));
+            p.items.push(item(
+                Kind::Button,
+                "book",
+                &w("lj_baby_book"),
+                &w("lj_baby_book_line"),
+                "",
+            ));
+            if let Some(born) = child.born {
+                let months = crate::age::months_between(
+                    crate::time::date_of(born, b.tz),
+                    crate::time::date_of(b.now, b.tz),
+                );
+                p.items.push(item(
+                    Kind::Row,
+                    "card",
+                    &w("lj_monthly_card"),
+                    &fill("lj_months_old_card", &[&months.max(0).to_string()]),
+                    "",
+                ));
+            }
+            for e in b.mine(&child.id, kinds).into_iter().take(60) {
+                let photos = if e.photo_hashes.is_empty() {
+                    String::new()
+                } else {
+                    w("lj_has_photo")
+                };
+                let when = format!("{} {photos}", ago(e.start, b.now))
+                    .trim()
+                    .to_string();
+                p.items.push(item(
+                    Kind::Row,
+                    &format!("entry:{}", e.id),
+                    &entry_title(e),
+                    &entry_detail(e),
+                    &when,
+                ));
+            }
             p.items
                 .push(item(Kind::Note, "", &w("lj_photos_stay"), "", ""));
             p.main = Some((
@@ -707,6 +747,73 @@ pub fn page(b: &Book, id: &str, child: &Child, chip: usize) -> Page {
                 "",
                 "",
             ));
+        }
+        "routines" => {
+            p.title = w("lj_routines");
+            p.items
+                .push(item(Kind::Label, "", &w("lj_white_noise"), "", ""));
+            for (k, word) in crate::noise::Kind::all() {
+                p.items
+                    .push(item(Kind::Row, &format!("noise:{k}"), &w(word), "", ""));
+            }
+            p.items.push(item(
+                Kind::Row,
+                "noise:stop",
+                &w("lj_noise_stop"),
+                &w("lj_noise_line"),
+                "",
+            ));
+            p.items
+                .push(item(Kind::Label, "", &w("lj_bedtime"), "", ""));
+            for (i, (t, done)) in bedtime(b).iter().enumerate() {
+                p.items.push(item(
+                    Kind::Row,
+                    &format!("check:{i}"),
+                    t,
+                    "",
+                    if *done { "✓" } else { "" },
+                ));
+            }
+            p.items.push(item(
+                Kind::Row,
+                "check:reset",
+                &w("lj_bedtime_again"),
+                "",
+                "",
+            ));
+            p.items
+                .push(item(Kind::Label, "", &w("lj_helped_settle"), "", ""));
+            let settle = w("lj_helped_settle");
+            for e in b
+                .mine(&child.id, &[EntryType::Note])
+                .into_iter()
+                .filter(|e| e.name.as_deref() == Some(settle.as_str()))
+                .take(10)
+            {
+                p.items.push(item(
+                    Kind::Row,
+                    &format!("entry:{}", e.id),
+                    e.note.as_deref().unwrap_or(""),
+                    "",
+                    &ago(e.start, b.now),
+                ));
+            }
+            p.main = Some(("form:settle".into(), w("lj_add_settle")));
+        }
+        "teething" => {
+            p.title = w("lj_teething");
+            p.subtitle = child.name.clone();
+            p.chips = vec![w("lj_teeth"), w("lj_potty")];
+            p.chip = chip.min(1);
+            if p.chip == 0 {
+                p.items
+                    .extend(b.rows_of(&child.id, &[EntryType::Teeth], 40));
+                p.main = Some(("form:teeth".into(), w("lj_add_tooth")));
+            } else {
+                p.items
+                    .extend(b.rows_of(&child.id, &[EntryType::Potty], 60));
+                p.main = Some(("form:potty".into(), w("lj_add_potty")));
+            }
         }
         "both" => {
             p.title = w("lj_feeding_both");
@@ -779,6 +886,42 @@ pub fn page(b: &Book, id: &str, child: &Child, chip: usize) -> Page {
     p
 }
 
+/// The bedtime checklist people start with (they change it).
+pub fn bedtime_default() -> Vec<(String, bool)> {
+    [
+        "lj_bed_bath",
+        "lj_bed_feed",
+        "lj_bed_teeth",
+        "lj_bed_story",
+        "lj_bed_noise",
+    ]
+    .iter()
+    .map(|k| (w(k), false))
+    .collect()
+}
+
+/// The bedtime checklist as kept (its `checklist` record named `bedtime`), else the starting one.
+pub fn bedtime(b: &Book) -> Vec<(String, bool)> {
+    b.other("checklist")
+        .into_iter()
+        .find(|v| v.get("name").and_then(|n| n.as_str()) == Some("bedtime"))
+        .and_then(|v| v.get("items").and_then(|i| i.as_array()).cloned())
+        .map(|a| {
+            a.iter()
+                .map(|x| {
+                    (
+                        x.get("text")
+                            .and_then(|t| t.as_str())
+                            .unwrap_or("")
+                            .to_string(),
+                        x.get("done").and_then(|d| d.as_bool()).unwrap_or(false),
+                    )
+                })
+                .collect()
+        })
+        .unwrap_or_else(bedtime_default)
+}
+
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::indexing_slicing)]
 mod tests {
@@ -840,6 +983,8 @@ mod tests {
             "nightshifts",
             "babysitter",
             "both",
+            "routines",
+            "teething",
             "child:c1",
         ] {
             for chip in 0..4 {

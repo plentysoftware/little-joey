@@ -28,6 +28,8 @@ pub struct State {
     pub shown: Vec<i32>,
     /// The person's shared Plenty Core settings (look, accessibility, region), as Plenty Core keeps them.
     pub shared: serde_json::Map<String, Value>,
+    /// The backup folder the person picked (Android's address for it), or "" for the app's own folder.
+    pub backup_tree: String,
 }
 
 impl State {
@@ -54,6 +56,7 @@ impl State {
                 .and_then(Value::as_object)
                 .cloned()
                 .unwrap_or_default(),
+            backup_tree: s("backupTree"),
         }
     }
 
@@ -66,6 +69,7 @@ impl State {
             "n": self.n,
             "shown": self.shown,
             "shared": self.shared,
+            "backupTree": self.backup_tree,
         })
     }
 }
