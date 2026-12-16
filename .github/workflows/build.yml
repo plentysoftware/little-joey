@@ -1,0 +1,22 @@
+name: Build
+# Little Joey in Rust: the engine's and the app logic's tests on the computer (crates/littlejoey, crates/logic).
+on:
+  push:
+    branches: [rust, main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: Swatinem/rust-cache@v2
+      - name: The engine's tests, as Plenty Core asks
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy,rustfmt
+          cargo fmt --all --check
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test --workspace
