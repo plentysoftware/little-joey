@@ -21,6 +21,7 @@
 
 pub mod act;
 pub mod data;
+pub mod devices;
 pub mod keep;
 pub mod notes;
 pub mod pages;

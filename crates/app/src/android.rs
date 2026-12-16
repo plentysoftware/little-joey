@@ -312,6 +312,132 @@ impl crate::AppPhone for Android<'static> {
             let _ = out.pause();
         });
     }
+    fn pick_photo(&self, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>) {
+        let p: &'static ShellPhone = self.0;
+        let _ = plenty_shell::files::pick(p, &plenty_shell::files::Pick::Image, move |got| {
+            then(
+                got.and_then(|address| plenty_shell::files::read(p, &address).ok())
+                    .filter(|b| b.len() < 64 * 1024 * 1024),
+            );
+        });
+    }
+    fn other_sync_status(&self) -> Option<plenty_ui::settings::OtherSync> {
+        let keep = sync_keep(self.0)?;
+        let now = crate::now_ms();
+        let s = keep.status();
+        let paired = keep
+            .pairs(now)
+            .into_iter()
+            .map(|p| plenty_ui::settings::Paired {
+                last: s.pair_sync.get(&p.id).copied().unwrap_or(0),
+                problem: s.pair_problem.get(&p.id).cloned(),
+                name: p.name,
+            })
+            .collect();
+        Some(plenty_ui::settings::OtherSync {
+            app: w("app_name"),
+            phone: true,
+            folder: false,
+            paired,
+            running: plenty_sync::phone::runner::running(&keep),
+            folder_name: None,
+            lock: keep.lock().name().into(),
+            folder_last: 0,
+            folder_problem: None,
+            every: 60,
+            now,
+        })
+    }
+    fn pair(
+        &self,
+        scanned: Option<String>,
+        show: Box<dyn Fn(String) + Send + Sync>,
+        check: Box<dyn Fn(String, String) -> bool + Send + Sync>,
+        stop: Arc<AtomicBool>,
+        then: Box<dyn FnOnce(Result<String, String>) + Send>,
+    ) {
+        use plenty_sync::phone::runner::{pair_scan, pair_show, PairProblem};
+        let p: &'static ShellPhone = self.0;
+        std::thread::spawn(move || {
+            let (Some(keep), Ok(wifi)) = (sync_keep(p), plenty_shell::nearby::Wifi::new(p)) else {
+                then(Err(w("plenty_sync_no_wifi")));
+                return;
+            };
+            let name = plenty_shell::phone::device_name(p);
+            let ask = |n: &str, c: &str| check(n.to_string(), c.to_string());
+            let now = crate::now_ms;
+            let r = match scanned {
+                Some(text) => pair_scan(
+                    &keep,
+                    littlejoey_logic::devices::APP,
+                    &name,
+                    &wifi,
+                    &text,
+                    &ask,
+                    &now,
+                ),
+                None => pair_show(
+                    &keep,
+                    littlejoey_logic::devices::APP,
+                    &name,
+                    &wifi,
+                    &|l| show(l.to_string()),
+                    &ask,
+                    &stop,
+                    &now,
+                ),
+            };
+            then(
+                r.map(|n| {
+                    if n.is_empty() {
+                        w("plenty_sync_phone")
+                    } else {
+                        n
+                    }
+                })
+                .map_err(|e| match e {
+                    PairProblem::NoWifi => w("plenty_sync_no_wifi"),
+                    PairProblem::NotACode => w("plenty_sync_not_a_code"),
+                    PairProblem::OtherApp(a) => {
+                        littlejoey_logic::fill("plenty_sync_other_app", &[&a])
+                    }
+                    PairProblem::CantConnect => w("plenty_sync_cant_connect"),
+                    PairProblem::Itself => w("plenty_sync_itself"),
+                    PairProblem::Stopped => String::new(),
+                    PairProblem::NotPaired => w("plenty_sync_not_paired"),
+                }),
+            );
+        });
+    }
+    fn other_sync(&self, manual: bool, then: Box<dyn FnOnce(Option<String>) + Send>) {
+        let p: &'static ShellPhone = self.0;
+        std::thread::spawn(move || {
+            let ran = other_sync_here(
+                p,
+                if manual {
+                    plenty_sync::phone::runner::NOW_MS
+                } else {
+                    plenty_sync::phone::runner::BACKGROUND_MS
+                },
+                manual,
+            );
+            then(ran.problem);
+        });
+    }
+    fn scan_code(&self, prompt: &str, then: Box<dyn FnOnce(Option<String>) + Send>) {
+        let _ = plenty_shell::files::pick(
+            self.0,
+            &plenty_shell::files::Pick::Code(prompt.into()),
+            then,
+        );
+    }
+    fn unpair(&self, row: usize) {
+        if let Some(keep) = sync_keep(self.0) {
+            if let Some(p) = keep.pairs(crate::now_ms()).into_iter().nth(row) {
+                keep.remove_pair(&p.id, true, crate::now_ms());
+            }
+        }
+    }
     fn pick_folder(&self, then: Box<dyn FnOnce(Option<String>) + Send>) {
         let _ = plenty_shell::files::pick(self.0, &plenty_shell::files::Pick::Folder, move |got| {
             then(got)
@@ -409,10 +535,82 @@ fn backup_to_tree(p: &ShellPhone, k: &Kept, tree: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// Other ways to sync's place (`<no-backup>/plenty_sync`), made once.
+fn sync_keep(p: &ShellPhone) -> Option<Arc<plenty_sync::phone::keep::Keep>> {
+    static KEEP: OnceLock<Arc<plenty_sync::phone::keep::Keep>> = OnceLock::new();
+    if let Some(k) = KEEP.get() {
+        return Some(k.clone());
+    }
+    let dir = p.no_backup()?.join("plenty_sync");
+    let sealer = plenty_shell::secret::KeystoreSealer::sync(p).ok()?;
+    let keep = plenty_sync::phone::keep::Keep::new(dir, Box::new(sealer));
+    Some(KEEP.get_or_init(|| Arc::new(keep)).clone())
+}
+
+/// One sync with the paired phones, here and now; then the next one is set.
+fn other_sync_here(
+    p: &ShellPhone,
+    listen_ms: i64,
+    manual: bool,
+) -> plenty_sync::phone::runner::Ran {
+    use plenty_sync::phone::runner::{self, App};
+    let (Some(keep), Ok(wifi)) = (sync_keep(p), plenty_shell::nearby::Wifi::new(p)) else {
+        return runner::Ran::default();
+    };
+    let Ok(_one) = HOOKS.lock() else {
+        return runner::Ran::default();
+    };
+    let Some(k) = kept(p) else {
+        return runner::Ran::default();
+    };
+    let joined = client(p).is_some_and(|c| c.is_joined());
+    let store = littlejoey_logic::devices::Phones {
+        store: &k.store,
+        joined,
+    };
+    let name = plenty_shell::phone::device_name(p);
+    let app = App {
+        app: littlejoey_logic::devices::APP,
+        name: &name,
+        collections: vec![littlejoey::COLLECTION.to_string()],
+        store: &store,
+        phone: true,
+        folder: false,
+        files: true,
+    };
+    let open = |_: &str| -> Option<Box<dyn plenty_sync::phone::folder::Folder>> { None };
+    let ran = runner::run(
+        &keep,
+        &app,
+        &wifi,
+        &open,
+        &|| None,
+        listen_ms,
+        manual,
+        &crate::now_ms,
+    );
+    if keep.is_set_up(crate::now_ms()) {
+        let _ = plenty_shell::background::schedule(
+            p,
+            littlejoey_logic::devices::JOB,
+            plenty_shell::background::When::Once(littlejoey_logic::devices::next_in(
+                crate::now_ms(),
+                60,
+            )),
+            false,
+        );
+    }
+    ran
+}
+
 /// Background jobs: a sync (then the calls for help), and listening again after a restart.
 fn background_hook(job: &str, p: &ShellPhone) -> bool {
     if job == plenty_shell::listen::JOB {
         start_listening(p);
+        return true;
+    }
+    if job == littlejoey_logic::devices::JOB {
+        let _ = other_sync_here(p, plenty_sync::phone::runner::BACKGROUND_MS, false);
         return true;
     }
     if job.starts_with(jobs::SYNC) {
@@ -532,6 +730,7 @@ fn widget_hook(
         &k.settings,
         android.now(),
         &zone,
+        &k.me(),
     );
     let line = |key: &str| {
         t.tiles

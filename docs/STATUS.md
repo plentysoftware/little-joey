@@ -26,6 +26,8 @@ Checked on the Pixel 9a with a made-up household on a test Plenty Connect server
 - **Not checked, and why:** the timer notification's Done and Switch side (the notification shade can't be read without showing Declan's other notifications, so only Carry on was tapped); tapping I'm coming (same reason; its answer path is in the logic tests); Feeding both (needs two children shared; not tried); the NFC tap itself (no sticker; the tap handling `more::opened` has no unit test, only the engine's `act::nappy` etc. do); adding the widget and tiles (not put on Declan's home screen); the Today empty-state hint after the fix; Home Assistant (held).
 - **Small things left:** the first timer's notification waits until the next change when notification permission is asked at the same moment; "Home Assistant on Today" tracker row shows though Home Assistant is held; the Backups page's description still mentions a password; in lists, "Alice started it" shows on your own timer.
 
+- **Fix pass after part B (16 Dec):** photos (moments and the monthly card) come only through Android's photo picker (Plenty Core's new `files::Pick::Image`: `ACTION_PICK_IMAGES` on Android 13+, and 11 and 12 with the picker's update; the gallery's own pick on older phones), never the file picker whose Recents showed file names; **Sync with another device** is wired on Plenty Core's runner (pair by QR code with the six-digit check, Sync now, a sync every hour in the background, unpair; skipped while joined to Plenty Connect, which keeps things in step) and its row and Step 2's card are back; the first timer's notification shows as soon as notifications are allowed; "Home Assistant on Today" is hidden while Home Assistant is held; the Backups page no longer mentions a password; your own timer no longer says who started it; the NFC tap handler moved into the logic (`act::sticker`, which `more::opened` calls) with a test for every sticker; Feeding both covered by engine and logic tests (two children, a timer and a notification each, Done on one leaves the other running).
+
 ## Not built yet
 
 Home Assistant (held for 0.2.0).
@@ -59,6 +61,8 @@ Home Assistant (held for 0.2.0).
 - The Rust Plenty Connect server needs the same pieces before it replaces the Node one: suggested for the Plenty Connect session.
 
 ## For the Plenty Core chat
+
+- **Photos through the file picker in other apps** (found 16 Dec, the file picker's Recents shows the person's own file names): Plenty Budget (receipts, `receipts.rs`), Plenty Camera (Scan from a photo, `Pick::Open("image/*")`), Plenty Notes (`note.rs`), Plenty Plants (`Pick::OpenMany("image/*")`), Plenty Recipes (`pick_photos`, `Pick::Open("image/*")`), Plenty Wallet (`adding.rs`); Plenty Files too (its own picks). Suggested: move each to `files::Pick::Image` (joey-core b13d71b).
 
 - `joey-core`: `share::log_people`/`with_log`, `plenty_sync::live`, the shell's `listen` and `nfc`, `theme::Overlay`, `apply_theme_over`, `make_it_yours_with`. Not merged, no version bump.
 - Second pass: `screen::phone_dark`/`dark_since`, `<queries>` list Little Joey, `ShareSheet` takes a `log-label` (log only chip). Done on `joey-core`.

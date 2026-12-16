@@ -140,10 +140,53 @@ pub trait AppPhone: Phone {
     fn set_shortcuts(&self) {}
     /// Plays white noise (`white`, `pink`, `brown`, `shush`, `heart`), or stops it (None).
     fn play_noise(&self, _kind: Option<&str>) {}
+    /// One photo through Android's photo picker (never the file picker): its bytes.
+    fn pick_photo(&self, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>) {
+        then(None);
+    }
+    /// Other ways to sync's state, for its pages.
+    fn other_sync_status(&self) -> Option<plenty_ui::settings::OtherSync> {
+        None
+    }
+    /// Pairs with another phone: shows a code (`scanned` None) or uses a scanned one; `check` asks the person to
+    /// check the six digits; `then` hears the other phone's name, or the problem in words ("" when stopped).
+    fn pair(
+        &self,
+        _scanned: Option<String>,
+        _show: Box<dyn Fn(String) + Send + Sync>,
+        _check: Box<dyn Fn(String, String) -> bool + Send + Sync>,
+        _stop: std::sync::Arc<std::sync::atomic::AtomicBool>,
+        then: Box<dyn FnOnce(Result<String, String>) + Send>,
+    ) {
+        then(Err(w("plenty_sync_no_wifi")));
+    }
+    /// A sync with the paired phones now; `then` hears the problem in words, if any.
+    fn other_sync(&self, _manual: bool, then: Box<dyn FnOnce(Option<String>) + Send>) {
+        then(None);
+    }
+    /// Scans a QR code with the camera: its text.
+    fn scan_code(&self, _prompt: &str, then: Box<dyn FnOnce(Option<String>) + Send>) {
+        then(None);
+    }
+    /// Unpairs the paired phone at `row`.
+    fn unpair(&self, _row: usize) {}
     /// Picks a folder (kept across restarts): its address.
     fn pick_folder(&self, then: Box<dyn FnOnce(Option<String>) + Send>) {
         then(None);
     }
+}
+
+thread_local! {
+    /// The window, for answers that come back later on the screen's thread.
+    static WINDOW: RefCell<Option<slint::Weak<JoeyWindow>>> = const { RefCell::new(None) };
+}
+
+/// Notifications were allowed at the last tick.
+static NOTIFY_OK: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// The window, while the app is open.
+pub(crate) fn window() -> Option<JoeyWindow> {
+    WINDOW.with(|w| w.borrow().as_ref().and_then(|w| w.upgrade()))
 }
 
 thread_local! {
@@ -233,6 +276,9 @@ impl Ui {
                 ids::BACKUPS => return Some(more::backups_page(self, phone)),
                 ids::PERMISSIONS => return Some(more::permissions_page(phone)),
                 _ => {}
+            }
+            if let Some(p) = more::other_sync_page(phone, id) {
+                return Some(p);
             }
             pages::own_page(id, s, &kids)
         })
@@ -338,6 +384,13 @@ fn apply_look(win: &JoeyWindow, st: &Ui, phone: &dyn AppPhone) {
     );
 }
 
+/// The person on this phone (joined: Plenty Connect's id; else this phone's own).
+fn me_of(st: &Ui, phone: &dyn AppPhone) -> String {
+    joined(phone)
+        .map(|(id, _)| id)
+        .unwrap_or_else(|| st.k.state.me.clone())
+}
+
 fn show_today(win: &JoeyWindow, st: &Ui, phone: &dyn AppPhone) {
     let now = phone.now();
     let zone = tz(phone);
@@ -367,6 +420,7 @@ fn show_today(win: &JoeyWindow, st: &Ui, phone: &dyn AppPhone) {
         &st.k.settings,
         now,
         &zone,
+        &me_of(st, phone),
     );
     win.set_child_line(if children.len() > 1 {
         SharedString::new()
@@ -941,6 +995,7 @@ fn settings_tapped(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, s: usize
             win.set_dialog(1);
         }
         Tapped::Set(key, v) => set_value(win, st, phone, &key, &v),
+        Tapped::Action(id) if more::other_sync_action(win, st, phone, &id, r) => {}
         Tapped::Action(id) => settings_action(win, st, phone, &id),
         Tapped::Colour => {
             if let plenty_ui::settings::Row::Colour {
@@ -1106,6 +1161,11 @@ fn step2_words(win: &JoeyWindow) {
             line: w("lj_share_none_line").into(),
         },
         StatCard {
+            title: w("lj_share_device").into(),
+            big: SharedString::new(),
+            line: w("lj_share_device_line").into(),
+        },
+        StatCard {
             title: w("lj_share_connect").into(),
             big: SharedString::new(),
             line: w("lj_share_connect_line").into(),
@@ -1179,8 +1239,15 @@ fn s2_done(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
     win.set_screen(0);
     win.set_tab(0);
     refresh(win, st, phone);
-    if win.get_s2_chosen() == 1 {
-        open_link_dialog(win);
+    match win.get_s2_chosen() {
+        1 => {
+            st.nav = Nav::default();
+            st.nav.open(plenty_ui::settings::PHONE);
+            win.set_screen(1);
+            show_settings(win, st, phone);
+        }
+        2 => open_link_dialog(win),
+        _ => {}
     }
 }
 
@@ -1252,6 +1319,7 @@ pub fn run(win: &JoeyWindow, phone: Rc<dyn AppPhone>) {
     }
     wire(win, &st, &phone);
     STATE.with(|s| *s.borrow_mut() = Some((st.clone(), phone.clone())));
+    WINDOW.with(|w| *w.borrow_mut() = Some(win.as_weak()));
     {
         let weak = win.as_weak();
         wire_colour(win, move |key, colour| {
@@ -1313,6 +1381,13 @@ pub fn run(win: &JoeyWindow, phone: Rc<dyn AppPhone>) {
                     return;
                 };
                 more::nfc_tick(&win, &mut s, phone.as_ref());
+                // the first timer's notification, once notifications are allowed (asked as it started)
+                let ok = phone.notifications_allowed();
+                if ok && !NOTIFY_OK.swap(true, std::sync::atomic::Ordering::Relaxed) {
+                    littlejoey_logic::notes::refresh(&mut s.k, phone.as_ref());
+                } else if !ok {
+                    NOTIFY_OK.store(false, std::sync::atomic::Ordering::Relaxed);
+                }
                 if let Some(place) = phone.opened_at() {
                     more::opened(&win, &mut s, phone.as_ref(), &place);
                 }
@@ -1574,6 +1649,10 @@ fn wire(win: &JoeyWindow, st: &St, phone: &Rc<dyn AppPhone>) {
     });
     on!(on_form_back, |win, st, phone| {
         more::form_back(&win, st, phone);
+    });
+    on!(on_qr_closed, |win, st, phone| {
+        let _ = (win, st, phone);
+        more::code_closed();
     });
     on!(on_asked, |win, st, phone, yes: bool| {
         more::asked(&win, st, phone, yes);

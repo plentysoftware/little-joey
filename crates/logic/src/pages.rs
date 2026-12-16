@@ -21,7 +21,7 @@ pub fn app() -> App {
         name: w("app_home_name"),
         description: w("lj_settings_line"),
         connect: true,
-        other_sync: false,
+        other_sync: true,
         backups: true,
         bin: true,
         own: vec![section(
@@ -145,7 +145,7 @@ pub fn own_page(id: &str, s: &Settings, children: &[(String, String)]) -> Option
                         t(s, "lj_t_moments", "trackers.moments", None),
                         t(s, "lj_t_before", "trackers.beforeBaby", None),
                         t(s, "lj_t_parents", "trackers.parents", None),
-                        t(s, "lj_t_ha", "trackers.homeAssistant", None),
+                        // Home Assistant on Today: held for 0.2.0, so its row isn't shown
                     ],
                 ),
                 section(

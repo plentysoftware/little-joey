@@ -1,7 +1,7 @@
 // Little Joey (design handover 3.0.0): Today, Timeline, Trends and More, the feed, nappy and "log something else"
 // panels, the breastfeed timer, first open and its two steps, Settings and the bin. Made of plenty-ui pieces only;
 // the app's own layouts are its cards, tiles and big buttons.
-import { PlentyTheme, PlentyWindow, SettingsRowData, SettingsSectionData, SettingsPage, SettingsList, FirstOpen, RecycleBin, BinItem, Dialog, Choice, Message, BottomBar, Tab, Button, IconButton, Chip, TopBar, Card, MainAction, TextBox, Segmented, ChoiceCard, Row, Stepper, SectionTitle, ShareSheet, SharePlace, SharePerson, ColourPicker, LockScreen, PlentySlider, SwitchRow, TimePicker } from "@plenty/plenty.slint";
+import { PlentyTheme, PlentyWindow, SettingsRowData, SettingsSectionData, SettingsPage, SettingsList, FirstOpen, RecycleBin, BinItem, Dialog, Choice, Message, BottomBar, Tab, Button, IconButton, Chip, TopBar, Card, MainAction, TextBox, Segmented, ChoiceCard, Row, Stepper, SectionTitle, ShareSheet, SharePlace, SharePerson, ColourPicker, LockScreen, PlentySlider, SwitchRow, TimePicker, QrCode } from "@plenty/plenty.slint";
 import { ScrollView } from "std-widgets.slint";
 export { PlentyTheme, SettingsSectionData, SettingsRowData, BinItem, Tab, SharePlace, SharePerson }
 
@@ -294,6 +294,11 @@ export component JoeyWindow inherits PlentyWindow {
     in property <string> sh-log;
     callback sh-right(int, int);
     callback sh-done();
+    // the pairing code
+    in property <string> qr-title;
+    in property <image> qr-code;
+    in property <string> qr-hint;
+    callback qr-closed();
     // the colour picker (plenty_ui::colour_glue!)
     in property <string> colour-title;
     in property <[color]> colour-palette;
@@ -835,6 +840,15 @@ export component JoeyWindow inherits PlentyWindow {
         right-picked(i, r) => { root.sh-right(i, r); }
         main => { root.dialog = 0; root.sh-done(); }
         cancel => { root.dialog = 0; }
+    }
+    if root.dialog == 12: Dialog {
+        title: root.qr-title;
+        main-label: root.w-close;
+        cancel-label: "";
+        HorizontalLayout { alignment: center; QrCode { code: root.qr-code; label: root.qr-title; } }
+        Text { text: root.qr-hint; color: PlentyTheme.text; font-size: 1rem; wrap: word-wrap; }
+        main => { root.dialog = 0; root.qr-closed(); }
+        cancel => { root.dialog = 0; root.qr-closed(); }
     }
     if root.dialog == 11: Dialog {
         title: root.colour-title;

@@ -201,6 +201,10 @@ fn ask(
 /// The question's answer.
 pub fn asked(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, yes: bool) {
     let what = std::mem::take(&mut st.more.asking);
+    if what == "pair" {
+        pair_answered(yes);
+        return;
+    }
     match (what.as_str(), yes) {
         ("leave", true) => {
             st.more.babysitter = false;
@@ -319,33 +323,30 @@ pub fn page_tapped(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, id: &str
             }
             "card" => {
                 let weak = win.as_weak();
-                phone.pick_file(
-                    "image/jpeg",
-                    Box::new(move |got| {
-                        let _ = slint::invoke_from_event_loop(move || {
-                            let (Some(win), Some(bytes)) = (weak.upgrade(), got) else {
+                phone.pick_photo(Box::new(move |got| {
+                    let _ = slint::invoke_from_event_loop(move || {
+                        let (Some(win), Some(bytes)) = (weak.upgrade(), got) else {
+                            return;
+                        };
+                        crate::with_state(|st, phone| {
+                            let Some(c) = st.k.current_child() else {
                                 return;
                             };
-                            crate::with_state(|st, phone| {
-                                let Some(c) = st.k.current_child() else {
-                                    return;
-                                };
-                                let made = data::keep_photo(&st.k, bytes)
-                                    .and_then(|h| data::monthly_card(&st.k, phone, &c, &h));
-                                match made {
-                                    Ok(pdf) => {
-                                        let _ = phone.share_files(&[(
-                                            "monthly-card.pdf".into(),
-                                            "application/pdf".into(),
-                                            pdf,
-                                        )]);
-                                    }
-                                    Err(e) => crate::say(&win, &e, false),
+                            let made = data::keep_photo(&st.k, bytes)
+                                .and_then(|h| data::monthly_card(&st.k, phone, &c, &h));
+                            match made {
+                                Ok(pdf) => {
+                                    let _ = phone.share_files(&[(
+                                        "monthly-card.pdf".into(),
+                                        "application/pdf".into(),
+                                        pdf,
+                                    )]);
                                 }
-                            });
+                                Err(e) => crate::say(&win, &e, false),
+                            }
                         });
-                    }),
-                );
+                    });
+                }));
             }
             "light" => light(win, st, phone, true),
             "report" => report(win, st, phone),
@@ -899,35 +900,32 @@ pub fn form_half(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, i: usize, 
 /// A photo for a moment, from Android's photo picker (no permission, no media listing).
 pub fn form_photo(win: &JoeyWindow, phone: &dyn AppPhone, i: usize) {
     let weak = win.as_weak();
-    phone.pick_file(
-        "image/*",
-        Box::new(move |got| {
-            let _ = slint::invoke_from_event_loop(move || {
-                let (Some(win), Some(bytes)) = (weak.upgrade(), got) else {
+    phone.pick_photo(Box::new(move |got| {
+        let _ = slint::invoke_from_event_loop(move || {
+            let (Some(win), Some(bytes)) = (weak.upgrade(), got) else {
+                return;
+            };
+            crate::with_state(|st, _| {
+                let Some(key) = st
+                    .more
+                    .form
+                    .as_ref()
+                    .and_then(|f| f.fields.get(i))
+                    .map(|x| x.key.clone())
+                else {
                     return;
                 };
-                crate::with_state(|st, _| {
-                    let Some(key) = st
-                        .more
-                        .form
-                        .as_ref()
-                        .and_then(|f| f.fields.get(i))
-                        .map(|x| x.key.clone())
-                    else {
-                        return;
-                    };
-                    match data::keep_photo(&st.k, bytes) {
-                        Ok(hash) => {
-                            st.more.answers.insert(key, hash);
-                            st.more.edited = true;
-                            show_form(&win, st);
-                        }
-                        Err(e) => win.set_fm_problem(e.into()),
+                match data::keep_photo(&st.k, bytes) {
+                    Ok(hash) => {
+                        st.more.answers.insert(key, hash);
+                        st.more.edited = true;
+                        show_form(&win, st);
                     }
-                });
+                    Err(e) => win.set_fm_problem(e.into()),
+                }
             });
-        }),
-    );
+        });
+    }));
 }
 
 /// On the tick: how writing a sticker went.
@@ -950,98 +948,16 @@ pub fn nfc_tick(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
 
 /// A sticker (or a tile, a shortcut, the widget) opened the app at `place`.
 pub fn opened(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, place: &str) {
-    let Some(child) = st.k.current_child() else {
-        return;
-    };
-    match place {
-        "log/nappy-dirty" => {
-            let who = crate::who(st, phone);
-            if let Some(e) = littlejoey::act::nappy(&child.id, "dirty", phone.now(), &who) {
-                if let Ok(id) = act::log(&mut st.k, phone, &prefix(phone), e) {
-                    crate::saved(
-                        win,
-                        st,
-                        phone,
-                        id,
-                        &fill("lj_nappy_saved", &[&w("lj_dirty")]),
-                    );
-                }
-            }
-        }
-        "log/bottle" => {
-            let d = st.k.settings.get("bottle.default");
-            let ml = d
-                .get("ml")
-                .and_then(serde_json::Value::as_i64)
-                .unwrap_or(120);
-            let milk = d
-                .get("milk")
-                .and_then(serde_json::Value::as_str)
-                .unwrap_or("formula")
-                .to_string();
-            let who = crate::who(st, phone);
-            if let Some(e) = littlejoey::act::bottle(&child.id, ml, &milk, phone.now(), &who) {
-                if let Ok(id) = act::log(&mut st.k, phone, &prefix(phone), e) {
-                    crate::saved(win, st, phone, id, &w("lj_saved_undo"));
-                }
-            }
-        }
-        "log/pump" | "log/tummy" | "log/sleep" => {
-            let kind = match place {
-                "log/pump" => littlejoey::model::TimerType::Pump,
-                "log/tummy" => littlejoey::model::TimerType::Tummy,
-                _ => littlejoey::model::TimerType::Sleep,
-            };
-            let who = crate::who(st, phone);
-            match st
-                .k
-                .timers()
-                .into_iter()
-                .find(|t| t.child_id == child.id && t.kind == kind)
-            {
-                Some(t) => {
-                    let _ = act::timer_done(&mut st.k, phone, &prefix(phone), &t.id, &who);
-                }
-                None => {
-                    let _ = act::start_timer(
-                        &mut st.k,
-                        phone,
-                        &prefix(phone),
-                        &child.id,
-                        kind,
-                        None,
-                        &who,
-                    );
-                }
-            }
-        }
-        "log/feed" => {
-            let who = crate::who(st, phone);
-            let _ = act::start_timer(
-                &mut st.k,
-                phone,
-                &prefix(phone),
-                &child.id,
-                littlejoey::model::TimerType::Breast,
-                None,
-                &who,
-            );
-        }
-        "log/nappy-wet" | "tile:nappy" | "nappy" => {
-            let who = crate::who(st, phone);
-            if let Some(e) = littlejoey::act::nappy(&child.id, "wet", phone.now(), &who) {
-                if let Ok(id) = act::log(&mut st.k, phone, &prefix(phone), e) {
-                    crate::saved(win, st, phone, id, &fill("lj_nappy_saved", &[&w("lj_wet")]));
-                }
-            }
-        }
-        "tile:feed" | "feed" => crate::tile_tapped(win, st, phone, "feed"),
-        "tile:sleep" | "sleep" => crate::tile_tapped(win, st, phone, "sleep"),
-        "tile:night" => {
-            st.night_manual = Some((true, phone.now()));
-        }
-        "family" => open_page(win, st, phone, "family"),
-        _ => {}
+    let who = crate::who(st, phone);
+    match act::sticker(&mut st.k, phone, &prefix(phone), place, &who) {
+        act::Sticker::Logged(id, words) => crate::saved(win, st, phone, id, &words),
+        act::Sticker::Open(what) => match what.as_str() {
+            "feed" | "sleep" => crate::tile_tapped(win, st, phone, &what),
+            "night" => st.night_manual = Some((true, phone.now())),
+            "family" => open_page(win, st, phone, "family"),
+            _ => {}
+        },
+        act::Sticker::Started(_) | act::Sticker::Ended(_) | act::Sticker::Nothing => {}
     }
     crate::refresh(win, st, phone);
 }
@@ -1190,6 +1106,7 @@ pub fn backups_page(st: &Ui, phone: &dyn AppPhone) -> Page {
         problem: None,
         keep: 7,
     });
+    p.description = w("lj_backups_desc");
     for s in &mut p.sections {
         s.rows.retain(|r| matches!(r, Row::Action { .. }));
     }
@@ -1223,5 +1140,185 @@ pub fn listen_default(st: &Ui, phone: &dyn AppPhone) {
         .any(|(_, _, s)| !s.is_empty() && s != "private");
     if shared && st.k.settings.help_straight_away(true) {
         phone.listen(true);
+    }
+}
+
+// ---------------------------------------------------------------- Sync with another device
+
+/// Pairing: stops the code being shown, and the person's answer to "Check the code".
+#[derive(Default)]
+pub struct Pairing {
+    pub stop: Option<std::sync::Arc<std::sync::atomic::AtomicBool>>,
+    pub answer: Option<std::sync::mpsc::Sender<bool>>,
+    pub running: bool,
+}
+
+thread_local! {
+    static PAIRING: std::cell::RefCell<Pairing> = std::cell::RefCell::new(Pairing::default());
+}
+
+fn pairing<R>(f: impl FnOnce(&mut Pairing) -> R) -> R {
+    PAIRING.with(|p| f(&mut p.borrow_mut()))
+}
+
+/// Other ways to sync's pages (Plenty Core's), or None.
+pub fn other_sync_page(phone: &dyn AppPhone, id: &str) -> Option<Page> {
+    use plenty_ui::settings::{self, ids};
+    if ![ids::OTHER_SYNC, settings::PHONE, "pair"].contains(&id) {
+        return None;
+    }
+    let mut o = phone.other_sync_status()?;
+    o.running = o.running || pairing(|p| p.running);
+    Some(match id {
+        ids::OTHER_SYNC => settings::other_sync(&o),
+        settings::PHONE => settings::phone_sync(&o),
+        _ => settings::pair_page(&w("app_name")),
+    })
+}
+
+/// Later on the screen's thread, with the window and the state.
+fn later(f: impl FnOnce(&JoeyWindow, &mut Ui, &dyn AppPhone) + Send + 'static) {
+    let _ = slint::invoke_from_event_loop(move || {
+        let Some(win) = crate::window() else { return };
+        crate::with_state(|st, phone| f(&win, st, phone));
+    });
+}
+
+/// Other ways to sync's actions; true when it was one of them.
+pub fn other_sync_action(
+    win: &JoeyWindow,
+    st: &mut Ui,
+    phone: &dyn AppPhone,
+    id: &str,
+    row: usize,
+) -> bool {
+    match id {
+        "phone_sync_now" => sync_now(win, st, phone),
+        "pair" => {
+            st.nav.open("pair");
+            crate::show_settings(win, st, phone);
+        }
+        "pair_show" => pair(phone, None),
+        "pair_scan" => {
+            phone.scan_code(
+                &w("plenty_sync_scan_prompt"),
+                Box::new(move |code| {
+                    let Some(code) = code else { return };
+                    later(move |win, _st, phone| {
+                        crate::say(win, &w("plenty_sync_connecting"), false);
+                        pair(phone, Some(code));
+                    });
+                }),
+            );
+        }
+        "unpair" => {
+            phone.unpair(row);
+            crate::show_settings(win, st, phone);
+        }
+        _ => return false,
+    }
+    true
+}
+
+/// Sync now with the paired phones.
+pub fn sync_now(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
+    if pairing(|p| p.running) {
+        return;
+    }
+    pairing(|p| p.running = true);
+    crate::say(win, &w("plenty_sync_syncing"), false);
+    crate::show_settings(win, st, phone);
+    phone.other_sync(
+        true,
+        Box::new(move |problem| {
+            later(move |win, st, phone| {
+                pairing(|p| p.running = false);
+                crate::say(
+                    win,
+                    &problem.unwrap_or_else(|| w("plenty_sync_done")),
+                    false,
+                );
+                if win.get_screen() == 1 {
+                    crate::show_settings(win, st, phone);
+                }
+                crate::refresh(win, st, phone);
+            });
+        }),
+    );
+}
+
+fn pair(phone: &dyn AppPhone, scanned: Option<String>) {
+    let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    if scanned.is_none() {
+        if let Some(old) = pairing(|p| p.stop.replace(stop.clone())) {
+            old.store(true, std::sync::atomic::Ordering::Relaxed);
+        }
+    }
+    let check: Box<dyn Fn(String, String) -> bool + Send + Sync> = Box::new(|name, code| {
+        let (tx, rx) = std::sync::mpsc::channel::<bool>();
+        later(move |win, st, _phone| {
+            pairing(|p| p.answer = Some(tx));
+            win.set_dialog(0);
+            let (title, body, yes, no) = plenty_ui::settings::pair_check(&name, &code);
+            ask(win, st, "pair", &title, &body, &yes, false);
+            win.set_ask_no(no.into());
+        });
+        rx.recv_timeout(std::time::Duration::from_secs(180))
+            .unwrap_or(false)
+    });
+    phone.pair(
+        scanned,
+        Box::new(|link| {
+            later(move |win, _st, _phone| {
+                win.set_qr_title(w("plenty_sync_pair_title").into());
+                if let Some((wd, ht, px)) = plenty_ui::qr::rgba(&link, 6) {
+                    let buf = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(
+                        &px, wd, ht,
+                    );
+                    win.set_qr_code(slint::Image::from_rgba8(buf));
+                }
+                win.set_qr_hint(fill("plenty_sync_qr_hint", &[&w("app_name")]).into());
+                win.set_dialog(12);
+            });
+        }),
+        check,
+        stop,
+        Box::new(|r| {
+            later(move |win, st, phone| {
+                pairing(|p| {
+                    p.stop = None;
+                    p.answer = None;
+                });
+                if win.get_dialog() == 12 {
+                    win.set_dialog(0);
+                }
+                match r {
+                    Ok(name) => {
+                        if st.nav.stack.last().map(String::as_str) == Some("pair") {
+                            st.nav.stack.pop();
+                        }
+                        crate::say(win, &fill("plenty_sync_paired_with", &[&name]), false);
+                        crate::show_settings(win, st, phone);
+                        sync_now(win, st, phone);
+                    }
+                    Err(problem) if problem.is_empty() => {}
+                    Err(problem) => crate::say(win, &problem, false),
+                }
+            });
+        }),
+    );
+}
+
+/// The code was closed: nobody can use it any more.
+pub fn code_closed() {
+    if let Some(stop) = pairing(|p| p.stop.take()) {
+        stop.store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+}
+
+/// The answer to "Check the code".
+pub fn pair_answered(yes: bool) {
+    if let Some(tx) = pairing(|p| p.answer.take()) {
+        let _ = tx.send(yes);
     }
 }

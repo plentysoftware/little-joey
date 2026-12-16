@@ -5,7 +5,7 @@
 //! use littlejoey::model::{Side, TimerType};
 //! use littlejoey::view::timer_notice;
 //! let t = littlejoey::timer::start("c1", TimerType::Breast, Some(Side::Left), 0, "p1", "Emily", "d");
-//! let n = timer_notice(&t, "Bub", 8 * 60_000 + 42_000);
+//! let n = timer_notice(&t, "Bub", 8 * 60_000 + 42_000, "");
 //! assert_eq!(n.title, "Feeding · Left");
 //! assert_eq!(n.buttons.len(), 3);
 //! ```
@@ -92,7 +92,8 @@ fn timer_title(t: &Timer) -> String {
 }
 
 /// The card for a running timer at `now`.
-pub fn timer_card(t: &Timer, now: i64, tz: &TimeZone) -> TimerCard {
+/// `me` is the person on this phone: their own timers don't say who started them.
+pub fn timer_card(t: &Timer, now: i64, tz: &TimeZone, me: &str) -> TimerCard {
     let mut line = Vec::new();
     if t.kind == TimerType::Breast {
         let (l, r) = t.side_totals(now);
@@ -107,7 +108,7 @@ pub fn timer_card(t: &Timer, now: i64, tz: &TimeZone) -> TimerCard {
     if t.is_paused() {
         line.push(w("lj_paused"));
     }
-    if !t.started_by_name.is_empty() {
+    if !t.started_by_name.is_empty() && t.started_by != me {
         line.push(fill("lj_started_by", &[&t.started_by_name]));
     }
     TimerCard {
@@ -145,7 +146,7 @@ pub struct TimerNotice {
 
 /// The notification for a running timer (5.36): Switch side · Pause · Done for a breastfeed, Pause · Woke for sleep,
 /// Pause · Done otherwise; Carry on in place of Pause while paused.
-pub fn timer_notice(t: &Timer, child_name: &str, now: i64) -> TimerNotice {
+pub fn timer_notice(t: &Timer, child_name: &str, now: i64, me: &str) -> TimerNotice {
     let mut text = vec![child_name.to_string()];
     if t.kind == TimerType::Breast {
         let (l, r) = t.side_totals(now);
@@ -159,7 +160,7 @@ pub fn timer_notice(t: &Timer, child_name: &str, now: i64) -> TimerNotice {
     }
     if t.is_paused() {
         text.push(fmt_paused(t, now));
-    } else if !t.started_by_name.is_empty() {
+    } else if !t.started_by_name.is_empty() && t.started_by != me {
         text.push(fill("lj_started_by", &[&t.started_by_name]));
     }
     let mut buttons = Vec::new();
@@ -277,6 +278,7 @@ pub fn today(
     settings: &Settings,
     now: i64,
     tz: &TimeZone,
+    me: &str,
 ) -> Today {
     let format = AgeFormat::from_key(&settings.text("children.ageFormat"));
     let on_the_way = child.status == Status::OnTheWay;
@@ -343,7 +345,10 @@ pub fn today(
     }
     Today {
         child_line,
-        timers: cards.into_iter().map(|t| timer_card(t, now, tz)).collect(),
+        timers: cards
+            .into_iter()
+            .map(|t| timer_card(t, now, tz, me))
+            .collect(),
         tiles,
         totals: if on_the_way {
             String::new()
@@ -546,6 +551,7 @@ mod tests {
             &Settings::default(),
             now,
             &z,
+            "",
         );
         assert_eq!(t.child_line, "Bub · 3 weeks old");
         assert_eq!(t.timers.len(), 1);
@@ -560,7 +566,12 @@ mod tests {
         assert_eq!(t.tiles[2].when, "1h 5m ago");
         assert_eq!(t.tiles[0].when, "Nothing yet");
         assert_eq!(t.totals, "Today: 0 feeds · 0m sleep · 1 nappy");
-        let n = timer_notice(&feed, "Bub", now);
+        let n = timer_notice(&feed, "Bub", now, "");
+        assert_eq!(
+            timer_notice(&feed, "Bub", now, "p2").text,
+            "Bub · Left had 11m",
+            "your own timer says nothing"
+        );
         assert_eq!(n.text, "Bub · Left had 11m · Emily started it");
         assert_eq!(
             n.buttons[0],
@@ -576,7 +587,7 @@ mod tests {
         let mut s = start("c1", TimerType::Sleep, None, 0, "p", "", "d");
         s.id = "s".into();
         s.apply(Action::Pause, 10 * M, "d");
-        let n = timer_notice(&s, "Bub", 30 * M);
+        let n = timer_notice(&s, "Bub", 30 * M, "");
         assert_eq!(
             n.buttons.iter().map(|b| b.1.as_str()).collect::<Vec<_>>(),
             vec!["Carry on", "Woke"]
@@ -594,7 +605,7 @@ mod tests {
             due: Some("2027-03-01".into()),
             ..Child::default()
         };
-        let t = today(&c, &[], &[], &Settings::default(), 0, &tz());
+        let t = today(&c, &[], &[], &Settings::default(), 0, &tz(), "");
         assert!(t.on_the_way && t.tiles.is_empty());
         assert_eq!(t.child_line, "Bub · due 2027-03-01");
     }
