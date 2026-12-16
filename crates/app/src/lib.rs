@@ -1,0 +1,1394 @@
+//! Little Joey in Rust (design handover 3.0.0): the screens wired to the app logic (`littlejoey-logic`), the engine
+//! (`littlejoey`) and Plenty Core's pieces. The phone is reached only through [`AppPhone`] (the shell on Android).
+
+use std::cell::RefCell;
+use std::rc::Rc;
+use std::sync::Arc;
+
+use littlejoey::model::{EntryType, Fed, Record, Side, TimerType};
+use littlejoey::timer::Action;
+use littlejoey_logic::keep::Kept;
+use littlejoey_logic::phone::{jobs, tz, Phone};
+use littlejoey_logic::{act, fill, pages, sync, w, ACCENT, BAR};
+use plenty_ui::settings::{ids, Page, Value};
+use plenty_ui::shared::{Ctx, Nav, Shared, Tapped};
+use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
+
+// Slint's generated code isn't held to the app's lints
+#[allow(
+    clippy::all,
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::indexing_slicing,
+    clippy::panic,
+    missing_docs
+)]
+mod ui {
+    slint::include_modules!();
+}
+pub use ui::*;
+
+plenty_ui::slint_glue!(JoeyWindow, app_icon);
+
+#[cfg(target_os = "android")]
+mod android;
+
+/// Little Joey's own icons (`ui/icons`).
+fn app_icon(name: &str) -> Option<&'static [u8]> {
+    match name {
+        "sun" => Some(include_bytes!("../ui/icons/sun.svg")),
+        "bars" => Some(include_bytes!("../ui/icons/bars.svg")),
+        "dots" => Some(include_bytes!("../ui/icons/dots.svg")),
+        "moon" => Some(include_bytes!("../ui/icons/moon.svg")),
+        _ => None,
+    }
+}
+
+/// The app's own icon, for the Settings header card.
+const APP_ICON: &[u8] = include_bytes!("../ui/logo.svg");
+
+/// Night look's colours (handover §3): bars `#2A140C` on black, amber text, buttons `#5A2A14` with `#E0A070`.
+pub const NIGHT: plenty_ui::theme::Overlay = plenty_ui::theme::Overlay {
+    page: 0x000000,
+    text: 0xC98A5C,
+    bar: 0x2A140C,
+    on_bar: 0xC98A5C,
+    accent: 0x5A2A14,
+    on_accent: 0xE0A070,
+};
+
+/// What the screens need from the phone besides what the logic needs (the shell on Android).
+pub trait AppPhone: Phone {
+    /// Opens a link (the privacy policy, Help).
+    fn open_link(&self, _url: &str) {}
+    /// One of Android's own settings pages (`notifications`, `app`).
+    fn open_system(&self, _page: &str) {}
+    /// Hide from screenshots.
+    fn secure_screen(&self, _on: bool) {}
+    /// Asks for a permission (`notifications`).
+    fn ask(&self, _permission: &str) {}
+    /// The phone's own dark mode is on.
+    fn phone_dark(&self) -> bool {
+        true
+    }
+    /// The phone's region.
+    fn country(&self) -> String {
+        "AU".into()
+    }
+    /// Plenty Connect's client, when the shell has one.
+    fn client(&self) -> Option<Arc<plenty_sync::Client>> {
+        None
+    }
+    /// This phone's name (for joining).
+    fn device_name(&self) -> String {
+        "Phone".into()
+    }
+    /// Listening for Need a hand? in the background, on or off.
+    fn listen(&self, _on: bool) {}
+}
+
+/// The person on this phone as Plenty Connect knows them: (person id, name).
+fn joined(phone: &dyn AppPhone) -> Option<(String, String)> {
+    let c = phone.client().filter(|c| c.is_joined())?;
+    Some((c.person_id()?, c.person_name().unwrap_or_default()))
+}
+
+/// The start of every id this phone makes (the server's device prefix once joined).
+fn prefix(phone: &dyn AppPhone) -> String {
+    phone.client().and_then(|c| c.prefix()).unwrap_or_default()
+}
+
+/// Everything the screens keep while the app is open.
+pub struct Ui {
+    k: Kept,
+    nav: Nav,
+    shared: Shared,
+    /// The last save, for Undo.
+    undo: Option<String>,
+    /// Already logged: (the new entry's id, the other person's name).
+    already: Option<String>,
+    /// The breastfeed timer on screen 5.
+    ft: String,
+    /// The entry tapped on Timeline.
+    entry: String,
+    /// The child chosen on Today.
+    night_manual: Option<(bool, i64)>,
+    /// Twins on step 1.
+    twins: bool,
+}
+
+impl Ui {
+    fn ctx(&self, phone: &dyn AppPhone) -> Ctx {
+        Ctx {
+            app: pages::app(),
+            bar: BAR,
+            accent: ACCENT,
+            phone_country: phone.country(),
+            phone_first_day: None,
+            today: {
+                let d = littlejoey::time::date_of(phone.now(), &tz(phone));
+                (i32::from(d.year()), d.month() as u32, d.day() as u32)
+            },
+            licence: "GPL-3.0".into(),
+            credits: pages::credits(),
+            internet: true,
+            your_data: Vec::new(),
+            lock: (false, 0),
+            online: Vec::new(),
+        }
+    }
+
+    fn page(&self, phone: &dyn AppPhone) -> Page {
+        let kids: Vec<(String, String)> = self
+            .k
+            .children()
+            .into_iter()
+            .map(|c| (c.id, c.name))
+            .collect();
+        let s = &self.k.settings;
+        self.nav.page(&self.shared, &self.ctx(phone), &|id| {
+            pages::own_page(id, s, &kids)
+        })
+    }
+}
+
+type St = Rc<RefCell<Ui>>;
+
+fn model<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> {
+    ModelRc::new(VecModel::from(v))
+}
+
+fn strings(v: Vec<String>) -> ModelRc<SharedString> {
+    model(v.into_iter().map(SharedString::from).collect())
+}
+
+fn tabs() -> ModelRc<Tab> {
+    let icon = |n: &str| {
+        app_icon(n)
+            .or_else(|| plenty_ui::icons::svg(n))
+            .and_then(|b| slint::Image::load_from_svg_data(b).ok())
+            .unwrap_or_default()
+    };
+    model(vec![
+        Tab {
+            label: w("lj_tab_today").into(),
+            icon: icon("sun"),
+            action: false,
+        },
+        Tab {
+            label: w("lj_tab_timeline").into(),
+            icon: icon("list"),
+            action: false,
+        },
+        Tab {
+            label: w("lj_tab_trends").into(),
+            icon: icon("bars"),
+            action: false,
+        },
+        Tab {
+            label: w("lj_tab_more").into(),
+            icon: icon("dots"),
+            action: false,
+        },
+    ])
+}
+
+/// The look: the person's theme, with night look over it while it's on (handover §8.4).
+fn apply_look(win: &JoeyWindow, st: &Ui, phone: &dyn AppPhone) {
+    let (bar, accent) = st.k.settings.colours();
+    let night = st.k.settings.night();
+    let now = phone.now();
+    let minute = littlejoey::time::minute_of_day(now, &tz(phone));
+    let manual = st.night_manual.map(|(on, at)| littlejoey::night::Manual {
+        on,
+        minutes_ago: ((now - at) / 60_000).clamp(0, 100_000) as i32,
+    });
+    let dark = phone.phone_dark();
+    let on = littlejoey::night::is_on(
+        &night,
+        minute,
+        littlejoey::night::Phone {
+            dark,
+            dark_since: None,
+        },
+        manual,
+    );
+    apply_theme_over(
+        win,
+        &st.shared.choices,
+        dark,
+        bar,
+        accent,
+        on.then_some(&NIGHT),
+    );
+    win.set_night_label(
+        w(if on {
+            "lj_night_off_now"
+        } else {
+            "lj_night_on_now"
+        })
+        .into(),
+    );
+}
+
+fn show_today(win: &JoeyWindow, st: &Ui, phone: &dyn AppPhone) {
+    let now = phone.now();
+    let zone = tz(phone);
+    let children = st.k.children();
+    win.set_today_title(w("lj_tab_today").into());
+    if children.len() > 1 {
+        win.set_child_chips(strings(children.iter().map(|c| c.name.clone()).collect()));
+        let i = children
+            .iter()
+            .position(|c| c.id == st.k.state.child)
+            .unwrap_or(0);
+        win.set_child_chip(i as i32);
+    } else {
+        win.set_child_chips(strings(Vec::new()));
+    }
+    let Some(child) = st.k.current_child() else {
+        win.set_child_line(SharedString::new());
+        win.set_timers(model(Vec::new()));
+        win.set_tiles(model(Vec::new()));
+        win.set_totals(SharedString::new());
+        return;
+    };
+    let t = littlejoey::view::today(
+        &child,
+        &st.k.entries(),
+        &st.k.timers(),
+        &st.k.settings,
+        now,
+        &zone,
+    );
+    win.set_child_line(if children.len() > 1 {
+        SharedString::new()
+    } else {
+        t.child_line.into()
+    });
+    win.set_timers(model(
+        t.timers
+            .into_iter()
+            .map(|c| TimerCardData {
+                id: c.id.into(),
+                title: c.title.into(),
+                line: c.line.into(),
+                face: c.face.into(),
+                done_label: c.done_label.into(),
+                paused: c.paused,
+                sided: c.sided,
+                still: c.still.into(),
+            })
+            .collect(),
+    ));
+    win.set_tiles(model(
+        t.tiles
+            .into_iter()
+            .map(|x| TileData {
+                key: x.key.into(),
+                title: x.title.into(),
+                line: x.line.into(),
+                when: x.when.into(),
+            })
+            .collect(),
+    ));
+    win.set_totals(t.totals.into());
+    win.set_on_the_way(t.on_the_way);
+}
+
+fn show_timeline(win: &JoeyWindow, st: &Ui, phone: &dyn AppPhone) {
+    let Some(child) = st.k.current_child() else {
+        win.set_rows(model(Vec::new()));
+        return;
+    };
+    let q = win.get_search().to_string();
+    let rows = littlejoey::view::timeline(&st.k.entries(), &child.id, phone.now(), &tz(phone), &q);
+    let mut last = String::new();
+    win.set_rows(model(
+        rows.into_iter()
+            .map(|r| {
+                let first = r.day != last;
+                last = r.day.clone();
+                EntryRow {
+                    id: r.id.into(),
+                    title: r.title.into(),
+                    detail: r.detail.into(),
+                    when: r.when.into(),
+                    day: r.day.into(),
+                    first_of_day: first,
+                }
+            })
+            .collect(),
+    ));
+}
+
+fn show_trends(win: &JoeyWindow, st: &Ui, phone: &dyn AppPhone) {
+    let days = match win.get_range() {
+        1 => 30,
+        2 => 365,
+        _ => 7,
+    };
+    let mut cards = Vec::new();
+    if let Some(child) = st.k.current_child() {
+        let zone = tz(phone);
+        let entries = st.k.entries();
+        let on = littlejoey::settings::Trackers::from(&st.k.settings);
+        let today = littlejoey::time::date_of(phone.now(), &zone);
+        let mut d = today;
+        let (mut feeds, mut sleep, mut wet, mut dirty, mut n) = (0i64, 0i64, 0i64, 0i64, 0i64);
+        for _ in 0..days {
+            let Ok(prev) = d.yesterday() else { break };
+            d = prev;
+            let t = littlejoey::day::totals(&entries, &child.id, d, &zone, &on);
+            feeds += i64::from(t.feeds);
+            sleep += littlejoey::day::sleep_split(&entries, &child.id, d, &zone);
+            wet += i64::from(t.wet);
+            dirty += i64::from(t.dirty);
+            n += 1;
+        }
+        let n = n.max(1);
+        let longest = entries
+            .iter()
+            .filter(|e| {
+                e.child_id == child.id
+                    && e.kind == EntryType::Sleep
+                    && e.start >= phone.now() - days * littlejoey::DAY
+            })
+            .map(littlejoey::model::Entry::length)
+            .max()
+            .unwrap_or(0);
+        cards.push(StatCard {
+            title: w("lj_sleep_a_day").into(),
+            big: fill("lj_avg", &[&littlejoey::time::span(sleep / n)]).into(),
+            line: SharedString::new(),
+        });
+        cards.push(StatCard {
+            title: w("lj_longest_sleep").into(),
+            big: littlejoey::time::span(longest).into(),
+            line: SharedString::new(),
+        });
+        cards.push(StatCard {
+            title: w("lj_feeds_a_day").into(),
+            big: format!("{:.1}", feeds as f64 / n as f64).into(),
+            line: SharedString::new(),
+        });
+        cards.push(StatCard {
+            title: w("lj_wet_dirty_day").into(),
+            big: format!(
+                "{:.1} · {:.1}",
+                wet as f64 / n as f64,
+                dirty as f64 / n as f64
+            )
+            .into(),
+            line: SharedString::new(),
+        });
+        if let Some(m) =
+            littlejoey::summary::usually_feeds_now(&entries, &child.id, phone.now(), &zone)
+        {
+            cards.push(StatCard {
+                title: w("lj_usually_feeds").into(),
+                big: littlejoey::time::clock_of(m, false).into(),
+                line: w("lj_own_records").into(),
+            });
+        }
+    }
+    win.set_stats(model(cards));
+    win.set_trends_note(w("lj_own_numbers").into());
+}
+
+fn show_more(win: &JoeyWindow, st: &Ui, phone: &dyn AppPhone) {
+    let mut rows = Vec::new();
+    if let Some(child) = st.k.current_child() {
+        let s = littlejoey::summary::last_24(
+            &st.k.entries(),
+            &child.id,
+            phone.now(),
+            &littlejoey::settings::Trackers::from(&st.k.settings),
+        );
+        let line = format!(
+            "{} · {} · {} · {}",
+            fill("lj_n_feeds", &[&s.feeds.to_string()]),
+            s.wet,
+            s.dirty,
+            fill("lj_n_sleep", &[&littlejoey::time::span(s.sleep_ms)])
+        );
+        rows.push(MoreRow {
+            id: "last24".into(),
+            title: w("lj_last_24").into(),
+            line: line.into(),
+        });
+    }
+    for (id, key) in [
+        ("family", "lj_family"),
+        ("health", "lj_health"),
+        ("feeding", "lj_feeding"),
+        ("memories", "lj_memories"),
+    ] {
+        rows.push(MoreRow {
+            id: id.into(),
+            title: w(key).into(),
+            line: SharedString::new(),
+        });
+    }
+    win.set_more_rows(model(rows));
+    win.set_hand_label(w("lj_need_hand").into());
+}
+
+/// Everything on the tabs, again.
+fn refresh(win: &JoeyWindow, st: &Ui, phone: &dyn AppPhone) {
+    apply_look(win, st, phone);
+    show_today(win, st, phone);
+    show_timeline(win, st, phone);
+    show_trends(win, st, phone);
+    show_more(win, st, phone);
+    if win.get_screen() == 5 {
+        show_feed_timer(win, st, phone);
+    }
+}
+
+fn show_feed_timer(win: &JoeyWindow, st: &Ui, phone: &dyn AppPhone) {
+    let Some(Record::Timer(t)) = st.k.record(&st.ft) else {
+        win.set_screen(0);
+        return;
+    };
+    let now = phone.now();
+    let (l, r) = t.side_totals(now);
+    let name =
+        st.k.children()
+            .into_iter()
+            .find(|c| c.id == t.child_id)
+            .map(|c| c.name)
+            .unwrap_or_default();
+    win.set_ft_title(w("lj_breastfeed").into());
+    win.set_ft_line(
+        fill(
+            "lj_started_at",
+            &[
+                &name,
+                &littlejoey::time::clock(t.started_at, &tz(phone), false),
+            ],
+        )
+        .into(),
+    );
+    win.set_ft_face(littlejoey::time::stopwatch(t.elapsed(now)).into());
+    win.set_ft_left(w("lj_left").into());
+    win.set_ft_right(w("lj_right").into());
+    win.set_ft_left_time(littlejoey::time::stopwatch(l).into());
+    win.set_ft_right_time(littlejoey::time::stopwatch(r).into());
+    win.set_ft_side(if t.side == Some(Side::Right) { 1 } else { 0 });
+    win.set_ft_paused(t.is_paused());
+    win.set_ft_note(fill("lj_total", &[&littlejoey::time::span(t.elapsed(now))]).into());
+    win.set_ft_done_label(w("lj_done").into());
+}
+
+fn show_settings(win: &JoeyWindow, st: &Ui, phone: &dyn AppPhone) {
+    let p = st.page(phone);
+    let main = st.nav.depth() == 0;
+    win.set_settings_title(p.title.clone().into());
+    win.set_settings_header(if main {
+        w("app_home_name").into()
+    } else {
+        p.title.clone().into()
+    });
+    win.set_settings_line(p.description.clone().into());
+    let kids: Vec<(String, String)> =
+        st.k.children()
+            .into_iter()
+            .map(|c| (c.id, c.name))
+            .collect();
+    let s = &st.k.settings;
+    let icon = st.nav.header_icon(&st.shared, &st.ctx(phone), &|id| {
+        pages::own_page(id, s, &kids)
+    });
+    let (img, has, is_app) = settings_header_icon(&icon, APP_ICON);
+    win.set_settings_header_icon(img);
+    win.set_settings_has_header_icon(has);
+    win.set_settings_header_is_app(is_app);
+    win.set_settings_sections(settings_sections(&p));
+}
+
+fn say(win: &JoeyWindow, text: &str, undo: bool) {
+    win.set_message_undo(undo);
+    win.set_message(text.into());
+}
+
+/// A new entry was kept: Saved · Undo, or Already logged if another person logged the same a moment ago.
+fn saved(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, id: String, words: &str) {
+    let entries = st.k.entries();
+    let child = st.k.current_child().map(|c| c.name).unwrap_or_default();
+    let found = entries
+        .iter()
+        .find(|e| e.id == id)
+        .and_then(|new| littlejoey::dupes::already_logged(new, &entries).cloned());
+    if let Some(other) = found {
+        let clock = littlejoey::time::clock(other.start, &tz(phone), false);
+        win.set_already_title(w("lj_already_title").into());
+        win.set_already_text(
+            littlejoey::dupes::question(&other, &child, phone.now(), &clock).into(),
+        );
+        win.set_already_keep(w("lj_keep_both").into());
+        win.set_already_use(fill("lj_use_theirs", &[&other.by_name]).into());
+        st.already = Some(id);
+        win.set_dialog(6);
+    } else {
+        st.undo = Some(id);
+        say(win, words, true);
+    }
+}
+
+fn who(st: &mut Ui, phone: &dyn AppPhone) -> littlejoey::act::Who {
+    let device = phone
+        .client()
+        .and_then(|c| c.device_id())
+        .unwrap_or_default();
+    act::who(&mut st.k, phone, joined(phone), &device)
+}
+
+fn start(st: &mut Ui, phone: &dyn AppPhone, kind: TimerType, side: Option<Side>) -> Option<String> {
+    let child = st.k.current_child()?.id;
+    let who = who(st, phone);
+    phone.ask("notifications");
+    act::start_timer(&mut st.k, phone, &prefix(phone), &child, kind, side, &who).ok()
+}
+
+fn panel(
+    win: &JoeyWindow,
+    title: &str,
+    line: &str,
+    buttons: Vec<(&str, String, String, bool)>,
+    link: &str,
+    dialog: i32,
+) {
+    win.set_panel_title(title.into());
+    win.set_panel_line(line.into());
+    win.set_panel_buttons(model(
+        buttons
+            .into_iter()
+            .map(|(k, t, l, main)| TileData {
+                key: k.into(),
+                title: t.into(),
+                line: l.into(),
+                when: if main {
+                    "main".into()
+                } else {
+                    SharedString::new()
+                },
+            })
+            .collect(),
+    ));
+    win.set_panel_link(link.into());
+    win.set_dialog(dialog);
+}
+
+fn tile_tapped(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, key: &str) {
+    let Some(child) = st.k.current_child() else {
+        return;
+    };
+    let on = littlejoey::settings::Trackers::from(&st.k.settings);
+    match key {
+        "feed" => {
+            if let Some(t) =
+                st.k.timers()
+                    .into_iter()
+                    .find(|t| t.child_id == child.id && t.kind == TimerType::Breast)
+            {
+                st.ft = t.id;
+                win.set_screen(5);
+                show_feed_timer(win, st, phone);
+                return;
+            }
+            let next = littlejoey::day::next_side(&st.k.entries(), &child.id);
+            let mut b = Vec::new();
+            if on.breast {
+                b.push((
+                    "left",
+                    w("lj_left"),
+                    if next == Side::Left {
+                        w("lj_next_side_short")
+                    } else {
+                        w("lj_last_time")
+                    },
+                    next == Side::Left,
+                ));
+                b.push((
+                    "right",
+                    w("lj_right"),
+                    if next == Side::Right {
+                        w("lj_next_side_short")
+                    } else {
+                        w("lj_last_time")
+                    },
+                    next == Side::Right,
+                ));
+            }
+            if on.bottle {
+                b.push((
+                    "bottle",
+                    w("lj_bottle"),
+                    String::new(),
+                    !on.breast || child.fed == Fed::Bottle,
+                ));
+            }
+            if on.pump {
+                b.push(("pump", w("lj_pump"), String::new(), false));
+            }
+            if on.solids {
+                b.push(("solids", w("lj_solids"), String::new(), false));
+            }
+            panel(win, &w("lj_feed"), &w("lj_feed_panel_line"), b, "", 2);
+        }
+        "sleep" => {
+            if st
+                .k
+                .timers()
+                .iter()
+                .any(|t| t.child_id == child.id && t.kind == TimerType::Sleep)
+            {
+                return;
+            }
+            start(st, phone, TimerType::Sleep, None);
+            refresh(win, st, phone);
+        }
+        "nappy" => panel(
+            win,
+            &w("lj_nappy"),
+            &w("lj_nappy_panel_line"),
+            vec![
+                ("wet", w("lj_wet"), w("lj_most_often"), true),
+                ("dirty", w("lj_dirty"), String::new(), false),
+                ("both", w("lj_both"), String::new(), false),
+                ("dry", w("lj_dry"), String::new(), false),
+            ],
+            "",
+            3,
+        ),
+        "bottle" => open_bottle(win, st),
+        "pump" => {
+            start(st, phone, TimerType::Pump, None);
+            refresh(win, st, phone);
+        }
+        "tummy" => {
+            start(st, phone, TimerType::Tummy, None);
+            refresh(win, st, phone);
+        }
+        _ => {}
+    }
+}
+
+fn open_bottle(win: &JoeyWindow, st: &Ui) {
+    let d = st.k.settings.get("bottle.default");
+    let ml = d
+        .get("ml")
+        .and_then(serde_json::Value::as_i64)
+        .filter(|m| (10..=1000).contains(m))
+        .unwrap_or(120);
+    win.set_bottle_title(w("lj_bottle").into());
+    win.set_bottle_ml(ml as i32);
+    win.set_bottle_ml_label(w("lj_n_ml").replace("%1$s ", "").into());
+    win.set_milks(strings(vec![
+        w("lj_milk_formula"),
+        w("lj_milk_expressed"),
+        w("lj_milk_mixed"),
+        w("lj_milk_donor"),
+    ]));
+    win.set_milk(0);
+    win.set_quick_amounts(model(
+        st.k.settings
+            .quick_amounts()
+            .into_iter()
+            .map(|a| a as i32)
+            .collect(),
+    ));
+    win.set_dialog(5);
+}
+
+fn panel_picked(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, key: &str) {
+    let Some(child) = st.k.current_child() else {
+        return;
+    };
+    match key {
+        "left" | "right" => {
+            let side = if key == "left" {
+                Side::Left
+            } else {
+                Side::Right
+            };
+            if let Some(id) = start(st, phone, TimerType::Breast, Some(side)) {
+                st.ft = id;
+                win.set_screen(5);
+            }
+        }
+        "bottle" => open_bottle(win, st),
+        "pump" => {
+            start(st, phone, TimerType::Pump, None);
+        }
+        "tummy" => {
+            start(st, phone, TimerType::Tummy, None);
+        }
+        "bath" => {
+            start(st, phone, TimerType::Bath, None);
+        }
+        "solids" | "note" => {
+            let who = who(st, phone);
+            let kind = if key == "solids" {
+                EntryType::Solids
+            } else {
+                EntryType::Note
+            };
+            let e = littlejoey::act::moment(&child.id, kind, phone.now(), &who);
+            if let Ok(id) = act::log(&mut st.k, phone, &prefix(phone), e) {
+                saved(win, st, phone, id, &w("lj_saved_undo"));
+            }
+        }
+        "wet" | "dirty" | "both" | "dry" => {
+            let who = who(st, phone);
+            if let Some(e) = littlejoey::act::nappy(&child.id, key, phone.now(), &who) {
+                if let Ok(id) = act::log(&mut st.k, phone, &prefix(phone), e) {
+                    let what = w(match key {
+                        "wet" => "lj_wet",
+                        "dirty" => "lj_dirty",
+                        "both" => "lj_both",
+                        _ => "lj_dry",
+                    });
+                    saved(win, st, phone, id, &fill("lj_nappy_saved", &[&what]));
+                }
+            }
+        }
+        _ => {}
+    }
+    refresh(win, st, phone);
+}
+
+fn add_tapped(win: &JoeyWindow, st: &Ui) {
+    let on = littlejoey::settings::Trackers::from(&st.k.settings);
+    let mut b = Vec::new();
+    if on.bottle {
+        b.push(("bottle", w("lj_bottle"), String::new(), false));
+    }
+    if on.pump {
+        b.push(("pump", w("lj_pump"), String::new(), false));
+    }
+    if on.solids {
+        b.push(("solids", w("lj_solids"), String::new(), false));
+    }
+    if on.play {
+        b.push(("tummy", w("lj_tummy"), String::new(), false));
+        b.push(("bath", w("lj_bath"), String::new(), false));
+    }
+    b.push(("note", w("lj_note"), String::new(), false));
+    panel(win, &w("lj_log_else"), &w("lj_only_used"), b, "", 4);
+}
+
+fn settings_tapped(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, s: usize, r: usize) {
+    let Some(row) = st
+        .page(phone)
+        .sections
+        .get(s)
+        .and_then(|x| x.rows.get(r))
+        .cloned()
+    else {
+        return;
+    };
+    match st.nav.tap(&row) {
+        Tapped::Opened => show_settings(win, st, phone),
+        Tapped::Choose {
+            title,
+            options,
+            chosen,
+        } => {
+            win.set_choice_title(title.into());
+            win.set_choice_options(strings(options));
+            win.set_choice_index(chosen as i32);
+            win.set_dialog(1);
+        }
+        Tapped::Set(key, v) => set_value(win, st, phone, &key, &v),
+        Tapped::Action(id) => settings_action(win, st, phone, &id),
+        Tapped::Colour | Tapped::Nothing => {}
+    }
+}
+
+fn set_value(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, key: &str, v: &Value) {
+    if st.shared.set(key, v) {
+        st.k.state.shared = st.shared.to_prefs();
+        if key == "plenty_secure_screen" {
+            phone.secure_screen(matches!(v, Value::Bool(true)));
+        }
+    } else if pages::set(&mut st.k.settings, key, v) && key == "notify.helpStraightAway" {
+        phone.listen(matches!(v, Value::Bool(true)));
+    }
+    let _ = st.k.save();
+    apply_look(win, st, phone);
+    show_settings(win, st, phone);
+}
+
+fn settings_action(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, id: &str) {
+    match id {
+        "help" => phone.open_link("https://github.com/plentysoftware/little-joey#help"),
+        "android_notifications" => phone.open_system("notifications"),
+        "plenty_bin" | "bin" | "recycle_bin" => show_bin(win, st),
+        "lj_add_child" | "lj_add_on_way" => {
+            win.set_s1_kind(if id == "lj_add_on_way" { 1 } else { 0 });
+            step1_words(win);
+            win.set_screen(3);
+        }
+        "paste" => open_link_dialog(win),
+        _ => phone.log(&format!("settings: {id} not here yet")),
+    }
+}
+
+fn show_bin(win: &JoeyWindow, st: &Ui) {
+    let items: Vec<BinItem> =
+        st.k.bin()
+            .into_iter()
+            .map(|(_, r, _)| BinItem {
+                title: match r {
+                    Record::Entry(e) => littlejoey::view::entry_title(&e).into(),
+                    Record::Child(c) => c.name.into(),
+                    _ => SharedString::new(),
+                },
+                line: SharedString::new(),
+            })
+            .collect();
+    win.set_bin_title(w("plenty_bin").into());
+    win.set_bin_items(model(items));
+    win.set_screen(6);
+}
+
+fn open_link_dialog(win: &JoeyWindow) {
+    win.set_link_title(w("lj_join_connect").into());
+    win.set_link_hint(w("plenty_connect_paste").into());
+    win.set_link_text(SharedString::new());
+    win.set_link_problem(SharedString::new());
+    win.set_dialog(8);
+}
+
+fn step1_words(win: &JoeyWindow) {
+    win.set_s1_step(fill("lj_step_of", &["1"]).into());
+    win.set_s1_title(w("lj_step1_title").into());
+    win.set_s1_kinds(strings(vec![w("lj_bubs_here"), w("lj_on_the_way")]));
+    win.set_s1_name_label(w("lj_name").into());
+    win.set_s1_born_label(w("lj_born").into());
+    win.set_s1_born_hint("YYYY-MM-DD".into());
+    win.set_s1_due_label(w("lj_due_date").into());
+    win.set_s1_fed_label(w("lj_how_fed").into());
+    win.set_s1_feds(strings(vec![
+        w("lj_fed_breast"),
+        w("lj_fed_bottle"),
+        w("lj_fed_both"),
+    ]));
+    win.set_s1_fed_note(w("lj_fed_note").into());
+    win.set_s1_twin(w("lj_add_twin").into());
+    win.set_s1_next(w("lj_next").into());
+}
+
+fn step2_words(win: &JoeyWindow) {
+    win.set_s2_step(fill("lj_step_of", &["2"]).into());
+    win.set_s2_title(w("lj_step2_title").into());
+    win.set_s2_line(w("lj_step2_line").into());
+    win.set_s2_choices(model(vec![
+        StatCard {
+            title: w("lj_share_none").into(),
+            big: SharedString::new(),
+            line: w("lj_share_none_line").into(),
+        },
+        StatCard {
+            title: w("lj_share_device").into(),
+            big: SharedString::new(),
+            line: w("lj_share_device_line").into(),
+        },
+        StatCard {
+            title: w("lj_share_connect").into(),
+            big: SharedString::new(),
+            line: w("lj_share_connect_line").into(),
+        },
+    ]));
+    win.set_s2_note(w("lj_step2_note").into());
+    win.set_s2_start(w("lj_start_using").into());
+}
+
+/// A date typed on step 1 ("2027-03-01"), as the start of that day here, or now for "today" left empty.
+fn typed_date(text: &str, phone: &dyn AppPhone) -> Option<i64> {
+    let t = text.trim();
+    if t.is_empty() {
+        return Some(phone.now());
+    }
+    let d: jiff::civil::Date = t.parse().ok()?;
+    Some(littlejoey::time::at_minute(d, 12 * 60, &tz(phone)))
+}
+
+fn s1_done(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
+    let on_the_way = win.get_s1_kind() == 1;
+    let fed = match win.get_s1_fed() {
+        0 => Fed::Breast,
+        1 => Fed::Bottle,
+        _ => Fed::Both,
+    };
+    let (born, due) = if on_the_way {
+        let due = win.get_s1_due().trim().to_string();
+        if due.parse::<jiff::civil::Date>().is_err() {
+            win.set_s1_problem(w("lj_due_date").into());
+            return;
+        }
+        (None, Some(due))
+    } else {
+        match typed_date(&win.get_s1_born(), phone) {
+            Some(b) => (Some(b), None),
+            None => {
+                win.set_s1_problem(w("lj_born").into());
+                return;
+            }
+        }
+    };
+    win.set_s1_problem(SharedString::new());
+    let pre = prefix(phone);
+    let name = win.get_s1_name().to_string();
+    let _ = act::add_child(
+        &mut st.k,
+        phone,
+        &pre,
+        &name,
+        on_the_way,
+        born,
+        due.clone(),
+        fed,
+    );
+    if st.twins {
+        let name2 = win.get_s1_name2().to_string();
+        let _ = act::add_child(&mut st.k, phone, &pre, &name2, on_the_way, born, due, fed);
+    }
+    if st.k.state.welcomed {
+        win.set_screen(1);
+        show_settings(win, st, phone);
+    } else {
+        step2_words(win);
+        win.set_screen(4);
+    }
+}
+
+fn s2_done(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
+    act::welcomed(&mut st.k);
+    win.set_screen(0);
+    win.set_tab(0);
+    refresh(win, st, phone);
+    match win.get_s2_chosen() {
+        1 => {
+            st.nav.open(ids::OTHER_SYNC);
+            win.set_screen(1);
+            show_settings(win, st, phone);
+        }
+        2 => open_link_dialog(win),
+        _ => {}
+    }
+}
+
+fn link_done(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, text: &str) {
+    let Some(link) = plenty_sync::link::JoinLink::parse(text) else {
+        win.set_link_problem(w("plenty_connect_bad_link").into());
+        return;
+    };
+    let Some(client) = phone.client() else {
+        win.set_link_problem(w("plenty_connect_bad_link").into());
+        return;
+    };
+    match client.join(&link, &phone.device_name(), None) {
+        Ok(_) => {
+            win.set_dialog(0);
+            phone.every(jobs::SYNC, 15);
+            phone.run_job(jobs::SYNC, true);
+            if !st.k.state.welcomed {
+                act::welcomed(&mut st.k);
+                win.set_screen(0);
+            }
+            refresh(win, st, phone);
+        }
+        Err(e) => win.set_link_problem(e.message.into()),
+    }
+}
+
+/// Starts the app on `win`.
+pub fn run(win: &JoeyWindow, phone: Rc<dyn AppPhone>) {
+    let dir = phone
+        .data_dir()
+        .unwrap_or_else(|| std::env::temp_dir().join("littlejoey"));
+    let Ok(k) = Kept::open(&dir) else {
+        phone.log("start: the store couldn't open");
+        return;
+    };
+    let shared = Shared::from_prefs(&k.state.shared);
+    let st: St = Rc::new(RefCell::new(Ui {
+        k,
+        nav: Nav::default(),
+        shared,
+        undo: None,
+        already: None,
+        ft: String::new(),
+        entry: String::new(),
+        night_manual: None,
+        twins: false,
+    }));
+    words(win);
+    win.set_tabs(tabs());
+    {
+        let mut s = st.borrow_mut();
+        littlejoey_logic::notes::refresh(&mut s.k, phone.as_ref());
+        phone.secure_screen(s.shared.hide_screens);
+        if s.k.state.welcomed {
+            win.set_screen(0);
+        } else {
+            win.set_screen(2);
+        }
+        refresh(win, &s, phone.as_ref());
+    }
+    if joined(phone.as_ref()).is_some() {
+        phone.every(jobs::SYNC, 15);
+        phone.run_job(jobs::SYNC, true);
+    }
+    wire(win, &st, &phone);
+    // the faces tick each second while the app is open
+    let timer = slint::Timer::default();
+    {
+        let (weak, st, phone) = (win.as_weak(), st.clone(), phone.clone());
+        timer.start(
+            slint::TimerMode::Repeated,
+            std::time::Duration::from_secs(1),
+            move || {
+                let (Some(win), Ok(s)) = (weak.upgrade(), st.try_borrow()) else {
+                    return;
+                };
+                if win.get_screen() == 0 && win.get_tab() == 0 {
+                    show_today(&win, &s, phone.as_ref());
+                } else if win.get_screen() == 5 {
+                    show_feed_timer(&win, &s, phone.as_ref());
+                }
+            },
+        );
+    }
+    std::mem::forget(timer);
+}
+
+fn words(win: &JoeyWindow) {
+    let fo = plenty_ui::first_open::one_screen_join(&w("app_name"), &w("lj_promise"));
+    win.set_fo_title(fo.title.into());
+    win.set_fo_body(fo.body.into());
+    win.set_fo_main(w("lj_start_fresh").into());
+    win.set_fo_second(w("lj_bring_in_backup").into());
+    win.set_fo_third(w("lj_join_connect").into());
+    win.set_fo_link(w("lj_privacy_link").into());
+    win.set_timeline_title(w("lj_tab_timeline").into());
+    win.set_search_hint(w("lj_timeline_search").into());
+    win.set_nothing_yet(w("lj_nothing_yet").into());
+    win.set_trends_title(w("lj_tab_trends").into());
+    win.set_ranges(strings(vec![
+        w("lj_days_7"),
+        w("lj_days_30"),
+        w("lj_since_birth"),
+    ]));
+    win.set_more_title(w("lj_tab_more").into());
+    win.set_bubs_here(w("lj_bubs_here_button").into());
+    win.set_bubs_here_line(w("lj_tap_when_born").into());
+    win.set_w_pause(w("lj_pause").into());
+    win.set_w_carry_on(w("lj_carry_on").into());
+    win.set_w_switch(w("lj_switch").into());
+    win.set_w_save(w("lj_save").into());
+    win.set_w_delete(w("lj_delete").into());
+    win.set_w_add(w("lj_log_else").into());
+    win.set_bin_explain(w("plenty_bin_explain").into());
+    win.set_bin_nothing(w("plenty_bin_nothing").into());
+    win.set_bin_empty_label(w("plenty_bin_empty").into());
+    win.set_bin_restore(w("plenty_bin_restore").into());
+    step1_words(win);
+}
+
+fn wire(win: &JoeyWindow, st: &St, phone: &Rc<dyn AppPhone>) {
+    macro_rules! on {
+        ($name:ident, |$w:ident, $s:ident, $p:ident $(, $a:ident : $t:ty)*| $body:block) => {{
+            let (weak, st, phone) = (win.as_weak(), st.clone(), phone.clone());
+            win.$name(move |$($a: $t),*| {
+                let Some($w) = weak.upgrade() else { return Default::default() };
+                let Ok(mut guard) = st.try_borrow_mut() else { return Default::default() };
+                let $s: &mut Ui = &mut guard;
+                let $p: &dyn AppPhone = phone.as_ref();
+                $body
+            });
+        }};
+    }
+    on!(on_refresh, |win, st, phone| {
+        refresh(&win, st, phone);
+    });
+    on!(on_tab_chosen, |win, st, phone, i: i32| {
+        win.set_tab(i);
+        refresh(&win, st, phone);
+    });
+    on!(on_settings_opened, |win, st, phone| {
+        st.nav = Nav::default();
+        win.set_screen(1);
+        show_settings(&win, st, phone);
+    });
+    on!(on_child_chosen, |win, st, phone, i: i32| {
+        if let Some(c) = st.k.children().get(i.max(0) as usize) {
+            st.k.state.child = c.id.clone();
+            let _ = st.k.save();
+        }
+        refresh(&win, st, phone);
+    });
+    on!(on_tile_tapped, |win, st, phone, key: SharedString| {
+        tile_tapped(&win, st, phone, &key);
+    });
+    on!(on_timer_done, |win, st, phone, id: SharedString| {
+        let who = who(st, phone);
+        if let Some(eid) = act::timer_done(&mut st.k, phone, &prefix(phone), &id, &who) {
+            st.undo = Some(eid);
+            say(&win, &w("lj_saved_undo"), true);
+        }
+        refresh(&win, st, phone);
+    });
+    on!(on_timer_pause, |win, st, phone, id: SharedString| {
+        let device = phone
+            .client()
+            .and_then(|c| c.device_id())
+            .unwrap_or_default();
+        act::timer_action(&mut st.k, phone, &id, Action::Toggle, &device);
+        refresh(&win, st, phone);
+    });
+    on!(on_timer_switch, |win, st, phone, id: SharedString| {
+        let device = phone
+            .client()
+            .and_then(|c| c.device_id())
+            .unwrap_or_default();
+        act::timer_action(&mut st.k, phone, &id, Action::Switch, &device);
+        refresh(&win, st, phone);
+    });
+    on!(on_add_tapped, |win, st, phone| {
+        let _ = phone;
+        add_tapped(&win, st);
+    });
+    on!(on_panel_picked, |win, st, phone, key: SharedString| {
+        panel_picked(&win, st, phone, &key);
+    });
+    on!(on_bottle_save, |win, st, phone| {
+        let Some(child) = st.k.current_child() else {
+            return;
+        };
+        let milk = ["formula", "expressed", "mixed", "donor"]
+            .get(win.get_milk().max(0) as usize)
+            .copied()
+            .unwrap_or("formula");
+        let who = who(st, phone);
+        if let Some(e) = littlejoey::act::bottle(
+            &child.id,
+            i64::from(win.get_bottle_ml()),
+            milk,
+            phone.now(),
+            &who,
+        ) {
+            if let Ok(id) = act::log(&mut st.k, phone, &prefix(phone), e) {
+                saved(&win, st, phone, id, &w("lj_saved_undo"));
+            }
+        }
+        refresh(&win, st, phone);
+    });
+    on!(on_already_answered, |win, st, phone, use_theirs: bool| {
+        if let Some(id) = st.already.take() {
+            if use_theirs {
+                act::undo(&mut st.k, phone, &id);
+            }
+        }
+        refresh(&win, st, phone);
+    });
+    on!(on_undo, |win, st, phone| {
+        if let Some(id) = st.undo.take() {
+            act::undo(&mut st.k, phone, &id);
+        }
+        win.set_message(SharedString::new());
+        refresh(&win, st, phone);
+    });
+    on!(on_searched, |win, st, phone, _t: SharedString| {
+        show_timeline(&win, st, phone);
+    });
+    on!(on_row_tapped, |win, st, phone, id: SharedString| {
+        let _ = phone;
+        if let Some(Record::Entry(e)) = st.k.record(&id) {
+            win.set_entry_title(littlejoey::view::entry_title(&e).into());
+            win.set_entry_text(littlejoey::view::entry_detail(&e).into());
+            st.entry = id.to_string();
+            win.set_dialog(7);
+        }
+    });
+    on!(on_entry_delete, |win, st, phone| {
+        let id = st.entry.clone();
+        act::delete(&mut st.k, phone, &id);
+        say(&win, &w("lj_moved_to_bin"), false);
+        refresh(&win, st, phone);
+    });
+    on!(on_range_chosen, |win, st, phone, i: i32| {
+        win.set_range(i);
+        show_trends(&win, st, phone);
+    });
+    on!(on_more_tapped, |win, st, phone, id: SharedString| {
+        let _ = (st, phone);
+        say(
+            &win,
+            &w(match id.as_str() {
+                "family" => "lj_family",
+                "health" => "lj_health",
+                "feeding" => "lj_feeding",
+                "memories" => "lj_memories",
+                _ => "lj_last_24",
+            }),
+            false,
+        );
+    });
+    on!(on_hand_tapped, |win, st, phone| {
+        let Some((me, name)) = joined(phone) else {
+            say(
+                &win,
+                &fill("lj_hand_sent_later", &[&w("lj_someone")]),
+                false,
+            );
+            return;
+        };
+        let others: Vec<String> = phone
+            .client()
+            .map(|c| {
+                c.people()
+                    .into_iter()
+                    .map(|(id, _)| id)
+                    .filter(|id| *id != me)
+                    .collect()
+            })
+            .unwrap_or_default();
+        let to = littlejoey::nudge::note_goes_to(&others, &me, None, false);
+        let _ = sync::need_a_hand(&mut st.k, phone, &prefix(phone), &me, &name, to);
+        say(&win, &fill("lj_hand_sent", &[&w("lj_family")]), false);
+    });
+    on!(on_night_tapped, |win, st, phone| {
+        let on_now = win.get_night_label() == SharedString::from(w("lj_night_off_now"));
+        st.night_manual = Some((!on_now, phone.now()));
+        apply_look(&win, st, phone);
+    });
+    on!(on_ft_side_tapped, |win, st, phone, side: i32| {
+        let Some(Record::Timer(t)) = st.k.record(&st.ft) else {
+            return;
+        };
+        let want = if side == 1 { Side::Right } else { Side::Left };
+        let device = phone
+            .client()
+            .and_then(|c| c.device_id())
+            .unwrap_or_default();
+        let id = st.ft.clone();
+        if t.side != Some(want) {
+            act::timer_action(&mut st.k, phone, &id, Action::Switch, &device);
+        } else {
+            act::timer_action(&mut st.k, phone, &id, Action::Toggle, &device);
+        }
+        show_feed_timer(&win, st, phone);
+    });
+    on!(on_ft_pause, |win, st, phone| {
+        let device = phone
+            .client()
+            .and_then(|c| c.device_id())
+            .unwrap_or_default();
+        let id = st.ft.clone();
+        act::timer_action(&mut st.k, phone, &id, Action::Toggle, &device);
+        show_feed_timer(&win, st, phone);
+    });
+    on!(on_ft_done, |win, st, phone| {
+        let who = who(st, phone);
+        let id = st.ft.clone();
+        if let Some(eid) = act::timer_done(&mut st.k, phone, &prefix(phone), &id, &who) {
+            st.undo = Some(eid);
+            say(&win, &w("lj_saved_undo"), true);
+        }
+        win.set_screen(0);
+        refresh(&win, st, phone);
+    });
+    on!(on_fo_start, |win, st, phone| {
+        let _ = (st, phone);
+        step1_words(&win);
+        win.set_screen(3);
+    });
+    on!(on_fo_backup, |win, st, phone| {
+        let _ = phone;
+        st.nav = Nav::default();
+        st.nav.open(ids::YOUR_DATA);
+        win.set_screen(1);
+        show_settings(&win, st, phone);
+    });
+    on!(on_fo_join, |win, st, phone| {
+        let _ = (st, phone);
+        open_link_dialog(&win);
+    });
+    on!(on_fo_privacy, |win, st, phone| {
+        let _ = st;
+        let _ = win;
+        phone.open_link("https://apps.plentysoftware.org/privacy/");
+    });
+    on!(on_s1_twin_tapped, |win, st, phone| {
+        let _ = phone;
+        st.twins = true;
+        win.set_s1_twins(true);
+    });
+    on!(on_s1_done, |win, st, phone| {
+        s1_done(&win, st, phone);
+    });
+    on!(on_s2_done, |win, st, phone| {
+        s2_done(&win, st, phone);
+    });
+    on!(on_link_done, |win, st, phone, text: SharedString| {
+        link_done(&win, st, phone, &text);
+    });
+    on!(on_settings_back, |win, st, phone| {
+        if st.nav.back() {
+            show_settings(&win, st, phone);
+        } else {
+            win.set_screen(if st.k.state.welcomed { 0 } else { 2 });
+            refresh(&win, st, phone);
+        }
+    });
+    on!(
+        on_settings_searched,
+        |win, st, phone, text: SharedString| {
+            st.nav.query = text.to_string();
+            show_settings(&win, st, phone);
+        }
+    );
+    on!(on_settings_tapped, |win, st, phone, s: i32, r: i32| {
+        settings_tapped(&win, st, phone, s.max(0) as usize, r.max(0) as usize);
+    });
+    on!(
+        on_settings_toggled,
+        |win, st, phone, s: i32, r: i32, _on: bool| {
+            settings_tapped(&win, st, phone, s.max(0) as usize, r.max(0) as usize);
+        }
+    );
+    on!(on_chose, |win, st, phone, i: i32| {
+        let pick = (i >= 0).then_some(i as usize);
+        if let Some((key, v)) = st.nav.chose(pick) {
+            set_value(&win, st, phone, &key, &v);
+        }
+    });
+    on!(on_bin_restored, |win, st, phone, i: i32| {
+        if let Some((id, _, _)) = st.k.bin().get(i.max(0) as usize).cloned() {
+            act::put_back(&mut st.k, phone, &id);
+        }
+        show_bin(&win, st);
+    });
+    on!(on_bin_empty, |win, st, phone| {
+        let _ = st.k.store.empty_bin(phone.now(), true);
+        show_bin(&win, st);
+    });
+    on!(on_bubs_here_tapped, |win, st, phone| {
+        if let Some(c) = st.k.current_child() {
+            let _ = act::bub_here(&mut st.k, phone, &c.id, "", phone.now());
+        }
+        refresh(&win, st, phone);
+    });
+}
+
+/// Now, in ms since 1970.
+pub fn now_ms() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or(0)
+}

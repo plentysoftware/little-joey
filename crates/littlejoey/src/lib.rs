@@ -16,9 +16,12 @@
 //! - [`growth`]: the WHO growth standard's band (5.17).
 //! - [`settings`]: the settings keys, their defaults and what stays on this phone (§7).
 //! - [`export`]: CSV rows and Baby Buddy both ways (§9.6).
+//! - [`act`]: the changes people make, as records; new ids.
+//! - [`view`]: what Today, Timeline and the timer's notification show.
 //! - [`words`]: every word a person sees.
 
 pub mod access;
+pub mod act;
 pub mod age;
 pub mod day;
 pub mod dupes;
@@ -32,6 +35,7 @@ pub mod stash;
 pub mod summary;
 pub mod time;
 pub mod timer;
+pub mod view;
 pub mod words;
 
 /// The collection every Little Joey record lives in.

@@ -1,0 +1,22 @@
+[package]
+name = "littlejoey-logic"
+description = "Little Joey's app logic without screens: what's kept in Plenty Core's store, the changes people make (with Undo and the bin), the running timers' notifications, Plenty Connect's round and the live channel, the Settings pages, all testable on a computer through the Phone trait"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+littlejoey = { path = "../littlejoey" }
+jiff = { version = "0.2", default-features = false, features = ["std", "tzdb-bundle-always"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+plenty-store = { path = "../../plenty-core/crates/plenty-store" }
+plenty-model = { path = "../../plenty-core/crates/plenty-model" }
+plenty-ui = { path = "../../plenty-core/crates/plenty-ui" }
+plenty-sync = { path = "../../plenty-core/crates/plenty-sync", default-features = false }
+plenty-backup = { path = "../../plenty-core/crates/plenty-backup" }
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true
