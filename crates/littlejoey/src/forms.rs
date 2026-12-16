@@ -30,6 +30,10 @@ pub enum FieldKind {
     Switch,
     /// A line of words, not a field.
     Note,
+    /// A time of day (Plenty Core's time picker), `HH:MM`.
+    Time,
+    /// A photo from Android's photo picker (its hash once kept).
+    Photo,
 }
 
 impl FieldKind {
@@ -41,6 +45,8 @@ impl FieldKind {
             FieldKind::Choice => 2,
             FieldKind::Switch => 3,
             FieldKind::Note => 4,
+            FieldKind::Time => 5,
+            FieldKind::Photo => 6,
         }
     }
 }
@@ -101,7 +107,31 @@ fn choice(key: &str, label: &str, opts: &[(&str, &str)], value: &str) -> Field {
 }
 
 fn time_field() -> Field {
-    hint(f("time", "lj_time", FieldKind::Text, ""), "HH:MM")
+    f("time", "lj_time", FieldKind::Time, "")
+}
+
+fn photo_field() -> Field {
+    f("photo", "lj_photo", FieldKind::Photo, "")
+}
+
+/// A time field moved by the picker: `which` 0 the hour, 1 the minutes (5 at a time), by `by` steps; an empty value
+/// starts from `now_minute`.
+pub fn step_time(value: &str, now_minute: i32, which: i32, by: i32) -> String {
+    let m = minutes(value).unwrap_or(now_minute);
+    let step = if which == 0 { 60 * by } else { 5 * by };
+    let m = (m + step).rem_euclid(1440);
+    format!("{:02}:{:02}", m / 60, m % 60)
+}
+
+/// A time field moved to the morning or the afternoon.
+pub fn set_half(value: &str, now_minute: i32, pm: bool) -> String {
+    let m = minutes(value).unwrap_or(now_minute);
+    let m = match (pm, m >= 720) {
+        (true, false) => m + 720,
+        (false, true) => m - 720,
+        _ => m,
+    };
+    format!("{:02}:{:02}", m / 60, m % 60)
 }
 
 fn note_field() -> Field {
@@ -168,11 +198,42 @@ pub fn form(id: &str, child: Option<&Child>) -> Form {
                 f("what", "lj_what", FieldKind::Text, ""),
                 hint(f("day", "lj_day", FieldKind::Text, ""), "YYYY-MM-DD"),
                 note_field(),
+                photo_field(),
             ],
         ),
         "journal" => (
             "lj_journal",
-            vec![f("note", "lj_note", FieldKind::Text, "")],
+            vec![f("note", "lj_note", FieldKind::Text, ""), photo_field()],
+        ),
+        "teeth" => (
+            "lj_teeth",
+            vec![
+                f("what", "lj_which_tooth", FieldKind::Text, ""),
+                hint(f("day", "lj_day", FieldKind::Text, ""), "YYYY-MM-DD"),
+            ],
+        ),
+        "potty" => (
+            "lj_potty",
+            vec![
+                choice(
+                    "what",
+                    "lj_what",
+                    &[
+                        ("wee", "lj_potty_wee"),
+                        ("poo", "lj_potty_poo"),
+                        ("tried", "lj_potty_tried"),
+                    ],
+                    "wee",
+                ),
+                time_field(),
+            ],
+        ),
+        "settle" => (
+            "lj_helped_settle",
+            vec![
+                f("note", "lj_what_helped", FieldKind::Text, ""),
+                time_field(),
+            ],
         ),
         "note" => (
             "lj_note",
@@ -442,10 +503,12 @@ pub fn save(
                 return Err(w("lj_fill_in"));
             }
         }
-        "symptom" | "first" | "vaccine" | "visit" => {
+        "symptom" | "first" | "vaccine" | "visit" | "teeth" | "potty" => {
             e.kind = match id {
                 "symptom" => EntryType::Symptom,
                 "first" => EntryType::First,
+                "teeth" => EntryType::Teeth,
+                "potty" => EntryType::Potty,
                 "vaccine" => EntryType::Vaccine,
                 _ => EntryType::Visit,
             };
@@ -456,7 +519,10 @@ pub fn save(
                 }
             }
         }
-        "journal" | "note" => {
+        "journal" | "note" | "settle" => {
+            if id == "settle" {
+                e.name = Some(w("lj_helped_settle"));
+            }
             e.kind = if id == "journal" {
                 EntryType::Journal
             } else {
@@ -622,6 +688,11 @@ pub fn save(
         }
         _ => return Err(w("lj_fill_in")),
     }
+    if let Some(hash) =
+        text(a, "photo").filter(|h| plenty_model::source::FileHash::parse(h).is_some())
+    {
+        e.photo_hashes = vec![hash];
+    }
     if let Some(n) = text(a, "note") {
         if e.kind != EntryType::Journal && e.kind != EntryType::Note {
             e.note = Some(n);
@@ -697,6 +768,9 @@ mod tests {
             "nightplan",
             "bubshere",
             "child",
+            "teeth",
+            "potty",
+            "settle",
         ] {
             let f = form(id, None);
             assert!(!f.title.starts_with("lj_"), "{id}");
@@ -808,6 +882,48 @@ mod tests {
             panic!()
         };
         assert_eq!(p.shifts[1].from, 180);
+    }
+    #[test]
+    fn the_time_picker_steps_and_a_photo_travels() {
+        assert_eq!(step_time("", 182, 0, 1), "04:02");
+        assert_eq!(step_time("23:58", 0, 1, 1), "00:03");
+        assert_eq!(step_time("00:00", 0, 0, -1), "23:00");
+        assert_eq!(set_half("03:05", 0, true), "15:05");
+        assert_eq!(set_half("15:05", 0, false), "03:05");
+        let c = Child {
+            id: "c1".into(),
+            ..Child::default()
+        };
+        let who = Who::default();
+        let hash = "A".repeat(43);
+        let s = save(
+            "first",
+            &ans(&[("what", "Smiled"), ("photo", &hash)]),
+            &c,
+            &who,
+            0,
+            &tz(),
+            &crate::stash::UseBy::default(),
+        )
+        .unwrap();
+        let Record::Entry(e) = &s.records[0].1 else {
+            panic!()
+        };
+        assert_eq!(e.photo_hashes, vec![hash]);
+        let s = save(
+            "potty",
+            &ans(&[("what", "wee")]),
+            &c,
+            &who,
+            0,
+            &tz(),
+            &crate::stash::UseBy::default(),
+        )
+        .unwrap();
+        let Record::Entry(e) = &s.records[0].1 else {
+            panic!()
+        };
+        assert_eq!(e.kind, EntryType::Potty);
     }
 
     #[test]

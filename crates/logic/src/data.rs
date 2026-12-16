@@ -285,6 +285,81 @@ pub fn report(k: &Kept, phone: &dyn Phone, child: &Child, days: i64) -> Result<V
     write(&doc).map_err(|_| crate::w("lj_report_failed"))
 }
 
+/// Keeps a photo picked for a moment: where it was taken is taken out first (Plenty Core's `plenty-photo`), then
+/// it's kept by its hash in the store's files. Gives the hash.
+pub fn keep_photo(k: &Kept, mut bytes: Vec<u8>) -> Result<String, String> {
+    if bytes.len() > 30 * 1024 * 1024 || littlejoey::book::jpeg_size(&bytes).is_none() {
+        return Err(crate::w("lj_photo_not_jpeg"));
+    }
+    plenty_photo::exif::strip_location(&mut bytes);
+    let (hash, _) = k
+        .store
+        .keep_file(&mut Cursor::new(bytes), 30 * 1024 * 1024)
+        .map_err(|e| e.to_string())?;
+    Ok(hash.as_str().to_string())
+}
+
+fn photo(k: &Kept, hash: &str) -> Option<(Vec<u8>, u32, u32)> {
+    use std::io::Read;
+    let h = plenty_model::source::FileHash::parse(hash)?;
+    let mut f = k.store.open_kept(&h).ok()?;
+    let mut b = Vec::new();
+    f.read_to_end(&mut b).ok()?;
+    let (w, h) = littlejoey::book::jpeg_size(&b)?;
+    Some((b, w, h))
+}
+
+/// The baby book: every first, moment and journal entry, oldest first, with its photo, as an A4 PDF.
+pub fn baby_book(k: &Kept, phone: &dyn Phone, child: &Child) -> Result<Vec<u8>, String> {
+    use plenty_pdf::document::{write, Block, Doc};
+    let mut blocks = Vec::new();
+    for m in littlejoey::book::moments(&k.entries(), child, &tz(phone)) {
+        blocks.push(Block::Heading {
+            level: 2,
+            text: m.title,
+        });
+        blocks.push(Block::Paragraph { text: m.when });
+        if let Some((jpeg, width, height)) = m.photo.as_deref().and_then(|h| photo(k, h)) {
+            blocks.push(Block::Picture {
+                jpeg,
+                width,
+                height,
+            });
+        }
+        if !m.note.is_empty() {
+            blocks.push(Block::Paragraph { text: m.note });
+        }
+        blocks.push(Block::Rule);
+    }
+    let doc = Doc {
+        title: crate::fill("lj_book_title", &[&child.name]),
+        blocks,
+    };
+    write(&doc).map_err(|_| crate::w("lj_book_failed"))
+}
+
+/// The monthly photo card: the photo with "1 month old" and the day under it, a page of its own (the original
+/// photo is kept as it was).
+pub fn monthly_card(
+    k: &Kept,
+    phone: &dyn Phone,
+    child: &Child,
+    hash: &str,
+) -> Result<Vec<u8>, String> {
+    use plenty_pdf::document::{write, Block, Doc};
+    let (big, day) = littlejoey::book::card_caption(child, phone.now(), &tz(phone));
+    let mut blocks = Vec::new();
+    if let Some((jpeg, width, height)) = photo(k, hash) {
+        blocks.push(Block::Picture {
+            jpeg,
+            width,
+            height,
+        });
+    }
+    blocks.push(Block::Paragraph { text: day });
+    write(&Doc { title: big, blocks }).map_err(|_| crate::w("lj_book_failed"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

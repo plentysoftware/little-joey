@@ -128,6 +128,12 @@ pub trait AppPhone: Phone {
     }
     /// Sets the icon's shortcuts.
     fn set_shortcuts(&self) {}
+    /// Plays white noise (`white`, `pink`, `brown`, `shush`, `heart`), or stops it (None).
+    fn play_noise(&self, _kind: Option<&str>) {}
+    /// Picks a folder (kept across restarts): its address.
+    fn pick_folder(&self, then: Box<dyn FnOnce(Option<String>) + Send>) {
+        then(None);
+    }
 }
 
 thread_local! {
@@ -665,6 +671,31 @@ fn panel(
     win.set_dialog(dialog);
 }
 
+/// A panel of big buttons from owned keys and words.
+fn panel_owned(
+    win: &JoeyWindow,
+    title: &str,
+    line: &str,
+    buttons: Vec<(String, String)>,
+    dialog: i32,
+) {
+    win.set_panel_title(title.into());
+    win.set_panel_line(line.into());
+    win.set_panel_buttons(model(
+        buttons
+            .into_iter()
+            .map(|(k, t)| TileData {
+                key: k.into(),
+                title: t.into(),
+                line: SharedString::new(),
+                when: SharedString::new(),
+            })
+            .collect(),
+    ));
+    win.set_panel_link(SharedString::new());
+    win.set_dialog(dialog);
+}
+
 fn tile_tapped(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, key: &str) {
     let Some(child) = st.k.current_child() else {
         return;
@@ -788,6 +819,10 @@ fn open_bottle(win: &JoeyWindow, st: &Ui) {
 }
 
 fn panel_picked(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, key: &str) {
+    if let Some(what) = key.strip_prefix("nfc:") {
+        more::nfc_write(win, st, phone, what);
+        return;
+    }
     let Some(child) = st.k.current_child() else {
         return;
     };
@@ -979,6 +1014,7 @@ fn settings_action(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, id: &str
             let _ = st.k.save();
             show_settings(win, st, phone);
         }
+        "backup_folder" | "choose_folder" => more::pick_backup_folder(win, phone),
         other if more::data_action(win, st, phone, other) => {}
         _ => phone.log(&format!("settings: {id} not here yet")),
     }
@@ -1297,6 +1333,10 @@ fn words(win: &JoeyWindow) {
     win.set_w_save(w("lj_save").into());
     win.set_w_delete(w("lj_delete").into());
     win.set_w_add(w("lj_log_else").into());
+    win.set_w_add_photo(w("lj_pick_photo").into());
+    win.set_w_photo_added(w("lj_photo_added").into());
+    win.set_w_earlier(w("lj_time_earlier").into());
+    win.set_w_later(w("lj_time_later").into());
     win.set_bin_explain(w("plenty_bin_explain").into());
     win.set_bin_nothing(w("plenty_bin_nothing").into());
     win.set_bin_empty_label(w("plenty_bin_empty").into());
@@ -1487,6 +1527,16 @@ fn wire(win: &JoeyWindow, st: &St, phone: &Rc<dyn AppPhone>) {
         let _ = phone;
         let v = if on { "on".to_string() } else { String::new() };
         more::form_set(&win, st, i.max(0) as usize, Some(v), None);
+    });
+    on!(on_fm_time, |win, st, phone, i: i32, which: i32, by: i32| {
+        more::form_time(&win, st, phone, i.max(0) as usize, which, by);
+    });
+    on!(on_fm_half, |win, st, phone, i: i32, pm: bool| {
+        more::form_half(&win, st, phone, i.max(0) as usize, pm);
+    });
+    on!(on_fm_photo, |win, st, phone, i: i32| {
+        let _ = st;
+        more::form_photo(&win, phone, i.max(0) as usize);
     });
     on!(on_fm_save, |win, st, phone| {
         more::save_form(&win, st, phone);

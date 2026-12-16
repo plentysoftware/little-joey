@@ -22,6 +22,9 @@ static CLIENT: OnceLock<Option<Arc<Client>>> = OnceLock::new();
 static LISTENING: AtomicBool = AtomicBool::new(false);
 /// Asks the live channel's thread to stop.
 static STOP: AtomicBool = AtomicBool::new(false);
+/// White noise: stop, and which sound is the current one.
+static NOISE_STOP: AtomicBool = AtomicBool::new(false);
+static NOISE_GEN: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 /// One change at a time from the hooks (the notification's buttons, background sync).
 static HOOKS: Mutex<()> = Mutex::new(());
 
@@ -267,6 +270,44 @@ impl crate::AppPhone for Android<'static> {
             .collect();
         let _ = plenty_shell::widget::set_shortcuts(self.0, &refs);
     }
+    fn play_noise(&self, kind: Option<&str>) {
+        NOISE_STOP.store(true, Ordering::SeqCst);
+        let Some(kind) = kind.and_then(littlejoey::noise::Kind::from_key) else {
+            return;
+        };
+        let generation = NOISE_GEN.fetch_add(1, Ordering::SeqCst) + 1;
+        NOISE_STOP.store(false, Ordering::SeqCst);
+        std::thread::spawn(move || {
+            let Ok(out) = plenty_shell::audio::Output::open(littlejoey::noise::RATE, 1) else {
+                return;
+            };
+            if out.start().is_err() {
+                return;
+            }
+            let mut noise = littlejoey::noise::Noise::new(kind, random());
+            let mut block = vec![0i16; 2_400];
+            // it stops by itself after 45 minutes (the line on Routines says so)
+            let until = crate::now_ms() + 45 * 60_000;
+            while !NOISE_STOP.load(Ordering::SeqCst)
+                && NOISE_GEN.load(Ordering::SeqCst) == generation
+                && crate::now_ms() < until
+            {
+                noise.fill(&mut block);
+                if out
+                    .write(&block, std::time::Duration::from_millis(200))
+                    .is_err()
+                {
+                    break;
+                }
+            }
+            let _ = out.pause();
+        });
+    }
+    fn pick_folder(&self, then: Box<dyn FnOnce(Option<String>) + Send>) {
+        let _ = plenty_shell::files::pick(self.0, &plenty_shell::files::Pick::Folder, move |got| {
+            then(got)
+        });
+    }
     fn listen(&self, on: bool) {
         if on {
             let words = plenty_shell::listen::Listening {
@@ -333,6 +374,32 @@ fn start_listening(p: &ShellPhone) {
     });
 }
 
+/// A backup into the folder the person picked (Android's document tree), keeping the newest 7 there.
+fn backup_to_tree(p: &ShellPhone, k: &Kept, tree: &str) -> Result<(), String> {
+    use plenty_sync::phone::folder::Folder;
+    use std::io::Write;
+    let android = Android(p);
+    let bytes = littlejoey_logic::data::backup(k, &android)?;
+    let folder = plenty_shell::files::TreeFolder::new(p, tree);
+    let name = littlejoey_logic::data::backup_name(&android);
+    let mut out = folder.write(None, &name).map_err(|e| e.to_string())?;
+    out.write_all(&bytes).map_err(|e| e.to_string())?;
+    drop(out);
+    let mut names: Vec<String> = folder
+        .list(None)
+        .map_err(|e| e.to_string())?
+        .into_iter()
+        .map(|l| l.name)
+        .filter(|n| n.starts_with("plenty-littlejoey-") && n.ends_with(".zip"))
+        .collect();
+    names.sort();
+    while names.len() > 7 {
+        let old = names.remove(0);
+        let _ = folder.remove(None, &old);
+    }
+    Ok(())
+}
+
 /// Background jobs: a sync (then the calls for help), and listening again after a restart.
 fn background_hook(job: &str, p: &ShellPhone) -> bool {
     if job == plenty_shell::listen::JOB {
@@ -364,6 +431,10 @@ fn background_hook(job: &str, p: &ShellPhone) -> bool {
             .unwrap_or(0);
         if littlejoey_logic::data::backup_due(last, crate::now_ms()) {
             let _ = littlejoey_logic::data::daily_backup(&k, &Android(p), &dir);
+            // and into the folder the person picked, if they did (the newest 7 kept there too)
+            if !k.state.backup_tree.is_empty() {
+                let _ = backup_to_tree(p, &k, &k.state.backup_tree);
+            }
         }
     }
     true

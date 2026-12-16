@@ -1,7 +1,7 @@
 // Little Joey (design handover 3.0.0): Today, Timeline, Trends and More, the feed, nappy and "log something else"
 // panels, the breastfeed timer, first open and its two steps, Settings and the bin. Made of plenty-ui pieces only;
 // the app's own layouts are its cards, tiles and big buttons.
-import { PlentyTheme, PlentyWindow, SettingsRowData, SettingsSectionData, SettingsPage, SettingsList, FirstOpen, RecycleBin, BinItem, Dialog, Choice, Message, BottomBar, Tab, Button, IconButton, Chip, TopBar, Card, MainAction, TextBox, Segmented, ChoiceCard, Row, Stepper, SectionTitle, ShareSheet, SharePlace, SharePerson, ColourPicker, LockScreen, PlentySlider, SwitchRow } from "@plenty/plenty.slint";
+import { PlentyTheme, PlentyWindow, SettingsRowData, SettingsSectionData, SettingsPage, SettingsList, FirstOpen, RecycleBin, BinItem, Dialog, Choice, Message, BottomBar, Tab, Button, IconButton, Chip, TopBar, Card, MainAction, TextBox, Segmented, ChoiceCard, Row, Stepper, SectionTitle, ShareSheet, SharePlace, SharePerson, ColourPicker, LockScreen, PlentySlider, SwitchRow, TimePicker } from "@plenty/plenty.slint";
 import { ScrollView } from "std-widgets.slint";
 export { PlentyTheme, SettingsSectionData, SettingsRowData, BinItem, Tab, SharePlace, SharePerson }
 
@@ -11,7 +11,7 @@ export struct EntryRow { id: string, title: string, detail: string, when: string
 export struct StatCard { title: string, big: string, line: string }
 export struct MoreRow { id: string, title: string, line: string }
 export struct PageItem { kind: int, id: string, title: string, line: string, value: string }
-export struct FormField { kind: int, key: string, label: string, value: string, hint: string, options: [string], chosen: int }
+export struct FormField { kind: int, key: string, label: string, value: string, hint: string, options: [string], chosen: int, hour: string, minute: string, pm: bool, words: string }
 
 // A big button for the panels: words and a line under them, the accent when it's the likely one.
 component BigButton inherits Rectangle {
@@ -262,6 +262,13 @@ export component JoeyWindow inherits PlentyWindow {
     callback fm-chip(int, int);
     callback fm-switch(int, bool);
     callback fm-save();
+    callback fm-time(int, int, int);
+    callback fm-half(int, bool);
+    callback fm-photo(int);
+    in property <string> w-add-photo;
+    in property <string> w-photo-added;
+    in property <string> w-earlier;
+    in property <string> w-later;
     callback form-back();
     // the feeding light
     in property <string> light-line;
@@ -662,6 +669,19 @@ export component JoeyWindow inherits PlentyWindow {
                     }
                     if f.kind == 3: SwitchRow { label: f.label; on: f.value == "on"; toggled(on) => { root.fm-switch(i, on); } }
                     if f.kind == 4: Text { text: f.label; color: PlentyTheme.quiet; font-size: 0.929rem; wrap: word-wrap; }
+                    if f.kind == 5: Text { text: f.label; color: PlentyTheme.text; font-size: 1.071rem; font-weight: 600; }
+                    if f.kind == 5: TimePicker {
+                        hour-text: f.hour;
+                        minute-text: f.minute;
+                        h24: false;
+                        pm: f.pm;
+                        words: f.words;
+                        earlier-label: root.w-earlier;
+                        later-label: root.w-later;
+                        stepped(which, by) => { root.fm-time(i, which, by); }
+                        half(pm) => { root.fm-half(i, pm); }
+                    }
+                    if f.kind == 6: Button { label: f.value == "" ? root.w-add-photo : root.w-photo-added; clicked => { root.fm-photo(i); } }
                 }
                 if root.fm-problem != "": Text { text: root.fm-problem; color: PlentyTheme.danger; font-size: 0.929rem; wrap: word-wrap; }
             }

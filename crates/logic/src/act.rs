@@ -368,6 +368,49 @@ pub fn swap_tonight(k: &mut Kept, phone: &dyn Phone) {
     }
 }
 
+/// Ticks (or unticks) a bedtime checklist item; `None` starts the checklist again.
+pub fn bedtime(k: &mut Kept, phone: &dyn Phone, item: Option<usize>) {
+    let children = k.children();
+    let entries = k.entries();
+    let records = k.records();
+    let settings = littlejoey::settings::Settings::default();
+    let zone = crate::phone::tz(phone);
+    let book = littlejoey::pages::Book {
+        children: &children,
+        entries: &entries,
+        records: &records,
+        settings: &settings,
+        shares: &[],
+        people: &[],
+        me: "",
+        now: phone.now(),
+        tz: &zone,
+    };
+    let mut items = littlejoey::pages::bedtime(&book);
+    match item {
+        Some(i) => {
+            if let Some(x) = items.get_mut(i) {
+                x.1 = !x.1;
+            }
+        }
+        None => items.iter_mut().for_each(|x| x.1 = false),
+    }
+    let v = serde_json::json!({
+        "name": "bedtime",
+        "items": items.iter().map(|(t, d)| serde_json::json!({"text": t, "done": d})).collect::<Vec<_>>(),
+    });
+    let _ = k.put(
+        "checklist-bedtime",
+        &Record::Other("checklist".into(), v),
+        phone.now(),
+    );
+    let family = family_share(k);
+    let _ = k
+        .store
+        .set_share(littlejoey::COLLECTION, "checklist-bedtime", &family);
+    changed(k, phone);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
