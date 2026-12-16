@@ -32,6 +32,9 @@ pub struct More {
     pub babysitter: bool,
     /// Waiting for an NFC sticker to write.
     pub nfc_waiting: bool,
+    /// The pages were opened from Settings (a child's page from Settings › Children): closing the last one goes back
+    /// there, not to the tabs.
+    pub from_settings: bool,
 }
 
 fn me(st: &mut Ui, phone: &dyn AppPhone) -> String {
@@ -56,6 +59,11 @@ fn people(st: &Ui, phone: &dyn AppPhone) -> Vec<(String, String)> {
 /// The page on top, drawn again.
 pub fn show_page(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
     let Some((id, chip)) = st.more.pages.last().cloned() else {
+        if std::mem::take(&mut st.more.from_settings) {
+            win.set_screen(1);
+            crate::show_settings(win, st, phone);
+            return;
+        }
         win.set_screen(0);
         crate::refresh(win, st, phone);
         return;
@@ -965,6 +973,7 @@ pub fn opened(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, place: &str) 
 /// A child's page from Settings › Children.
 pub fn child_page(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, c: &Child) {
     st.more.pages = vec![(format!("child:{}", c.id), 0)];
+    st.more.from_settings = true;
     show_page(win, st, phone);
 }
 
