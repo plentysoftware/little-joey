@@ -13,9 +13,11 @@ Not released. Building **0.1.0 (beta)** in Rust on Plenty Core, branch `rust`. A
 
 - **Second pass (16 Dec):** the engine's `pages` and `forms` (More's hubs and pages and the short forms as data, tested: 75 tests); Family (who's on, Need a hand?, while you were away, pinned note, who looks after them, key info), Health (growth with the WHO middle line and band, medicines, vaccines, visits; hidden for log only), Feeding (stash with Use and Thaw, formula and stock, solids, pumping), Memories, Last 24 hours (Call Healthdirect opens the dialer), Night shifts with Swap tonight, Feeding both, the feeding light (screen kept on, brightness slider), Babysitter mode (asks before leaving), Bub's here! and every short form (one Save, "Save your changes?"); a child's page and who looks after them (Plenty Core's share sheet with a Log only chip); Your data (backup, bring back, CSV, Baby Buddy both ways, the nurse or GP PDF), a backup a day kept 7; App lock; Make it yours with Colour ideas and the colour picker; the widget, four Quick Settings tiles, three shortcuts, NFC stickers (write one that logs a wet nappy); night look following the phone's dark mode.
 
+- **Third pass (16 Dec):** Routines and white noise (white, rain, fan, shush and heartbeat made in Rust, played through AAudio, stopping after 45 minutes; the bedtime checklist; what helped them settle); Teething and potty on their own page; the baby book (every first, moment and journal entry with its photo, an A4 PDF) and the monthly photo card (the photo with "N months old" and the day, a one-page PDF; the original kept); photos on moments through Android's photo picker (JPEG, where it was taken removed, kept by hash); Plenty Core's time picker in every form; NFC stickers for every one-tap log (wet, dirty, bottle, feed, sleep, pump, tummy time); backups into a folder the person picks (and the app's own folder), newest 7 in each.
+
 ## Not built yet
 
-Routines and white noise; Teething and potty's own page; the baby book and the monthly photo card; photos on moments; time pickers (times are typed as 3:05 for now); several NFC sticker kinds (only "a wet nappy" so far); Home Assistant (held).
+Home Assistant (held for 0.2.0).
 
 ## Decisions made for Declan
 
@@ -34,7 +36,9 @@ Routines and white noise; Teething and potty's own page; the baby book and the m
 - 16 Dec: night look follows the phone's dark mode when it comes on while the app is open (Plenty Core's `screen::dark_since`); while the app was closed, the clock rule holds.
 - 16 Dec (second pass): daily backups go to the app's own folder (`files/rust/backups`, newest 7); Back up now hands the file to Android's share sheet. A picked backup folder comes with Plenty Core's Backups page wiring later.
 - 16 Dec (second pass): records not under one child (stash, stock, night shifts, Need a hand?) are shared, at can edit, with everyone who looks after any of your children.
-- 16 Dec (second pass): times in the short forms are typed (3:05, 2027-03-01) until a time picker is wired; empty means now.
+- 16 Dec (third pass): times in the forms use Plenty Core's time picker (starting at now); days are still typed (2027-03-01).
+- 16 Dec (third pass): the monthly photo card is a one-page PDF (the photo with the words under it) rather than words drawn onto a copy of the photo: Plenty Core has no way to draw text onto a picture. The original photo is kept as it was.
+- 16 Dec (third pass): photos must be JPEG (Android's photo picker hands most photos over as JPEG); where a photo was taken is taken out before it's kept.
 
 ## Held (each with the suggestion being built)
 
