@@ -1093,6 +1093,8 @@ fn settings_action(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, id: &str
         "android_permissions" => phone.open_system("app"),
         "feedback" => phone.open_link("mailto:support@plentysoftware.org?subject=Little%20Joey"),
         "privacy_link" => phone.open_link("https://apps.plentysoftware.org/privacy/"),
+        // Help's Plenty Software row (Plenty Core before housekeeping-core passes it here)
+        "plenty_software" => phone.open_link(plenty_ui::actions::WEBSITE),
         "made_by" | "source" => phone.open_link("https://github.com/plentysoftware/little-joey"),
         "reset_settings" => {
             st.k.settings = littlejoey::settings::Settings::default();
