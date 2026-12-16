@@ -42,9 +42,21 @@ impl SyncSource for Source<'_> {
 
 /// One round with the server: what was sent and fetched, or the problem in plain words.
 pub fn round(client: &Client, k: &mut Kept, phone: &dyn Phone) -> Result<(usize, usize), String> {
-    let report = Engine::new(client, &Source(&k.store))
-        .sync()
-        .map_err(|e| e.message)?;
+    // who's on the server (so a child can be shared with them), as the server last says
+    let _ = client.hello();
+    let dir = k.dir().to_path_buf();
+    let report = match Engine::new(client, &Source(&k.store)).sync() {
+        Ok(r) => r,
+        Err(e) => {
+            crate::keep::SyncInfo::change(&dir, |i| i.problem = e.message.clone());
+            return Err(e.message);
+        }
+    };
+    let now = phone.now();
+    crate::keep::SyncInfo::change(&dir, |i| {
+        i.last = now;
+        i.problem.clear();
+    });
     crate::notes::refresh(k, phone);
     phone.widgets_changed();
     phone.log(&format!(

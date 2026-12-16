@@ -70,6 +70,10 @@ pub trait AppPhone: Phone {
     fn secure_screen(&self, _on: bool) {}
     /// Asks for a permission (`notifications`).
     fn ask(&self, _permission: &str) {}
+    /// Notifications are allowed.
+    fn notifications_allowed(&self) -> bool {
+        true
+    }
     /// The phone's own dark mode is on.
     fn phone_dark(&self) -> bool {
         true
@@ -203,7 +207,7 @@ impl Ui {
                 let l = self.lock();
                 (l.on, l.after_ms)
             },
-            online: Vec::new(),
+            online: vec![plenty_ui::settings::make::note(&w("lj_online_connect"))],
         }
     }
 
@@ -217,8 +221,12 @@ impl Ui {
         let s = &self.k.settings;
         let mine = more::make_it_yours(self);
         self.nav.page(&self.shared, &self.ctx(phone), &|id| {
-            if id == ids::MAKE_IT_YOURS {
-                return Some(mine.clone());
+            match id {
+                ids::MAKE_IT_YOURS => return Some(mine.clone()),
+                ids::CONNECT => return Some(more::connect_page(phone)),
+                ids::BACKUPS => return Some(more::backups_page(self, phone)),
+                ids::PERMISSIONS => return Some(more::permissions_page(phone)),
+                _ => {}
             }
             pages::own_page(id, s, &kids)
         })
@@ -340,7 +348,7 @@ fn show_today(win: &JoeyWindow, st: &Ui, phone: &dyn AppPhone) {
         win.set_child_chips(strings(Vec::new()));
     }
     let Some(child) = st.k.current_child() else {
-        win.set_child_line(SharedString::new());
+        win.set_child_line(w("lj_no_child_line").into());
         win.set_timers(model(Vec::new()));
         win.set_tiles(model(Vec::new()));
         win.set_totals(SharedString::new());
@@ -775,7 +783,7 @@ fn tile_tapped(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, key: &str) {
                 ("both", w("lj_both"), String::new(), false),
                 ("dry", w("lj_dry"), String::new(), false),
             ],
-            "",
+            &w("lj_nappy_details"),
             3,
         ),
         "bottle" => open_bottle(win, st),
@@ -849,16 +857,10 @@ fn panel_picked(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, key: &str) 
             start(st, phone, TimerType::Bath, None);
         }
         "solids" | "note" => {
-            let who = who(st, phone);
-            let kind = if key == "solids" {
-                EntryType::Solids
-            } else {
-                EntryType::Note
-            };
-            let e = littlejoey::act::moment(&child.id, kind, phone.now(), &who);
-            if let Ok(id) = act::log(&mut st.k, phone, &prefix(phone), e) {
-                saved(win, st, phone, id, &w("lj_saved_undo"));
-            }
+            // a note with nothing in it, or solids with no food named, isn't worth keeping: the form asks
+            let now_minute = littlejoey::time::minute_of_day(phone.now(), &tz(phone));
+            st.more.pages.clear();
+            more::open_form(win, st, key, Some(&child.id), now_minute);
         }
         "wet" | "dirty" | "both" | "dry" => {
             let who = who(st, phone);
@@ -951,6 +953,16 @@ fn settings_tapped(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, s: usize
 }
 
 fn set_value(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, key: &str, v: &Value) {
+    if key == "sync_minutes" {
+        if let Value::Int(m) = v {
+            if let Some(d) = phone.data_dir() {
+                littlejoey_logic::keep::SyncInfo::change(&d, |i| i.minutes = *m);
+            }
+            phone.every(jobs::SYNC, *m);
+        }
+        show_settings(win, st, phone);
+        return;
+    }
     if key == "colours.idea" {
         if let Value::Text(t) = v {
             if let Some((_, bar, accent)) = littlejoey::settings::COLOUR_IDEAS
@@ -1005,7 +1017,19 @@ fn settings_action(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, id: &str
             };
             open_lock(win, purpose, &lock);
         }
-        "sync_now" => phone.run_job(jobs::SYNC, true),
+        "sync_now" => {
+            say(win, &w("plenty_connect_syncing"), false);
+            phone.run_job(jobs::SYNC, true);
+        }
+        "leave" | "leave_all" => more::leave_ask(win, st, id == "leave_all"),
+        "notifications" => {
+            if phone.notifications_allowed() {
+                phone.open_system("notifications");
+            } else {
+                phone.ask("notifications");
+            }
+        }
+        "android_permissions" => phone.open_system("app"),
         "feedback" => phone.open_link("mailto:support@plentysoftware.org?subject=Little%20Joey"),
         "privacy_link" => phone.open_link("https://apps.plentysoftware.org/privacy/"),
         "made_by" | "source" => phone.open_link("https://github.com/plentysoftware/little-joey"),
@@ -1074,11 +1098,6 @@ fn step2_words(win: &JoeyWindow) {
             title: w("lj_share_none").into(),
             big: SharedString::new(),
             line: w("lj_share_none_line").into(),
-        },
-        StatCard {
-            title: w("lj_share_device").into(),
-            big: SharedString::new(),
-            line: w("lj_share_device_line").into(),
         },
         StatCard {
             title: w("lj_share_connect").into(),
@@ -1154,14 +1173,8 @@ fn s2_done(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
     win.set_screen(0);
     win.set_tab(0);
     refresh(win, st, phone);
-    match win.get_s2_chosen() {
-        1 => {
-            st.nav.open(ids::OTHER_SYNC);
-            win.set_screen(1);
-            show_settings(win, st, phone);
-        }
-        2 => open_link_dialog(win),
-        _ => {}
+    if win.get_s2_chosen() == 1 {
+        open_link_dialog(win);
     }
 }
 
@@ -1177,6 +1190,8 @@ fn link_done(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, text: &str) {
     match client.join(&link, &phone.device_name(), None) {
         Ok(_) => {
             win.set_dialog(0);
+            // who's on the server, so a child can be shared with them
+            let _ = client.hello();
             phone.every(jobs::SYNC, 15);
             phone.run_job(jobs::SYNC, true);
             if !st.k.state.welcomed {
@@ -1430,6 +1445,14 @@ fn wire(win: &JoeyWindow, st: &St, phone: &Rc<dyn AppPhone>) {
     });
     on!(on_panel_picked, |win, st, phone, key: SharedString| {
         panel_picked(&win, st, phone, &key);
+    });
+    on!(on_panel_link_tapped, |win, st, phone| {
+        let Some(child) = st.k.current_child() else {
+            return;
+        };
+        let now_minute = littlejoey::time::minute_of_day(phone.now(), &tz(phone));
+        st.more.pages.clear();
+        more::open_form(&win, st, "nappy", Some(&child.id), now_minute);
     });
     on!(on_bottle_save, |win, st, phone| {
         let Some(child) = st.k.current_child() else {

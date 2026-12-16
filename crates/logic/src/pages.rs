@@ -21,7 +21,7 @@ pub fn app() -> App {
         name: w("app_home_name"),
         description: w("lj_settings_line"),
         connect: true,
-        other_sync: true,
+        other_sync: false,
         backups: true,
         bin: true,
         own: vec![section(
