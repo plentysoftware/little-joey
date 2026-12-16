@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Today widget (handover 5.36), drawn from Rust (plenty-shell's PlentyWidget): the child, the last feed, asleep
+     or awake, the next side, and four one-tap buttons -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/lj_widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/lj_widget_bg" android:orientation="vertical" android:padding="12dp">
+    <TextView android:id="@+id/lj_widget_child" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#FFF6BE98" android:textSize="15sp" android:textStyle="bold" android:maxLines="1" />
+    <TextView android:id="@+id/lj_widget_fed" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#FFF6BE98" android:textSize="13sp"  android:maxLines="1" />
+    <TextView android:id="@+id/lj_widget_sleep" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#FFF6BE98" android:textSize="13sp"  android:maxLines="1" />
+    <TextView android:id="@+id/lj_widget_next" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#FFF6BE98" android:textSize="13sp"  android:maxLines="1" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <TextView android:id="@+id/lj_widget_feed" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
+            android:gravity="center" android:text="@string/lj_feed" android:textColor="#FF2A1408" android:textStyle="bold"
+            android:background="@drawable/lj_widget_button" android:layout_margin="3dp" />
+        <TextView android:id="@+id/lj_widget_sleep_b" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
+            android:gravity="center" android:text="@string/lj_sleep" android:textColor="#FF2A1408" android:textStyle="bold"
+            android:background="@drawable/lj_widget_button" android:layout_margin="3dp" />
+        <TextView android:id="@+id/lj_widget_nappy" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
+            android:gravity="center" android:text="@string/lj_nappy" android:textColor="#FF2A1408" android:textStyle="bold"
+            android:background="@drawable/lj_widget_button" android:layout_margin="3dp" />
+        <TextView android:id="@+id/lj_widget_pump" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
+            android:gravity="center" android:text="@string/lj_pump" android:textColor="#FF2A1408" android:textStyle="bold"
+            android:background="@drawable/lj_widget_button" android:layout_margin="3dp" />
+    </LinearLayout>
+</LinearLayout>

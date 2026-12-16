@@ -4,6 +4,7 @@
 
 use littlejoey::act::{finished, new_id, Who};
 use littlejoey::model::{Child, Entry, Fed, Record, Side, Status, Timer, TimerType};
+
 use littlejoey::timer::{start, Action};
 
 use crate::keep::{Kept, Problem};
@@ -243,6 +244,128 @@ pub fn put_back(k: &mut Kept, phone: &dyn Phone, id: &str) {
 pub fn welcomed(k: &mut Kept) {
     k.state.welcomed = true;
     let _ = k.save();
+}
+
+/// Who looks after any of this person's children, at can edit: the share for records that aren't under one child
+/// (the stash, stock, night shifts, Need a hand?), handover §9.4.
+pub fn family_share(k: &Kept) -> String {
+    let mut people: Vec<String> = Vec::new();
+    for s in k.store.list(littlejoey::COLLECTION).unwrap_or_default() {
+        if s.data.get("kind").and_then(serde_json::Value::as_str) != Some("child") || s.deleted {
+            continue;
+        }
+        let share = plenty_model::share::Share::parse(Some(&s.share));
+        for (p, _) in share.people {
+            if !people.contains(&p) {
+                people.push(p);
+            }
+        }
+    }
+    if people.is_empty() {
+        "private".into()
+    } else {
+        format!(
+            "people:{}",
+            people
+                .iter()
+                .map(|p| format!("{p}=edit"))
+                .collect::<Vec<_>>()
+                .join(",")
+        )
+    }
+}
+
+/// Saves a short form (`littlejoey::forms`): its records kept, records without a child shared with the family.
+/// Gives the first new record's id (for Undo), or the problem in plain words.
+#[allow(clippy::too_many_arguments)]
+pub fn save_form(
+    k: &mut Kept,
+    phone: &dyn Phone,
+    prefix: &str,
+    form: &str,
+    answers: &std::collections::HashMap<String, String>,
+    child: &Child,
+    who: &Who,
+) -> Result<Option<String>, String> {
+    let tz = crate::phone::tz(phone);
+    let rules = k.settings.use_by();
+    let saved = littlejoey::forms::save(form, answers, child, who, phone.now(), &tz, &rules)?;
+    let mut first = None;
+    let family = family_share(k);
+    for (id, r) in saved.records {
+        let new = id.is_none();
+        let id = id.unwrap_or_else(|| next_id(k, phone, prefix));
+        let under_child = r.child_id().is_some() || matches!(r, Record::Child(_));
+        k.put(&id, &r, phone.now()).map_err(|e| e.0)?;
+        if new && !under_child {
+            let _ = k.store.set_share(littlejoey::COLLECTION, &id, &family);
+        }
+        if new && first.is_none() {
+            first = Some(id);
+        }
+    }
+    changed(k, phone);
+    Ok(first)
+}
+
+/// Who looks after a child (the share sheet, with log only).
+pub fn set_child_share(k: &mut Kept, phone: &dyn Phone, child: &str, share: &str) {
+    let _ = k.store.set_share(littlejoey::COLLECTION, child, share);
+    changed(k, phone);
+}
+
+/// A child's owner and share, for each child: (id, owner, share).
+pub fn shares(k: &Kept, me: &str) -> Vec<(String, String, String)> {
+    k.store
+        .list(littlejoey::COLLECTION)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|s| {
+            !s.deleted && s.data.get("kind").and_then(serde_json::Value::as_str) == Some("child")
+        })
+        .map(|s| {
+            (
+                s.id,
+                if s.owner.is_empty() {
+                    me.to_string()
+                } else {
+                    s.owner
+                },
+                s.share,
+            )
+        })
+        .collect()
+}
+
+/// Use or thaw a bag from the stash.
+pub fn stash_bag(k: &mut Kept, phone: &dyn Phone, id: &str, thaw: bool) {
+    if let Some(Record::Stash(mut b)) = k.record(id) {
+        if thaw {
+            littlejoey::stash::thaw(&mut b, phone.now(), &k.settings.use_by());
+        } else {
+            b.used_at = Some(phone.now());
+        }
+        let _ = k.put(id, &Record::Stash(b), phone.now());
+        changed(k, phone);
+    }
+}
+
+/// Swap tonight on the night shifts.
+pub fn swap_tonight(k: &mut Kept, phone: &dyn Phone) {
+    let day = littlejoey::time::date_of(
+        phone.now() - 12 * littlejoey::HOUR,
+        &crate::phone::tz(phone),
+    )
+    .to_string();
+    if let Some(Record::NightPlan(mut p)) = k.record("nightplan") {
+        p.swap = if p.swap.as_deref() == Some(day.as_str()) {
+            None
+        } else {
+            Some(day)
+        };
+        let _ = k.put("nightplan", &Record::NightPlan(p), phone.now());
+        changed(k, phone);
+    }
 }
 
 #[cfg(test)]

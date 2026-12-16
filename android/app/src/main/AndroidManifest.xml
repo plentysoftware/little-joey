@@ -54,5 +54,31 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <!-- the Today widget: plenty-shell's PlentyWidget -->
+        <receiver android:name="org.plentysoftware.littlejoey.TodayWidget" android:exported="true" android:label="@string/lj_widget_description">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/lj_widget_info" />
+        </receiver>
+        <!-- the four Quick Settings tiles: plenty-shell's PlentyTile, each opening the app at its place -->
+        <service android:name="org.plentysoftware.littlejoey.FeedTile" android:exported="true" android:label="@string/lj_feed"
+            android:icon="@drawable/plenty_notification" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
+            <meta-data android:name="org.plentysoftware.tile_open" android:value="tile:feed" />
+        </service>
+        <service android:name="org.plentysoftware.littlejoey.NappyTile" android:exported="true" android:label="@string/lj_nappy"
+            android:icon="@drawable/plenty_notification" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
+            <meta-data android:name="org.plentysoftware.tile_open" android:value="tile:nappy" />
+        </service>
+        <service android:name="org.plentysoftware.littlejoey.SleepTile" android:exported="true" android:label="@string/lj_sleep"
+            android:icon="@drawable/plenty_notification" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
+            <meta-data android:name="org.plentysoftware.tile_open" android:value="tile:sleep" />
+        </service>
+        <service android:name="org.plentysoftware.littlejoey.NightTile" android:exported="true" android:label="@string/lj_night"
+            android:icon="@drawable/plenty_notification" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
+            <meta-data android:name="org.plentysoftware.tile_open" android:value="tile:night" />
+        </service>
     </application>
 </manifest>

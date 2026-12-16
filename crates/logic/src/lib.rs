@@ -20,6 +20,7 @@
 )]
 
 pub mod act;
+pub mod data;
 pub mod keep;
 pub mod notes;
 pub mod pages;

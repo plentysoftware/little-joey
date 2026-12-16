@@ -619,6 +619,7 @@ dependencies = [
  "littlejoey",
  "plenty-backup",
  "plenty-model",
+ "plenty-pdf",
  "plenty-store",
  "plenty-sync",
  "plenty-ui",

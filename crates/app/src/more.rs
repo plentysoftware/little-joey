@@ -1,0 +1,765 @@
+//! More's hubs and pages, the short forms, who looks after a child (log only), the feeding light, babysitter mode,
+//! Your data (backup, CSV, Baby Buddy, the nurse or GP PDF), NFC stickers and Make it yours' Colour ideas.
+
+use std::collections::HashMap;
+
+use littlejoey::forms::FieldKind;
+use littlejoey::model::{Child, Record};
+use littlejoey_logic::{act, data, fill, w};
+use plenty_ui::settings::{Page, Row, Value};
+use slint::{ComponentHandle, SharedString};
+
+use crate::{
+    model, prefix, strings, AppPhone, FormField, JoeyWindow, PageItem, SharePerson, SharePlace, Ui,
+};
+
+/// What the extra screens keep while the app is open.
+#[derive(Default)]
+pub struct More {
+    /// The pages opened, newest last, each with its chip.
+    pub pages: Vec<(String, usize)>,
+    /// The form open, its answers, and whether anything was typed.
+    pub form: Option<littlejoey::forms::Form>,
+    pub answers: HashMap<String, String>,
+    pub edited: bool,
+    /// What the question dialog is for.
+    pub asking: String,
+    /// The share sheet: the child, and each person's level.
+    pub sharing: String,
+    pub rights: Vec<(String, String, i32)>,
+    /// Babysitter mode is on.
+    pub babysitter: bool,
+    /// Waiting for an NFC sticker to write.
+    pub nfc_waiting: bool,
+}
+
+fn me(st: &mut Ui, phone: &dyn AppPhone) -> String {
+    crate::joined(phone).map(|(id, _)| id).unwrap_or_else(|| {
+        if st.k.state.me.is_empty() {
+            let _ = act::who(&mut st.k, phone, None, "");
+        }
+        st.k.state.me.clone()
+    })
+}
+
+fn people(st: &Ui, phone: &dyn AppPhone) -> Vec<(String, String)> {
+    let mut v = phone.client().map(|c| c.people()).unwrap_or_default();
+    if v.is_empty() {
+        v.push((st.k.state.me.clone(), st.k.state.my_name.clone()));
+    }
+    v
+}
+
+/// The page on top, drawn again.
+pub fn show_page(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
+    let Some((id, chip)) = st.more.pages.last().cloned() else {
+        win.set_screen(0);
+        crate::refresh(win, st, phone);
+        return;
+    };
+    let Some(child) = st.k.current_child() else {
+        return;
+    };
+    let me = me(st, phone);
+    let children = st.k.children();
+    let entries = st.k.entries();
+    let records = st.k.records();
+    let shares = act::shares(&st.k, &me);
+    let ppl = people(st, phone);
+    let zone = littlejoey_logic::phone::tz(phone);
+    let book = littlejoey::pages::Book {
+        children: &children,
+        entries: &entries,
+        records: &records,
+        settings: &st.k.settings,
+        shares: &shares,
+        people: &ppl,
+        me: &me,
+        now: phone.now(),
+        tz: &zone,
+    };
+    let p = if id == "more" {
+        littlejoey::pages::Page {
+            id: "more".into(),
+            title: w("lj_tab_more"),
+            items: littlejoey::pages::more(&book, &child),
+            ..Default::default()
+        }
+    } else {
+        let which = id.strip_prefix("child:").map(|_| "child").unwrap_or(&id);
+        let c = id
+            .strip_prefix("child:")
+            .and_then(|cid| children.iter().find(|c| c.id == cid))
+            .cloned()
+            .unwrap_or(child);
+        littlejoey::pages::page(&book, which, &c, chip)
+    };
+    win.set_pg_title(p.title.into());
+    win.set_pg_subtitle(p.subtitle.into());
+    win.set_pg_chips(strings(p.chips));
+    win.set_pg_chip(p.chip as i32);
+    win.set_pg_items(model(
+        p.items
+            .into_iter()
+            .map(|i| PageItem {
+                kind: i.kind.code(),
+                id: i.id.into(),
+                title: i.title.into(),
+                line: i.line.into(),
+                value: i.value.into(),
+            })
+            .collect(),
+    ));
+    win.set_pg_main(
+        p.main
+            .as_ref()
+            .map(|(_, l)| l.clone())
+            .unwrap_or_default()
+            .into(),
+    );
+    st.more.babysitter = id == "babysitter";
+    win.set_screen(7);
+}
+
+/// Opens a page on top.
+pub fn open_page(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, id: &str) {
+    st.more.pages.push((id.to_string(), 0));
+    show_page(win, st, phone);
+}
+
+/// Back a page (babysitter mode asks first).
+pub fn page_back(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
+    if st.more.babysitter {
+        ask(
+            win,
+            st,
+            "leave",
+            &w("lj_babysitter"),
+            &w("lj_sure_leave"),
+            &w("lj_leave_babysitter"),
+            false,
+        );
+        return;
+    }
+    st.more.pages.pop();
+    show_page(win, st, phone);
+}
+
+/// The pinned main button.
+pub fn page_main(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
+    let Some((id, chip)) = st.more.pages.last().cloned() else {
+        return;
+    };
+    let Some(child) = st.k.current_child() else {
+        return;
+    };
+    let me = me(st, phone);
+    let children = st.k.children();
+    let entries = st.k.entries();
+    let records = st.k.records();
+    let shares = act::shares(&st.k, &me);
+    let ppl = people(st, phone);
+    let zone = littlejoey_logic::phone::tz(phone);
+    let book = littlejoey::pages::Book {
+        children: &children,
+        entries: &entries,
+        records: &records,
+        settings: &st.k.settings,
+        shares: &shares,
+        people: &ppl,
+        me: &me,
+        now: phone.now(),
+        tz: &zone,
+    };
+    let which = id.strip_prefix("child:").map(|_| "child").unwrap_or(&id);
+    if let Some((what, _)) = littlejoey::pages::page(&book, which, &child, chip).main {
+        page_tapped(win, st, phone, &what);
+    }
+}
+
+fn ask(
+    win: &JoeyWindow,
+    st: &mut Ui,
+    what: &str,
+    title: &str,
+    text: &str,
+    yes: &str,
+    danger: bool,
+) {
+    st.more.asking = what.to_string();
+    win.set_ask_title(title.into());
+    win.set_ask_text(text.into());
+    win.set_ask_yes(yes.into());
+    win.set_ask_no(w("cancel").into());
+    win.set_ask_danger(danger);
+    win.set_dialog(9);
+}
+
+/// The question's answer.
+pub fn asked(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, yes: bool) {
+    let what = std::mem::take(&mut st.more.asking);
+    match (what.as_str(), yes) {
+        ("leave", true) => {
+            st.more.babysitter = false;
+            st.more.pages.pop();
+            show_page(win, st, phone);
+        }
+        ("form", true) => save_form(win, st, phone),
+        ("form", false) => {
+            st.more.form = None;
+            show_page_or_tabs(win, st, phone);
+        }
+        (d, true) if d.starts_with("delete_child:") => {
+            let id = d.trim_start_matches("delete_child:").to_string();
+            act::delete(&mut st.k, phone, &id);
+            st.more.pages.clear();
+            win.set_screen(0);
+            crate::refresh(win, st, phone);
+        }
+        _ => {}
+    }
+}
+
+fn show_page_or_tabs(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
+    if st.more.pages.is_empty() {
+        win.set_screen(0);
+        crate::refresh(win, st, phone);
+    } else {
+        show_page(win, st, phone);
+    }
+}
+
+/// A tap on a page's item.
+pub fn page_tapped(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, id: &str) {
+    let top = st
+        .more
+        .pages
+        .last()
+        .map(|(p, _)| p.clone())
+        .unwrap_or_default();
+    if let Some(p) = id.strip_prefix("page:") {
+        open_page(win, st, phone, p);
+    } else if let Some(f) = id.strip_prefix("form:") {
+        open_form(win, st, f, top.strip_prefix("child:"));
+    } else if let Some(t) = id.strip_prefix("tile:") {
+        crate::tile_tapped(win, st, phone, t);
+    } else if let Some(b) = id.strip_prefix("use:") {
+        act::stash_bag(&mut st.k, phone, b, false);
+        show_page(win, st, phone);
+    } else if let Some(b) = id.strip_prefix("thaw:") {
+        act::stash_bag(&mut st.k, phone, b, true);
+        show_page(win, st, phone);
+    } else if let Some(c) = id.strip_prefix("both:") {
+        let who = crate::who(st, phone);
+        let _ = act::start_timer(
+            &mut st.k,
+            phone,
+            &prefix(phone),
+            c,
+            littlejoey::model::TimerType::Breast,
+            None,
+            &who,
+        );
+        crate::say(win, &w("lj_saved_undo"), false);
+    } else {
+        match id {
+            "hand" => crate::need_a_hand(win, st, phone),
+            "swap" => {
+                act::swap_tonight(&mut st.k, phone);
+                show_page(win, st, phone);
+            }
+            "share" => {
+                let child = top
+                    .strip_prefix("child:")
+                    .map(str::to_string)
+                    .or_else(|| st.k.current_child().map(|c| c.id));
+                if let Some(c) = child {
+                    open_share(win, st, phone, &c);
+                }
+            }
+            "call" => phone.open_link("tel:1800022222"),
+            "light" => light(win, st, phone, true),
+            "report" => report(win, st, phone),
+            "leave" => page_back(win, st, phone),
+            "delete_child" => {
+                if let Some(c) = top
+                    .strip_prefix("child:")
+                    .and_then(|cid| st.k.children().into_iter().find(|c| c.id == cid))
+                {
+                    let text = fill("lj_sure_delete_child", &[&c.name]);
+                    ask(
+                        win,
+                        st,
+                        &format!("delete_child:{}", c.id),
+                        &w("lj_delete_child"),
+                        &text,
+                        &w("lj_delete"),
+                        true,
+                    );
+                }
+            }
+            _ => {
+                if let Some(e) = id.strip_prefix("entry:") {
+                    if let Some(Record::Entry(x)) = st.k.record(e) {
+                        win.set_entry_title(littlejoey::view::entry_title(&x).into());
+                        win.set_entry_text(littlejoey::view::entry_detail(&x).into());
+                        st.entry = e.to_string();
+                        win.set_dialog(7);
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Opens form `id` (for the child shown, or `child`).
+pub fn open_form(win: &JoeyWindow, st: &mut Ui, id: &str, child: Option<&str>) {
+    let c = child
+        .and_then(|cid| st.k.children().into_iter().find(|c| c.id == cid))
+        .or_else(|| st.k.current_child());
+    let f = littlejoey::forms::form(id, c.as_ref());
+    st.more.answers = f
+        .fields
+        .iter()
+        .filter(|x| !x.key.is_empty())
+        .map(|x| (x.key.clone(), x.value.clone()))
+        .collect();
+    if let Some(c) = &c {
+        st.more.answers.insert("child".into(), c.id.clone());
+    }
+    st.more.edited = false;
+    st.more.form = Some(f);
+    win.set_fm_problem(SharedString::new());
+    show_form(win, st);
+    win.set_screen(8);
+}
+
+fn show_form(win: &JoeyWindow, st: &Ui) {
+    let Some(f) = &st.more.form else { return };
+    win.set_fm_title(f.title.clone().into());
+    win.set_fm_fields(model(
+        f.fields
+            .iter()
+            .map(|x| {
+                let value = st.more.answers.get(&x.key).cloned().unwrap_or_default();
+                FormField {
+                    kind: x.kind.code(),
+                    key: x.key.clone().into(),
+                    label: x.label.clone().into(),
+                    hint: x.hint.clone().into(),
+                    options: strings(x.options.iter().map(|(_, l)| l.clone()).collect()),
+                    chosen: x
+                        .options
+                        .iter()
+                        .position(|(v, _)| *v == value)
+                        .map(|i| i as i32)
+                        .unwrap_or(-1),
+                    value: value.into(),
+                }
+            })
+            .collect(),
+    ));
+}
+
+/// A field changed.
+pub fn form_set(
+    win: &JoeyWindow,
+    st: &mut Ui,
+    i: usize,
+    value: Option<String>,
+    chip: Option<usize>,
+) {
+    let Some(f) = st.more.form.clone() else {
+        return;
+    };
+    let Some(field) = f.fields.get(i) else { return };
+    let v = match (field.kind, value, chip) {
+        (FieldKind::Choice, _, Some(j)) => field
+            .options
+            .get(j)
+            .map(|(v, _)| v.clone())
+            .unwrap_or_default(),
+        (_, Some(v), _) => v,
+        _ => return,
+    };
+    st.more.answers.insert(field.key.clone(), v);
+    st.more.edited = true;
+    if field.kind != FieldKind::Text && field.kind != FieldKind::Number {
+        show_form(win, st);
+    }
+}
+
+/// Save.
+pub fn save_form(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
+    let Some(f) = st.more.form.clone() else {
+        return;
+    };
+    let cid = st.more.answers.get("child").cloned().unwrap_or_default();
+    let Some(child) =
+        st.k.children()
+            .into_iter()
+            .find(|c| c.id == cid)
+            .or_else(|| st.k.current_child())
+    else {
+        return;
+    };
+    let mut answers = st.more.answers.clone();
+    if f.id == "nightplan" {
+        let me = me(st, phone);
+        if let Some((other, _)) = people(st, phone).into_iter().find(|(p, _)| *p != me) {
+            answers.insert("other".into(), other);
+        }
+    }
+    let who = crate::who(st, phone);
+    match act::save_form(
+        &mut st.k,
+        phone,
+        &prefix(phone),
+        &f.id,
+        &answers,
+        &child,
+        &who,
+    ) {
+        Ok(id) => {
+            st.more.form = None;
+            st.undo = id;
+            crate::say(win, &w("lj_saved_undo"), st.undo.is_some());
+            show_page_or_tabs(win, st, phone);
+        }
+        Err(problem) => win.set_fm_problem(problem.into()),
+    }
+}
+
+/// Back from a form: "Save your changes?" when something was typed.
+pub fn form_back(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
+    if st.more.edited {
+        ask(
+            win,
+            st,
+            "form",
+            &w("lj_save_changes_q"),
+            "",
+            &w("lj_save"),
+            false,
+        );
+        win.set_ask_no(w("lj_dont_save").into());
+    } else {
+        st.more.form = None;
+        show_page_or_tabs(win, st, phone);
+    }
+}
+
+/// Who looks after a child: the share sheet, with log only.
+pub fn open_share(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, child: &str) {
+    let me = me(st, phone);
+    let share = act::shares(&st.k, &me)
+        .into_iter()
+        .find(|(c, _, _)| c == child);
+    let (owner, share) = share
+        .map(|(_, o, s)| (o, s))
+        .unwrap_or((me.clone(), "private".into()));
+    st.more.sharing = child.to_string();
+    st.more.rights = people(st, phone)
+        .into_iter()
+        .filter(|(p, _)| *p != owner && *p != me)
+        .map(|(p, n)| {
+            let r = match littlejoey::access::level(&owner, &p, Some(&share)) {
+                littlejoey::access::Level::Log => 3,
+                littlejoey::access::Level::Edit | littlejoey::access::Level::Owner => 2,
+                littlejoey::access::Level::View => 1,
+                littlejoey::access::Level::None => 0,
+            };
+            (p, n, r)
+        })
+        .collect();
+    let name =
+        st.k.children()
+            .into_iter()
+            .find(|c| c.id == child)
+            .map(|c| c.name)
+            .unwrap_or_default();
+    win.set_sh_title(fill("lj_share_title", &[&name]).into());
+    win.set_sh_places(model(Vec::<SharePlace>::new()));
+    win.set_sh_info(w("lj_share_info").into());
+    win.set_sh_off(w("lj_level_none").into());
+    win.set_sh_view(w("lj_level_view").into());
+    win.set_sh_edit(w("lj_level_edit").into());
+    win.set_sh_log(w("lj_level_log").into());
+    show_share(win, st);
+    win.set_dialog(10);
+}
+
+fn show_share(win: &JoeyWindow, st: &Ui) {
+    win.set_sh_people(model(
+        st.more
+            .rights
+            .iter()
+            .map(|(_, n, r)| SharePerson {
+                name: n.clone().into(),
+                sub: SharedString::new(),
+                right: *r,
+                allow_off: true,
+            })
+            .collect(),
+    ));
+}
+
+/// A person's level picked.
+pub fn share_right(win: &JoeyWindow, st: &mut Ui, i: usize, r: i32) {
+    if let Some(x) = st.more.rights.get_mut(i) {
+        x.2 = r.clamp(0, 3);
+    }
+    show_share(win, st);
+}
+
+/// Save who looks after the child.
+pub fn share_done(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
+    let rights: Vec<(String, i32)> = st
+        .more
+        .rights
+        .iter()
+        .map(|(p, _, r)| (p.clone(), *r))
+        .collect();
+    let share = littlejoey::forms::child_share(&rights);
+    let child = st.more.sharing.clone();
+    act::set_child_share(&mut st.k, phone, &child, &share);
+    let name =
+        st.k.children()
+            .into_iter()
+            .find(|c| c.id == child)
+            .map(|c| c.name)
+            .unwrap_or_default();
+    crate::say(win, &fill("lj_shared_saved", &[&name]), false);
+    if win.get_screen() == 7 {
+        show_page(win, st, phone);
+    }
+}
+
+/// The feeding light, on or off: the screen kept on and dimmed while it's on.
+pub fn light(win: &JoeyWindow, _st: &mut Ui, phone: &dyn AppPhone, on: bool) {
+    if on {
+        win.set_light_line(w("lj_light_off").into());
+        win.set_light_label(w("lj_brightness").into());
+        phone.keep_on(true);
+        phone.brightness(Some(win.get_light_level()));
+        win.set_screen(9);
+    } else {
+        phone.keep_on(false);
+        phone.brightness(None);
+        win.set_screen(7);
+    }
+}
+
+/// The report for the nurse or GP (the last 7 days), handed to the share sheet.
+pub fn report(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
+    let Some(child) = st.k.current_child() else {
+        return;
+    };
+    match data::report(&st.k, phone, &child, 7) {
+        Ok(pdf) => {
+            let name = format!(
+                "little-joey-report-{}.pdf",
+                littlejoey::time::date_of(phone.now(), &littlejoey_logic::phone::tz(phone))
+            );
+            if let Err(e) = phone.share_files(&[(name, "application/pdf".into(), pdf)]) {
+                crate::say(win, &e, false);
+            }
+        }
+        Err(e) => crate::say(win, &e, false),
+    }
+}
+
+/// Your data's and Backups' actions; true when it was one of them.
+pub fn data_action(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, id: &str) -> bool {
+    match id {
+        "backup_now" | "choose_export" | "move_share" => {
+            match data::backup(&st.k, phone) {
+                Ok(zip) => {
+                    let _ = phone.share_files(&[(
+                        data::backup_name(phone),
+                        "application/zip".into(),
+                        zip,
+                    )]);
+                }
+                Err(e) => crate::say(win, &e, false),
+            }
+            true
+        }
+        "lj_export_csv" => {
+            let csv = data::csv(&st.k, phone).into_bytes();
+            let _ = phone.share_files(&[("little-joey.csv".into(), "text/csv".into(), csv)]);
+            true
+        }
+        "lj_export_bb" => {
+            let files: Vec<(String, String, Vec<u8>)> = data::baby_buddy(&st.k, phone)
+                .into_iter()
+                .map(|(n, t)| (n, "text/csv".into(), t.into_bytes()))
+                .collect();
+            let _ = phone.share_files(&files);
+            true
+        }
+        "lj_report" => {
+            report(win, st, phone);
+            true
+        }
+        "choose_import" | "move_from_file" | "lj_import_bb" => {
+            let weak = win.as_weak();
+            let bb = id == "lj_import_bb";
+            phone.pick_file(
+                if bb { "text/*" } else { "application/*" },
+                Box::new(move |got| {
+                    let _ = slint::invoke_from_event_loop(move || {
+                        let (Some(win), Some(bytes)) = (weak.upgrade(), got) else {
+                            return;
+                        };
+                        crate::with_state(|st, phone| {
+                            let said = if bb {
+                                let text = String::from_utf8_lossy(&bytes).to_string();
+                                let me = me(st, phone);
+                                let n = data::baby_buddy_import(
+                                    &mut st.k,
+                                    phone,
+                                    &prefix(phone),
+                                    &text,
+                                    &me,
+                                );
+                                if n == 0 {
+                                    w("lj_nothing_added")
+                                } else {
+                                    fill("lj_added_entries", &[&n.to_string()])
+                                }
+                            } else {
+                                match data::restore(&mut st.k, phone, &bytes) {
+                                    Ok(n) => fill("lj_restored", &[&n.to_string()]),
+                                    Err(e) => e,
+                                }
+                            };
+                            crate::say(&win, &said, false);
+                            crate::refresh(&win, st, phone);
+                        });
+                    });
+                }),
+            );
+            true
+        }
+        _ => false,
+    }
+}
+
+/// Your data's own section (handover §7.7).
+pub fn your_data() -> Vec<plenty_ui::settings::Section> {
+    use plenty_ui::settings::make::{action, section};
+    vec![section(
+        Some(&w("lj_other_apps_files")),
+        vec![
+            action(&w("lj_report"), None, "lj_report", None, false),
+            action(&w("lj_export_csv"), None, "lj_export_csv", None, false),
+            action(&w("lj_export_bb"), None, "lj_export_bb", None, false),
+            action(&w("lj_import_bb"), None, "lj_import_bb", None, false),
+        ],
+    )]
+}
+
+/// Make it yours with Little Joey's Colour ideas first, and its widgets.
+pub fn make_it_yours(st: &Ui) -> Page {
+    let (bar, accent) = st.k.settings.colours();
+    let chosen = st.k.settings.text("colours.idea");
+    let ideas = Row::Choice {
+        title: w("lj_colour_ideas"),
+        info: None,
+        key: "colours.idea",
+        options: vec![
+            (Value::Text("terracotta".into()), w("lj_colour_terracotta")),
+            (Value::Text("eucalyptus".into()), w("lj_colour_eucalyptus")),
+            (Value::Text("dusk".into()), w("lj_colour_dusk")),
+        ],
+        chosen: Value::Text(chosen),
+    };
+    let mut app = littlejoey_logic::pages::app();
+    app.widgets = widgets();
+    plenty_ui::settings::make_it_yours_with(
+        &st.shared.choices,
+        &app,
+        st.shared.choices.bar.unwrap_or(bar),
+        st.shared.choices.accent.unwrap_or(accent),
+        vec![ideas],
+    )
+}
+
+/// Make it yours' widget rows.
+pub fn widgets() -> Vec<Row> {
+    use plenty_ui::settings::make::{action, note};
+    vec![
+        action(&w("lj_widget_add"), None, "add_widget", None, false),
+        action(
+            &w("lj_tiles_add"),
+            Some(&w("lj_tiles_line")),
+            "add_tile",
+            None,
+            false,
+        ),
+        note(&w("lj_widgets_line")),
+    ]
+}
+
+/// NFC stickers: write one that logs a wet nappy (more kinds to come from the sticker list).
+pub fn nfc(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
+    if !phone.nfc_available() {
+        crate::say(win, &w("lj_nfc_none"), false);
+        return;
+    }
+    if let Some(link) = plenty_shell::nfc::link(littlejoey::APP_KEY, "log/nappy-wet") {
+        phone.nfc_write(&link);
+        st.more.nfc_waiting = true;
+        crate::say(win, &w("lj_nfc_hold"), false);
+    }
+}
+
+/// On the tick: how writing a sticker went.
+pub fn nfc_tick(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
+    if !st.more.nfc_waiting {
+        return;
+    }
+    match phone.nfc_result() {
+        1 => {
+            st.more.nfc_waiting = false;
+            crate::say(win, &w("lj_nfc_done"), false);
+        }
+        2 => {
+            st.more.nfc_waiting = false;
+            crate::say(win, &w("lj_nfc_failed"), false);
+        }
+        _ => {}
+    }
+}
+
+/// A sticker (or a tile, a shortcut, the widget) opened the app at `place`.
+pub fn opened(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, place: &str) {
+    let Some(child) = st.k.current_child() else {
+        return;
+    };
+    match place {
+        "log/nappy-wet" | "tile:nappy" | "nappy" => {
+            let who = crate::who(st, phone);
+            if let Some(e) = littlejoey::act::nappy(&child.id, "wet", phone.now(), &who) {
+                if let Ok(id) = act::log(&mut st.k, phone, &prefix(phone), e) {
+                    crate::saved(win, st, phone, id, &fill("lj_nappy_saved", &[&w("lj_wet")]));
+                }
+            }
+        }
+        "tile:feed" | "feed" => crate::tile_tapped(win, st, phone, "feed"),
+        "tile:sleep" | "sleep" => crate::tile_tapped(win, st, phone, "sleep"),
+        "tile:night" => {
+            st.night_manual = Some((true, phone.now()));
+        }
+        "family" => open_page(win, st, phone, "family"),
+        _ => {}
+    }
+    crate::refresh(win, st, phone);
+}
+
+/// A child's page from Settings › Children.
+pub fn child_page(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, c: &Child) {
+    st.more.pages = vec![(format!("child:{}", c.id), 0)];
+    show_page(win, st, phone);
+}
