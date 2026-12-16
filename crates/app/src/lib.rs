@@ -70,6 +70,8 @@ pub trait AppPhone: Phone {
     fn secure_screen(&self, _on: bool) {}
     /// Asks for a permission (`notifications`).
     fn ask(&self, _permission: &str) {}
+    /// Starts the live channel (a change on another phone shows within seconds) now that this phone has joined.
+    fn start_live(&self) {}
     /// Writes a backup into the folder the person picked (its address).
     fn backup_to_folder(&self, _k: &Kept, _tree: &str) -> Result<(), String> {
         Ok(())
@@ -1196,6 +1198,7 @@ fn link_done(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, text: &str) {
             win.set_dialog(0);
             // who's on the server, so a child can be shared with them
             let _ = client.hello();
+            phone.start_live();
             phone.every(jobs::SYNC, 15);
             phone.run_job(jobs::SYNC, true);
             if !st.k.state.welcomed {
@@ -1296,6 +1299,7 @@ pub fn run(win: &JoeyWindow, phone: Rc<dyn AppPhone>) {
         if let Some(place) = phone.opened_at() {
             more::opened(win, &mut s, phone.as_ref(), &place);
         }
+        more::listen_default(&s, phone.as_ref());
     }
     // the faces tick each second while the app is open
     let timer = slint::Timer::default();
