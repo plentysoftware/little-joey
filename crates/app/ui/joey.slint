@@ -1,15 +1,17 @@
 // Little Joey (design handover 3.0.0): Today, Timeline, Trends and More, the feed, nappy and "log something else"
 // panels, the breastfeed timer, first open and its two steps, Settings and the bin. Made of plenty-ui pieces only;
 // the app's own layouts are its cards, tiles and big buttons.
-import { PlentyTheme, PlentyWindow, SettingsRowData, SettingsSectionData, SettingsPage, SettingsList, FirstOpen, RecycleBin, BinItem, Dialog, Choice, Message, BottomBar, Tab, Button, IconButton, Chip, TopBar, Card, MainAction, TextBox, Segmented, ChoiceCard, Row, Stepper, SectionTitle } from "@plenty/plenty.slint";
+import { PlentyTheme, PlentyWindow, SettingsRowData, SettingsSectionData, SettingsPage, SettingsList, FirstOpen, RecycleBin, BinItem, Dialog, Choice, Message, BottomBar, Tab, Button, IconButton, Chip, TopBar, Card, MainAction, TextBox, Segmented, ChoiceCard, Row, Stepper, SectionTitle, ShareSheet, SharePlace, SharePerson, ColourPicker, LockScreen, PlentySlider, SwitchRow } from "@plenty/plenty.slint";
 import { ScrollView } from "std-widgets.slint";
-export { PlentyTheme, SettingsSectionData, SettingsRowData, BinItem, Tab }
+export { PlentyTheme, SettingsSectionData, SettingsRowData, BinItem, Tab, SharePlace, SharePerson }
 
 export struct TimerCardData { id: string, title: string, line: string, face: string, done-label: string, paused: bool, sided: bool, still: string }
 export struct TileData { key: string, title: string, line: string, when: string }
 export struct EntryRow { id: string, title: string, detail: string, when: string, day: string, first-of-day: bool }
 export struct StatCard { title: string, big: string, line: string }
 export struct MoreRow { id: string, title: string, line: string }
+export struct PageItem { kind: int, id: string, title: string, line: string, value: string }
+export struct FormField { kind: int, key: string, label: string, value: string, hint: string, options: [string], chosen: int }
 
 // A big button for the panels: words and a line under them, the accent when it's the likely one.
 component BigButton inherits Rectangle {
@@ -36,15 +38,19 @@ component BigButton inherits Rectangle {
 export component JoeyWindow inherits PlentyWindow {
     title: "Little Joey";
     background: PlentyTheme.page;
-    depth: (root.dialog != 0 ? 1 : 0) + (root.screen == 1 || root.screen == 3 || root.screen == 4 || root.screen == 5 || root.screen == 6 ? 1 : 0) + (root.screen == 0 && root.tab != 0 ? 1 : 0);
+    depth: root.lock-shown ? (root.lock-can-cancel ? 1 : 0) : (root.dialog != 0 ? 1 : 0) + (root.screen == 1 || root.screen == 3 || root.screen == 4 || root.screen == 5 || root.screen == 6 || root.screen == 7 || root.screen == 8 || root.screen == 9 ? 1 : 0) + (root.screen == 0 && root.tab != 0 ? 1 : 0);
     go-back => {
-        if (root.dialog == 1) { root.dialog = 0; root.chose(-1); }
+        if (root.lock-shown) { if (root.lock-can-cancel) { root.lock-cancel(); } }
+        else if (root.dialog == 1) { root.dialog = 0; root.chose(-1); }
         else if (root.dialog != 0) { root.dialog = 0; }
         else if (root.screen == 1) { root.settings-back(); }
         else if (root.screen == 3) { root.screen = 2; }
         else if (root.screen == 4) { root.screen = 3; }
         else if (root.screen == 5) { root.screen = 0; root.refresh(); }
         else if (root.screen == 6) { root.screen = 1; }
+        else if (root.screen == 7) { root.page-back(); }
+        else if (root.screen == 8) { root.form-back(); }
+        else if (root.screen == 9) { root.light-off(); }
         else if (root.screen == 0) { root.tab-chosen(0); }
     }
 
@@ -236,6 +242,88 @@ export component JoeyWindow inherits PlentyWindow {
     in property <[BinItem]> bin-items;
     callback bin-restored(int);
     callback bin-empty();
+
+
+    // ---------------------------------------------------------------- a page (More's hubs and tools), a form
+    in property <string> pg-title;
+    in property <string> pg-subtitle;
+    in property <[string]> pg-chips;
+    in-out property <int> pg-chip;
+    in property <[PageItem]> pg-items;
+    in property <string> pg-main;
+    callback pg-chip-chosen(int);
+    callback pg-tapped(string);
+    callback pg-main-tapped();
+    callback page-back();
+    in property <string> fm-title;
+    in property <[FormField]> fm-fields;
+    in property <string> fm-problem;
+    callback fm-text(int, string);
+    callback fm-chip(int, int);
+    callback fm-switch(int, bool);
+    callback fm-save();
+    callback form-back();
+    // the feeding light
+    in property <string> light-line;
+    in property <string> light-label;
+    in-out property <float> light-level: 0.3;
+    callback light-moved(float);
+    callback light-off();
+    // a question (delete a child, leave babysitter mode, Save your changes?)
+    in property <string> ask-title;
+    in property <string> ask-text;
+    in property <string> ask-yes;
+    in property <string> ask-no;
+    in property <bool> ask-danger;
+    callback asked(bool);
+    // who looks after a child
+    in property <string> sh-title;
+    in property <[SharePlace]> sh-places;
+    in property <[SharePerson]> sh-people;
+    in property <string> sh-info;
+    in property <string> sh-off;
+    in property <string> sh-view;
+    in property <string> sh-edit;
+    in property <string> sh-log;
+    callback sh-right(int, int);
+    callback sh-done();
+    // the colour picker (plenty_ui::colour_glue!)
+    in property <string> colour-title;
+    in property <[color]> colour-palette;
+    in property <color> colour-chosen;
+    in property <image> colour-wheel;
+    in-out property <float> colour-brightness: 1.0;
+    in-out property <string> colour-code;
+    in property <string> colour-swatch;
+    in property <string> colour-brightness-label;
+    in property <string> colour-code-label;
+    in property <string> colour-hint;
+    callback colour-swatch-chosen(int);
+    callback colour-picked(length, length, length);
+    callback colour-brightness-moved(float);
+    callback colour-code-typed(string);
+    callback colour-use();
+    // App lock (plenty_ui::lock_glue!)
+    in-out property <bool> lock-shown;
+    in property <string> lock-title;
+    in property <bool> lock-wrong;
+    in property <int> lock-kind: 1;
+    in property <bool> lock-can-switch;
+    in property <bool> lock-can-cancel;
+    in property <string> lock-pin-shown;
+    in property <[bool]> lock-dots;
+    in property <string> lock-path;
+    in property <string> lock-pattern-label;
+    in property <string> lock-pin-label;
+    in property <string> lock-fingerprint-label;
+    in property <string> lock-cancel-label;
+    in property <string> lock-delete-label;
+    in property <string> lock-ok-label;
+    callback lock-key(string);
+    callback lock-switch(int);
+    callback lock-dot-touch(length, length, length, bool);
+    callback lock-fingerprint();
+    callback lock-cancel();
 
     // ================================================================ the tabs
     if root.screen == 0: VerticalLayout {
@@ -509,6 +597,100 @@ export component JoeyWindow inherits PlentyWindow {
         Rectangle { height: PlentyTheme.inset-bottom; }
     }
 
+
+    // ================================================================ a page and a form
+    if root.screen == 7: VerticalLayout {
+        TopBar {
+            title: root.pg-title;
+            subtitle: root.pg-subtitle;
+            back: true;
+            chips: root.pg-chips;
+            chip <=> root.pg-chip;
+            chip-chosen(i) => { root.pg-chip-chosen(i); }
+            go-back => { root.page-back(); }
+        }
+        ScrollView {
+            vertical-stretch: 1;
+            VerticalLayout {
+                padding: 16px;
+                spacing: 10px;
+                for it in root.pg-items: VerticalLayout {
+                    if it.kind == 0: SectionTitle { text: it.title; }
+                    if it.kind == 1: Row { label: it.title; line: it.line; value: it.value; opens: it.id != ""; clicked => { root.pg-tapped(it.id); } }
+                    if it.kind == 2: Text { text: it.title; color: PlentyTheme.quiet; font-size: 0.929rem; wrap: word-wrap; }
+                    if it.kind == 3: Card {
+                        VerticalLayout {
+                            padding: 16px;
+                            spacing: 2px;
+                            Text { text: it.title; color: PlentyTheme.quiet; font-size: 0.929rem; wrap: word-wrap; }
+                            if it.value != "": Text { text: it.value; color: PlentyTheme.text; font-size: 1.857rem; font-weight: 700; wrap: word-wrap; }
+                            if it.line != "": Text { text: it.line; color: PlentyTheme.quiet; font-size: 0.929rem; wrap: word-wrap; }
+                        }
+                    }
+                    if it.kind == 4: BigButton { label: it.title; line: it.line; main: true; clicked => { root.pg-tapped(it.id); } }
+                    if it.kind == 5: Button { label: it.title; danger: true; clicked => { root.pg-tapped(it.id); } }
+                }
+            }
+        }
+        if root.pg-main != "": VerticalLayout {
+            padding: 16px;
+            Button { label: root.pg-main; main: true; clicked => { root.pg-main-tapped(); } }
+        }
+        Rectangle { height: PlentyTheme.inset-bottom; }
+    }
+    if root.screen == 8: VerticalLayout {
+        TopBar { title: root.fm-title; back: true; go-back => { root.form-back(); } }
+        ScrollView {
+            vertical-stretch: 1;
+            VerticalLayout {
+                padding: 16px;
+                spacing: 12px;
+                for f[i] in root.fm-fields: VerticalLayout {
+                    spacing: 6px;
+                    if f.kind == 0 || f.kind == 1: TextBox {
+                        label: f.label;
+                        hint: f.hint;
+                        text: f.value;
+                        input-type: f.kind == 1 ? InputType.decimal : InputType.text;
+                        edited(t) => { root.fm-text(i, t); }
+                    }
+                    if f.kind == 2: Text { text: f.label; color: PlentyTheme.text; font-size: 1.071rem; font-weight: 600; }
+                    if f.kind == 2: HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        for o[j] in f.options: Chip { label: o; chosen: f.chosen == j; clicked => { root.fm-chip(i, j); } }
+                    }
+                    if f.kind == 3: SwitchRow { label: f.label; on: f.value == "on"; toggled(on) => { root.fm-switch(i, on); } }
+                    if f.kind == 4: Text { text: f.label; color: PlentyTheme.quiet; font-size: 0.929rem; wrap: word-wrap; }
+                }
+                if root.fm-problem != "": Text { text: root.fm-problem; color: PlentyTheme.danger; font-size: 0.929rem; wrap: word-wrap; }
+            }
+        }
+        VerticalLayout {
+            padding: 16px;
+            Button { label: root.w-save; main: true; clicked => { root.fm-save(); } }
+        }
+        Rectangle { height: PlentyTheme.inset-bottom; }
+    }
+    if root.screen == 9: Rectangle {
+        background: #000000;
+        Rectangle {
+            width: parent.width * 0.8;
+            height: self.width;
+            border-radius: self.width / 2;
+            background: @radial-gradient(circle, #C98A5C 0%, #5A2A14 55%, #000000 100%);
+            opacity: max(0.1, root.light-level);
+        }
+        TouchArea { clicked => { root.light-off(); } }
+        VerticalLayout {
+            alignment: end;
+            padding: 24px;
+            spacing: 12px;
+            Text { text: root.light-line; color: #C98A5C; font-size: 1rem; horizontal-alignment: center; wrap: word-wrap; }
+            PlentySlider { label: root.light-label; value <=> root.light-level; minimum: 0.05; maximum: 1; moved(v) => { root.light-moved(v); } }
+        }
+    }
+
     // ================================================================ Settings and the bin
     if root.screen == 1: SettingsPage {
         title: root.settings-title;
@@ -610,6 +792,52 @@ export component JoeyWindow inherits PlentyWindow {
         main => { root.link-done(root.link-text); }
         cancel => { root.dialog = 0; }
     }
+    if root.dialog == 9: Dialog {
+        title: root.ask-title;
+        main-label: root.ask-yes;
+        main-danger: root.ask-danger;
+        cancel-label: root.ask-no;
+        Text { text: root.ask-text; color: PlentyTheme.text; font-size: 1.071rem; wrap: word-wrap; }
+        main => { root.dialog = 0; root.asked(true); }
+        cancel => { root.dialog = 0; root.asked(false); }
+    }
+    if root.dialog == 10: ShareSheet {
+        title: root.sh-title;
+        main-label: root.w-save;
+        cancel-label: root.w-cancel;
+        places: root.sh-places;
+        people: root.sh-people;
+        rights-info: root.sh-info;
+        off-label: root.sh-off;
+        view-label: root.sh-view;
+        edit-label: root.sh-edit;
+        log-label: root.sh-log;
+        right-picked(i, r) => { root.sh-right(i, r); }
+        main => { root.dialog = 0; root.sh-done(); }
+        cancel => { root.dialog = 0; }
+    }
+    if root.dialog == 11: Dialog {
+        title: root.colour-title;
+        main-label: root.w-use;
+        cancel-label: root.w-cancel;
+        ColourPicker {
+            palette: root.colour-palette;
+            chosen: root.colour-chosen;
+            wheel: root.colour-wheel;
+            brightness <=> root.colour-brightness;
+            code <=> root.colour-code;
+            swatch-label: root.colour-swatch;
+            brightness-label: root.colour-brightness-label;
+            code-label: root.colour-code-label;
+            wheel-hint: root.colour-hint;
+            swatch(i) => { root.colour-swatch-chosen(i); }
+            picked(x, y, s) => { root.colour-picked(x, y, s); }
+            brightness-moved(v) => { root.colour-brightness-moved(v); }
+            code-typed(t) => { root.colour-code-typed(t); }
+        }
+        main => { root.colour-use(); root.dialog = 0; }
+        cancel => { root.dialog = 0; }
+    }
     if root.message != "" && root.screen != 1: Message {
         y: parent.height - self.height - 120px;
         text: root.message;
@@ -617,5 +845,28 @@ export component JoeyWindow inherits PlentyWindow {
         stays: root.long-messages ? 10s : 8s;
         undo => { root.undo(); }
         gone => { root.message = ""; }
+    }
+    if root.lock-shown: LockScreen {
+        width: parent.width;
+        height: parent.height;
+        title: root.lock-title;
+        wrong: root.lock-wrong;
+        kind: root.lock-kind;
+        can-switch: root.lock-can-switch;
+        can-cancel: root.lock-can-cancel;
+        pin-shown: root.lock-pin-shown;
+        dots: root.lock-dots;
+        path: root.lock-path;
+        pattern-label: root.lock-pattern-label;
+        pin-label: root.lock-pin-label;
+        fingerprint-label: root.lock-fingerprint-label;
+        cancel-label: root.lock-cancel-label;
+        delete-label: root.lock-delete-label;
+        ok-label: root.lock-ok-label;
+        key(k) => { root.lock-key(k); }
+        switch(k) => { root.lock-switch(k); }
+        dot-touch(x, y, s, up) => { root.lock-dot-touch(x, y, s, up); }
+        fingerprint => { root.lock-fingerprint(); }
+        cancel => { root.lock-cancel(); }
     }
 }

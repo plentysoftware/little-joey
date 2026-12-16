@@ -29,9 +29,12 @@ mod ui {
 pub use ui::*;
 
 plenty_ui::slint_glue!(JoeyWindow, app_icon);
+plenty_ui::colour_glue!(JoeyWindow, 11);
+plenty_ui::lock_glue!(JoeyWindow);
 
 #[cfg(target_os = "android")]
 mod android;
+mod more;
 
 /// Little Joey's own icons (`ui/icons`).
 fn app_icon(name: &str) -> Option<&'static [u8]> {
@@ -85,6 +88,61 @@ pub trait AppPhone: Phone {
     }
     /// Listening for Need a hand? in the background, on or off.
     fn listen(&self, _on: bool) {}
+    /// Keeps the screen on (the feeding light).
+    fn keep_on(&self, _on: bool) {}
+    /// The app window's brightness (None: the phone's own).
+    fn brightness(&self, _level: Option<f32>) {}
+    /// Android's share sheet with files: (name, type, bytes) each.
+    fn share_files(&self, _files: &[(String, String, Vec<u8>)]) -> Result<(), String> {
+        Err(w("plenty_move_failed"))
+    }
+    /// Opens one file the person picks: its bytes.
+    fn pick_file(&self, _mime: &str, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>) {
+        then(None);
+    }
+    /// Android's fingerprint prompt for App lock.
+    fn ask_fingerprint(&self, then: Box<dyn FnOnce(bool) + Send>) {
+        then(false);
+    }
+    /// Asks the home screen to place the widget.
+    fn add_widget(&self) -> bool {
+        false
+    }
+    /// NFC is here and on.
+    fn nfc_available(&self) -> bool {
+        false
+    }
+    /// Writes a sticker (the next one held to the phone).
+    fn nfc_write(&self, _link: &str) {}
+    /// How writing went: 0 waiting, 1 done, 2 failed.
+    fn nfc_result(&self) -> i32 {
+        2
+    }
+    /// When the phone's dark mode came on while the app was open.
+    fn dark_since(&self) -> Option<i64> {
+        None
+    }
+    /// Where the app was opened (a tile, a shortcut, a sticker), once.
+    fn opened_at(&self) -> Option<String> {
+        None
+    }
+    /// Sets the icon's shortcuts.
+    fn set_shortcuts(&self) {}
+}
+
+thread_local! {
+    /// The state and the phone, for answers that come back later on the screen's thread (a picked file).
+    static STATE: RefCell<Option<(St, Rc<dyn AppPhone>)>> = const { RefCell::new(None) };
+}
+
+/// Runs `f` with the state and the phone (on the screen's thread), unless something else has the state.
+pub(crate) fn with_state(f: impl FnOnce(&mut Ui, &dyn AppPhone)) {
+    let got = STATE.with(|s| s.borrow().as_ref().map(|(st, p)| (st.clone(), p.clone())));
+    if let Some((st, phone)) = got {
+        if let Ok(mut s) = st.try_borrow_mut() {
+            f(&mut s, phone.as_ref());
+        }
+    }
 }
 
 /// The person on this phone as Plenty Connect knows them: (person id, name).
@@ -115,6 +173,8 @@ pub struct Ui {
     night_manual: Option<(bool, i64)>,
     /// Twins on step 1.
     twins: bool,
+    /// More's pages, the forms, the share sheet.
+    more: more::More,
 }
 
 impl Ui {
@@ -132,8 +192,11 @@ impl Ui {
             licence: "GPL-3.0".into(),
             credits: pages::credits(),
             internet: true,
-            your_data: Vec::new(),
-            lock: (false, 0),
+            your_data: more::your_data(),
+            lock: {
+                let l = self.lock();
+                (l.on, l.after_ms)
+            },
             online: Vec::new(),
         }
     }
@@ -146,9 +209,27 @@ impl Ui {
             .map(|c| (c.id, c.name))
             .collect();
         let s = &self.k.settings;
+        let mine = more::make_it_yours(self);
         self.nav.page(&self.shared, &self.ctx(phone), &|id| {
+            if id == ids::MAKE_IT_YOURS {
+                return Some(mine.clone());
+            }
             pages::own_page(id, s, &kids)
         })
+    }
+
+    /// App lock, kept beside the shared settings.
+    fn lock(&self) -> plenty_ui::lock::Lock {
+        plenty_ui::lock::Lock::from_prefs(&self.k.state.shared)
+    }
+
+    /// Keeps the shared settings and App lock.
+    fn keep_prefs(&mut self, lock: Option<&plenty_ui::lock::Lock>) {
+        let l = lock.cloned().unwrap_or_else(|| self.lock());
+        let mut m = self.shared.to_prefs();
+        m.extend(l.to_prefs());
+        self.k.state.shared = m;
+        let _ = self.k.save();
     }
 }
 
@@ -204,12 +285,18 @@ fn apply_look(win: &JoeyWindow, st: &Ui, phone: &dyn AppPhone) {
         minutes_ago: ((now - at) / 60_000).clamp(0, 100_000) as i32,
     });
     let dark = phone.phone_dark();
+    let since = phone
+        .dark_since()
+        .filter(|t| {
+            littlejoey::time::date_of(*t, &tz(phone)) == littlejoey::time::date_of(now, &tz(phone))
+        })
+        .map(|t| littlejoey::time::minute_of_day(t, &tz(phone)));
     let on = littlejoey::night::is_on(
         &night,
         minute,
         littlejoey::night::Phone {
             dark,
-            dark_since: None,
+            dark_since: since,
         },
         manual,
     );
@@ -399,36 +486,34 @@ fn show_trends(win: &JoeyWindow, st: &Ui, phone: &dyn AppPhone) {
 fn show_more(win: &JoeyWindow, st: &Ui, phone: &dyn AppPhone) {
     let mut rows = Vec::new();
     if let Some(child) = st.k.current_child() {
-        let s = littlejoey::summary::last_24(
-            &st.k.entries(),
-            &child.id,
-            phone.now(),
-            &littlejoey::settings::Trackers::from(&st.k.settings),
-        );
-        let line = format!(
-            "{} · {} · {} · {}",
-            fill("lj_n_feeds", &[&s.feeds.to_string()]),
-            s.wet,
-            s.dirty,
-            fill("lj_n_sleep", &[&littlejoey::time::span(s.sleep_ms)])
-        );
-        rows.push(MoreRow {
-            id: "last24".into(),
-            title: w("lj_last_24").into(),
-            line: line.into(),
-        });
-    }
-    for (id, key) in [
-        ("family", "lj_family"),
-        ("health", "lj_health"),
-        ("feeding", "lj_feeding"),
-        ("memories", "lj_memories"),
-    ] {
-        rows.push(MoreRow {
-            id: id.into(),
-            title: w(key).into(),
-            line: SharedString::new(),
-        });
+        let me = joined(phone)
+            .map(|(id, _)| id)
+            .unwrap_or_else(|| st.k.state.me.clone());
+        let children = st.k.children();
+        let entries = st.k.entries();
+        let records = st.k.records();
+        let shares = act::shares(&st.k, &me);
+        let ppl = phone.client().map(|c| c.people()).unwrap_or_default();
+        let zone = tz(phone);
+        let book = littlejoey::pages::Book {
+            children: &children,
+            entries: &entries,
+            records: &records,
+            settings: &st.k.settings,
+            shares: &shares,
+            people: &ppl,
+            me: &me,
+            now: phone.now(),
+            tz: &zone,
+        };
+        rows = littlejoey::pages::more(&book, &child)
+            .into_iter()
+            .map(|i| MoreRow {
+                id: i.id.into(),
+                title: i.title.into(),
+                line: i.line.into(),
+            })
+            .collect();
     }
     win.set_more_rows(model(rows));
     win.set_hand_label(w("lj_need_hand").into());
@@ -789,6 +874,17 @@ fn settings_tapped(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, s: usize
     else {
         return;
     };
+    if let plenty_ui::settings::Row::Action {
+        id: "lj_child",
+        title,
+        ..
+    } = row.base()
+    {
+        if let Some(c) = st.k.children().into_iter().find(|c| c.name == *title) {
+            more::child_page(win, st, phone, &c);
+        }
+        return;
+    }
     match st.nav.tap(&row) {
         Tapped::Opened => show_settings(win, st, phone),
         Tapped::Choose {
@@ -803,13 +899,39 @@ fn settings_tapped(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, s: usize
         }
         Tapped::Set(key, v) => set_value(win, st, phone, &key, &v),
         Tapped::Action(id) => settings_action(win, st, phone, &id),
-        Tapped::Colour | Tapped::Nothing => {}
+        Tapped::Colour => {
+            if let plenty_ui::settings::Row::Colour {
+                title,
+                key,
+                palette,
+                chosen,
+                ..
+            } = row.base().clone()
+            {
+                open_colour(win, &title, key, &palette, chosen);
+            }
+        }
+        Tapped::Nothing => {}
     }
 }
 
 fn set_value(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, key: &str, v: &Value) {
+    if key == "colours.idea" {
+        if let Value::Text(t) = v {
+            if let Some((_, bar, accent)) = littlejoey::settings::COLOUR_IDEAS
+                .iter()
+                .find(|(n, _, _)| n == t)
+            {
+                st.shared
+                    .set("plenty_bar_color", &Value::Int(i64::from(*bar)));
+                st.shared
+                    .set("plenty_accent_color", &Value::Int(i64::from(*accent)));
+                st.keep_prefs(None);
+            }
+        }
+    }
     if st.shared.set(key, v) {
-        st.k.state.shared = st.shared.to_prefs();
+        st.keep_prefs(None);
         if key == "plenty_secure_screen" {
             phone.secure_screen(matches!(v, Value::Bool(true)));
         }
@@ -832,6 +954,32 @@ fn settings_action(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, id: &str
             win.set_screen(3);
         }
         "paste" => open_link_dialog(win),
+        "lj_nfc" => more::nfc(win, st, phone),
+        "add_widget" => {
+            if !phone.add_widget() {
+                say(win, &w("lj_widgets_line"), false);
+            }
+        }
+        "add_tile" => say(win, &w("lj_tiles_line"), false),
+        "app_lock" => {
+            let lock = st.lock();
+            let purpose = if lock.on {
+                plenty_ui::lock::Purpose::TurnOff
+            } else {
+                plenty_ui::lock::Purpose::TurnOn
+            };
+            open_lock(win, purpose, &lock);
+        }
+        "sync_now" => phone.run_job(jobs::SYNC, true),
+        "feedback" => phone.open_link("mailto:support@plentysoftware.org?subject=Little%20Joey"),
+        "privacy_link" => phone.open_link("https://apps.plentysoftware.org/privacy/"),
+        "made_by" | "source" => phone.open_link("https://github.com/plentysoftware/little-joey"),
+        "reset_settings" => {
+            st.k.settings = littlejoey::settings::Settings::default();
+            let _ = st.k.save();
+            show_settings(win, st, phone);
+        }
+        other if more::data_action(win, st, phone, other) => {}
         _ => phone.log(&format!("settings: {id} not here yet")),
     }
 }
@@ -1025,6 +1173,7 @@ pub fn run(win: &JoeyWindow, phone: Rc<dyn AppPhone>) {
         entry: String::new(),
         night_manual: None,
         twins: false,
+        more: more::More::default(),
     }));
     words(win);
     win.set_tabs(tabs());
@@ -1044,6 +1193,55 @@ pub fn run(win: &JoeyWindow, phone: Rc<dyn AppPhone>) {
         phone.run_job(jobs::SYNC, true);
     }
     wire(win, &st, &phone);
+    STATE.with(|s| *s.borrow_mut() = Some((st.clone(), phone.clone())));
+    {
+        let weak = win.as_weak();
+        wire_colour(win, move |key, colour| {
+            let Some(win) = weak.upgrade() else { return };
+            with_state(|s, phone| {
+                s.shared.set(key, &Value::Int(i64::from(colour)));
+                s.keep_prefs(None);
+                apply_look(&win, s, phone);
+                show_settings(&win, s, phone);
+            });
+        });
+    }
+    {
+        let (st_get, st_put, w2, p2) = (st.clone(), st.clone(), win.as_weak(), phone.clone());
+        wire_lock(
+            win,
+            move || st_get.try_borrow().map(|s| s.lock()).unwrap_or_default(),
+            move |lock, outcome| {
+                let Ok(mut s) = st_put.try_borrow_mut() else {
+                    return;
+                };
+                s.keep_prefs(Some(&lock));
+                if let Some(win) = w2.upgrade() {
+                    if let Some(plenty_ui::lock::Outcome::On(said)) = outcome {
+                        win.set_message(said.as_str().into());
+                    }
+                    if win.get_screen() == 1 {
+                        show_settings(&win, &s, p2.as_ref());
+                    }
+                }
+            },
+            {
+                let p3 = phone.clone();
+                move |then| p3.ask_fingerprint(then)
+            },
+        );
+    }
+    phone.set_shortcuts();
+    {
+        let mut s = st.borrow_mut();
+        let lock = s.lock();
+        if lock.locks(phone.now()) {
+            open_lock(win, plenty_ui::lock::Purpose::Open, &lock);
+        }
+        if let Some(place) = phone.opened_at() {
+            more::opened(win, &mut s, phone.as_ref(), &place);
+        }
+    }
     // the faces tick each second while the app is open
     let timer = slint::Timer::default();
     {
@@ -1052,10 +1250,17 @@ pub fn run(win: &JoeyWindow, phone: Rc<dyn AppPhone>) {
             slint::TimerMode::Repeated,
             std::time::Duration::from_secs(1),
             move || {
-                let (Some(win), Ok(s)) = (weak.upgrade(), st.try_borrow()) else {
+                let (Some(win), Ok(mut s)) = (weak.upgrade(), st.try_borrow_mut()) else {
                     return;
                 };
+                more::nfc_tick(&win, &mut s, phone.as_ref());
+                if let Some(place) = phone.opened_at() {
+                    more::opened(&win, &mut s, phone.as_ref(), &place);
+                }
                 if win.get_screen() == 0 && win.get_tab() == 0 {
+                    if phone.now() / 1000 % 30 == 0 {
+                        apply_look(&win, &s, phone.as_ref());
+                    }
                     show_today(&win, &s, phone.as_ref());
                 } else if win.get_screen() == 5 {
                     show_feed_timer(&win, &s, phone.as_ref());
@@ -1097,6 +1302,27 @@ fn words(win: &JoeyWindow) {
     win.set_bin_empty_label(w("plenty_bin_empty").into());
     win.set_bin_restore(w("plenty_bin_restore").into());
     step1_words(win);
+}
+
+/// Need a hand?: to the other parents (or whoever is on).
+fn need_a_hand(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
+    let Some((me, name)) = joined(phone) else {
+        say(win, &fill("lj_hand_sent_later", &[&w("lj_someone")]), false);
+        return;
+    };
+    let others: Vec<String> = phone
+        .client()
+        .map(|c| {
+            c.people()
+                .into_iter()
+                .map(|(id, _)| id)
+                .filter(|id| *id != me)
+                .collect()
+        })
+        .unwrap_or_default();
+    let to = littlejoey::nudge::note_goes_to(&others, &me, None, false);
+    let _ = sync::need_a_hand(&mut st.k, phone, &prefix(phone), &me, &name, to);
+    say(win, &fill("lj_hand_sent", &[&w("lj_family")]), false);
 }
 
 fn wire(win: &JoeyWindow, st: &St, phone: &Rc<dyn AppPhone>) {
@@ -1225,41 +1451,68 @@ fn wire(win: &JoeyWindow, st: &St, phone: &Rc<dyn AppPhone>) {
         show_trends(&win, st, phone);
     });
     on!(on_more_tapped, |win, st, phone, id: SharedString| {
-        let _ = (st, phone);
-        say(
-            &win,
-            &w(match id.as_str() {
-                "family" => "lj_family",
-                "health" => "lj_health",
-                "feeding" => "lj_feeding",
-                "memories" => "lj_memories",
-                _ => "lj_last_24",
-            }),
-            false,
-        );
+        st.more.pages = vec![("more".into(), 0)];
+        more::page_tapped(&win, st, phone, &id);
+    });
+    on!(on_pg_tapped, |win, st, phone, id: SharedString| {
+        more::page_tapped(&win, st, phone, &id);
+    });
+    on!(on_pg_main_tapped, |win, st, phone| {
+        more::page_main(&win, st, phone);
+    });
+    on!(on_pg_chip_chosen, |win, st, phone, i: i32| {
+        if let Some(top) = st.more.pages.last_mut() {
+            top.1 = i.max(0) as usize;
+        }
+        more::show_page(&win, st, phone);
+    });
+    on!(on_page_back, |win, st, phone| {
+        more::page_back(&win, st, phone);
+        if st.more.pages.len() == 1 && st.more.pages.first().is_some_and(|p| p.0 == "more") {
+            st.more.pages.clear();
+            win.set_screen(0);
+            win.set_tab(3);
+            refresh(&win, st, phone);
+        }
+    });
+    on!(on_fm_text, |win, st, phone, i: i32, t: SharedString| {
+        let _ = phone;
+        more::form_set(&win, st, i.max(0) as usize, Some(t.to_string()), None);
+    });
+    on!(on_fm_chip, |win, st, phone, i: i32, j: i32| {
+        let _ = phone;
+        more::form_set(&win, st, i.max(0) as usize, None, Some(j.max(0) as usize));
+    });
+    on!(on_fm_switch, |win, st, phone, i: i32, on: bool| {
+        let _ = phone;
+        let v = if on { "on".to_string() } else { String::new() };
+        more::form_set(&win, st, i.max(0) as usize, Some(v), None);
+    });
+    on!(on_fm_save, |win, st, phone| {
+        more::save_form(&win, st, phone);
+    });
+    on!(on_form_back, |win, st, phone| {
+        more::form_back(&win, st, phone);
+    });
+    on!(on_asked, |win, st, phone, yes: bool| {
+        more::asked(&win, st, phone, yes);
+    });
+    on!(on_sh_right, |win, st, phone, i: i32, r: i32| {
+        let _ = phone;
+        more::share_right(&win, st, i.max(0) as usize, r);
+    });
+    on!(on_sh_done, |win, st, phone| {
+        more::share_done(&win, st, phone);
+    });
+    on!(on_light_moved, |win, st, phone, v: f32| {
+        let _ = (win, st);
+        phone.brightness(Some(v));
+    });
+    on!(on_light_off, |win, st, phone| {
+        more::light(&win, st, phone, false);
     });
     on!(on_hand_tapped, |win, st, phone| {
-        let Some((me, name)) = joined(phone) else {
-            say(
-                &win,
-                &fill("lj_hand_sent_later", &[&w("lj_someone")]),
-                false,
-            );
-            return;
-        };
-        let others: Vec<String> = phone
-            .client()
-            .map(|c| {
-                c.people()
-                    .into_iter()
-                    .map(|(id, _)| id)
-                    .filter(|id| *id != me)
-                    .collect()
-            })
-            .unwrap_or_default();
-        let to = littlejoey::nudge::note_goes_to(&others, &me, None, false);
-        let _ = sync::need_a_hand(&mut st.k, phone, &prefix(phone), &me, &name, to);
-        say(&win, &fill("lj_hand_sent", &[&w("lj_family")]), false);
+        need_a_hand(&win, st, phone);
     });
     on!(on_night_tapped, |win, st, phone| {
         let on_now = win.get_night_label().as_str() == w("lj_night_off_now");

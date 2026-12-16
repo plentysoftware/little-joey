@@ -2,4 +2,10 @@
 <resources>
     <string name="app_name">Little Joey</string>
     <string name="app_home_name">Little Joey</string>
+    <string name="lj_widget_description">Today at a glance, with one-tap buttons</string>
+    <string name="lj_feed">Feed</string>
+    <string name="lj_sleep">Sleep</string>
+    <string name="lj_nappy">Nappy</string>
+    <string name="lj_pump">Pump</string>
+    <string name="lj_night">Night look</string>
 </resources>

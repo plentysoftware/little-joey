@@ -18,6 +18,7 @@
 //! - [`export`]: CSV rows and Baby Buddy both ways (§9.6).
 //! - [`act`]: the changes people make, as records; new ids.
 //! - [`view`]: what Today, Timeline and the timer's notification show.
+//! - [`pages`] and [`forms`]: More's hubs and pages, and the short forms, as data.
 //! - [`words`]: every word a person sees.
 
 pub mod access;
@@ -26,10 +27,12 @@ pub mod age;
 pub mod day;
 pub mod dupes;
 pub mod export;
+pub mod forms;
 pub mod growth;
 pub mod model;
 pub mod night;
 pub mod nudge;
+pub mod pages;
 pub mod settings;
 pub mod stash;
 pub mod summary;

@@ -53,6 +53,9 @@ fn client(p: &ShellPhone) -> Option<Arc<Client>> {
         .clone()
 }
 
+/// The widget's provider (a one-line stub of plenty-shell's `PlentyWidget`).
+const WIDGET_CLASS: &str = "org.plentysoftware.littlejoey.TodayWidget";
+
 /// Little Joey's channels (handover §10), made once each start.
 fn channels(p: &ShellPhone) {
     use plenty_shell::notify::{make_channel, Channel, Importance};
@@ -150,7 +153,7 @@ impl Phone for Android<'_> {
     }
 }
 
-impl crate::AppPhone for Android<'_> {
+impl crate::AppPhone for Android<'static> {
     fn open_link(&self, url: &str) {
         let _ = plenty_shell::files::open_link(self.0, url);
     }
@@ -174,6 +177,95 @@ impl crate::AppPhone for Android<'_> {
     }
     fn device_name(&self) -> String {
         plenty_shell::phone::device_name(self.0)
+    }
+    fn keep_on(&self, on: bool) {
+        let _ = plenty_shell::screen::keep_on(self.0, on);
+    }
+    fn brightness(&self, level: Option<f32>) {
+        let _ = plenty_shell::screen::brightness(self.0, level);
+    }
+    fn share_files(&self, files: &[(String, String, Vec<u8>)]) -> Result<(), String> {
+        let mut paths = Vec::new();
+        for (name, mime, bytes) in files {
+            let path = plenty_shell::files::shared_file(self.0, name)
+                .ok_or_else(|| w("plenty_move_failed"))?;
+            std::fs::write(&path, bytes).map_err(|_| w("plenty_move_failed"))?;
+            paths.push((path, mime.clone()));
+        }
+        plenty_shell::files::share_files(self.0, &paths, "Little Joey")
+    }
+    fn pick_file(&self, mime: &str, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>) {
+        let p: &'static ShellPhone = self.0;
+        let _ = plenty_shell::files::pick(
+            p,
+            &plenty_shell::files::Pick::Open(mime.into()),
+            move |got| {
+                then(
+                    got.and_then(|address| plenty_shell::files::read(p, &address).ok())
+                        .filter(|b| b.len() < 64 * 1024 * 1024),
+                );
+            },
+        );
+    }
+    fn ask_fingerprint(&self, then: Box<dyn FnOnce(bool) + Send>) {
+        let title = plenty_ui::words::word("plenty_core_lock_fingerprint").to_string();
+        let cancel = plenty_ui::words::word("cancel").to_string();
+        let _ = plenty_shell::biometric::ask(self.0, &title, &cancel, move |a| {
+            then(matches!(a, plenty_shell::biometric::Answer::Yes))
+        });
+    }
+    fn add_widget(&self) -> bool {
+        plenty_shell::widget::can_pin(self.0)
+            && plenty_shell::widget::request_pin(self.0, WIDGET_CLASS)
+    }
+    fn nfc_available(&self) -> bool {
+        plenty_shell::nfc::available(self.0)
+    }
+    fn nfc_write(&self, link: &str) {
+        let _ = plenty_shell::nfc::write(self.0, link);
+    }
+    fn nfc_result(&self) -> i32 {
+        match plenty_shell::nfc::write_result(self.0) {
+            plenty_shell::nfc::Written::Waiting => 0,
+            plenty_shell::nfc::Written::Done => 1,
+            plenty_shell::nfc::Written::Failed => 2,
+        }
+    }
+    fn phone_dark(&self) -> bool {
+        plenty_shell::screen::phone_dark(self.0)
+    }
+    fn dark_since(&self) -> Option<i64> {
+        plenty_shell::screen::dark_since(self.0)
+    }
+    fn opened_at(&self) -> Option<String> {
+        static FIRST: AtomicBool = AtomicBool::new(true);
+        if !FIRST.swap(false, Ordering::SeqCst) && !plenty_shell::widget::took_new_intent(self.0) {
+            return None;
+        }
+        plenty_shell::nfc::opened_with(self.0, littlejoey::APP_KEY)
+            .or_else(|| plenty_shell::widget::opened_at(self.0, &[]))
+    }
+    fn set_shortcuts(&self) {
+        let list = [
+            ("feed", w("lj_shortcut_feed"), "plenty_notification", "feed"),
+            (
+                "nappy",
+                w("lj_shortcut_nappy"),
+                "plenty_notification",
+                "nappy",
+            ),
+            (
+                "sleep",
+                w("lj_shortcut_sleep"),
+                "plenty_notification",
+                "sleep",
+            ),
+        ];
+        let refs: Vec<(&str, &str, &str, &str)> = list
+            .iter()
+            .map(|(a, b, c, d)| (*a, b.as_str(), *c, *d))
+            .collect();
+        let _ = plenty_shell::widget::set_shortcuts(self.0, &refs);
     }
     fn listen(&self, on: bool) {
         if on {
@@ -258,6 +350,22 @@ fn background_hook(job: &str, p: &ShellPhone) -> bool {
             sync::show_calls(&k, &android, &c.person_id().unwrap_or_default());
         }
     }
+    // a backup a day into the app's own backups folder, the newest 7 kept
+    if let (Some(k), Some(files)) = (kept(p), p.files()) {
+        let dir = files.join("rust").join("backups");
+        let last = std::fs::read_dir(&dir)
+            .ok()
+            .and_then(|d| {
+                d.filter_map(|e| e.ok()?.metadata().ok()?.modified().ok())
+                    .max()
+            })
+            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+            .map(|d| d.as_millis() as i64)
+            .unwrap_or(0);
+        if littlejoey_logic::data::backup_due(last, crate::now_ms()) {
+            let _ = littlejoey_logic::data::daily_backup(&k, &Android(p), &dir);
+        }
+    }
     true
 }
 
@@ -275,6 +383,101 @@ fn notification_hook(action: &str, _note: i32, p: &ShellPhone) {
     }
     let who = who(&mut k, p);
     act::button(&mut k, &android, &prefix(p), action, &who);
+}
+
+/// The Today widget (5.36): the child, when they last fed, asleep or awake, the next side, and four one-tap buttons.
+fn widget_hook(
+    _widget: i32,
+    tap: Option<&str>,
+    p: &ShellPhone,
+) -> Option<plenty_shell::widget::WidgetView> {
+    let mut k = kept(p)?;
+    let android = Android(p);
+    if let (Some(t), Some(child)) = (tap, k.current_child()) {
+        let _one = HOOKS.lock();
+        let who = who(&mut k, p);
+        match t {
+            "nappy" => {
+                if let Some(e) = littlejoey::act::nappy(&child.id, "wet", android.now(), &who) {
+                    let _ = act::log(&mut k, &android, &prefix(p), e);
+                }
+            }
+            "sleep" => {
+                let running = k.timers().into_iter().find(|x| {
+                    x.child_id == child.id && x.kind == littlejoey::model::TimerType::Sleep
+                });
+                match running {
+                    Some(x) => {
+                        let _ = act::timer_done(&mut k, &android, &prefix(p), &x.id, &who);
+                    }
+                    None => {
+                        let _ = act::start_timer(
+                            &mut k,
+                            &android,
+                            &prefix(p),
+                            &child.id,
+                            littlejoey::model::TimerType::Sleep,
+                            None,
+                            &who,
+                        );
+                    }
+                }
+            }
+            "pump" => {
+                let _ = act::start_timer(
+                    &mut k,
+                    &android,
+                    &prefix(p),
+                    &child.id,
+                    littlejoey::model::TimerType::Pump,
+                    None,
+                    &who,
+                );
+            }
+            _ => {}
+        }
+    }
+    let Some(child) = k.current_child() else {
+        return Some(
+            plenty_shell::widget::WidgetView::new("lj_widget")
+                .text("lj_widget_child", &w("lj_widget_empty"))
+                .open("lj_widget_child", ""),
+        );
+    };
+    let zone = littlejoey_logic::phone::tz(&android);
+    let t = littlejoey::view::today(
+        &child,
+        &k.entries(),
+        &k.timers(),
+        &k.settings,
+        android.now(),
+        &zone,
+    );
+    let line = |key: &str| {
+        t.tiles
+            .iter()
+            .find(|x| x.key == key)
+            .map(|x| format!("{} · {}", x.title, x.when))
+            .unwrap_or_default()
+    };
+    let next = t
+        .tiles
+        .iter()
+        .find(|x| x.key == "feed")
+        .map(|x| x.line.clone())
+        .unwrap_or_default();
+    Some(
+        plenty_shell::widget::WidgetView::new("lj_widget")
+            .text("lj_widget_child", &child.name)
+            .text("lj_widget_fed", &line("feed"))
+            .text("lj_widget_sleep", &line("sleep"))
+            .text("lj_widget_next", &next)
+            .open("lj_widget_child", "")
+            .open("lj_widget_feed", "feed")
+            .tap("lj_widget_sleep_b", "sleep")
+            .tap("lj_widget_nappy", "nappy")
+            .tap("lj_widget_pump", "pump"),
+    )
 }
 
 fn door_hook(_p: &ShellPhone) -> Option<Box<dyn plenty_sync::family::Door + '_>> {
@@ -304,4 +507,5 @@ plenty_shell::app_hooks! {
     background: background_hook,
     door: door_hook,
     notification: notification_hook,
+    widget: widget_hook,
 }
