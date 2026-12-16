@@ -38,7 +38,7 @@ Little Joey is a baby tracker for two parents sharing live: simple at 3am, priva
 ## What it does
 
 - **Today:** one tap to start a feed or a sleep, or log a nappy. Running timers keep going when the app is closed, show on the lock screen with Carry on, Switch side and Done, and either parent can stop them.
-- **Two parents, live:** when one of you logs a feed, the other's phone shows it. Straight to the other phone (pair by QR code), through your own [Plenty Connect](https://plentysoftware.org/apps/connect/) server (with its next update), or just this phone.
+- **Two parents, live:** when one of you logs a feed, the other's phone shows it. Straight to the other phone (pair by QR code), through your own [Plenty Connect](https://plentysoftware.org/apps/connect/) server (0.32.0 or newer), or just this phone.
 - **Need a hand?:** one tap asks the other parent to come, even with their app closed.
 - **Simple at 3am:** night look in warm amber with no white or blue light, big buttons, the feeding light, and night shifts with Swap tonight.
 - **Before and after birth:** a big **Bub's here!** button. Twins and siblings from day one, with Feeding both.
@@ -53,7 +53,7 @@ Little Joey is a baby tracker for two parents sharing live: simple at 3am, priva
 - **Records, never advice:** Little Joey shows your own numbers. It never suggests doses or says an amount is right or wrong.
 - **Make it yours:** terracotta, eucalyptus or dusk and peach, or any colour from the wheel; App lock and Hide from screenshots.
 
-Not in 0.1.0 yet: Home Assistant (planned for 0.2.0). **Syncing through Plenty Connect needs its next update** (with Little Joey's pieces, coming soon): until then, today's Plenty Connect server says it doesn't have Little Joey yet, and Little Joey tries again after the update. Just this phone and two phones paired by QR code work now.
+Not in 0.1.0 yet: Home Assistant (planned for 0.2.0). **Syncing through Plenty Connect needs Plenty Connect 0.32.0 or newer.** An older server says it doesn't have Little Joey yet, and Little Joey tries again after the server is updated. Just this phone and two phones paired by QR code work with no server at all.
 
 ## Install
 
@@ -78,7 +78,7 @@ real thing (SHA-256):
 <details>
 <summary><b>Do I need a server?</b></summary>
 
-No. Little Joey works on one phone, or two phones paired by QR code (Settings › Sync with another device). A [Plenty Connect](https://plentysoftware.org/apps/connect/) server you run at home adds sharing with family and daycare, and keeps everyone in step from anywhere (from Plenty Connect's next update, which adds Little Joey).
+No. Little Joey works on one phone, or two phones paired by QR code (Settings › Sync with another device). A [Plenty Connect](https://plentysoftware.org/apps/connect/) server you run at home adds sharing with family and daycare, and keeps everyone in step from anywhere (Plenty Connect 0.32.0 or newer).
 </details>
 
 <details>

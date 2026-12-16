@@ -2,7 +2,7 @@
 
 ## Version
 
-**Released: 0.1.0 (beta), 16 December 2026** (GitHub pre-release `v0.1.0`, three APKs, VERSION_CODE 10: 101 armv7, 102 x86_64, 103 arm64). App ID `org.plentysoftware.littlejoey`. On Plenty Core 0.28.0. Its own F-Droid repo: https://littlejoey.plentysoftware.org/ (fingerprint `35ad9730b55364f48ce48602eb31519b30dea5ba7abdb646788415fb89d772a5`; the repo key is the `FDROID_KEYSTORE` secret, rebuilt by `fdroid-repo.yml` after each Release run). No older releases to delete. Plenty Connect's pieces (branch `joey-connect`, draft PR #3) are on the Node server only; the released Rust server (0.31.0) refuses the `littlejoey` collection (`unknown-collection`, "Update it, and the app tries again later"), so syncing through Plenty Connect, the live channel and Need a hand? wait for a Plenty Connect release with the pieces ported to `server/` (next). Just this phone and phone to phone work now. Goal: in testing by mid-January 2027.
+**Released: 0.1.0 (beta), 16 December 2026** (GitHub pre-release `v0.1.0`, three APKs, VERSION_CODE 10: 101 armv7, 102 x86_64, 103 arm64). App ID `org.plentysoftware.littlejoey`. On Plenty Core 0.28.0. Its own F-Droid repo: https://littlejoey.plentysoftware.org/ (fingerprint `35ad9730b55364f48ce48602eb31519b30dea5ba7abdb646788415fb89d772a5`; the repo key is the `FDROID_KEYSTORE` secret, rebuilt by `fdroid-repo.yml` after each Release run). No older releases to delete. **Plenty Connect sync needs Plenty Connect 0.32.0** (released 16 Dec, Rust server: the `littlejoey` collection, log only, the live channel `POST /api/v1/live`, the web page's entry showing nothing of the baby's; the Node draft `joey-connect`, PR #3, closed for the Rust port). An older server answers `unknown-collection` and the app tries again later. Goal: in testing by mid-January 2027.
 
 ## Part A (laptop, 16 Dec 2026)
 
@@ -58,7 +58,6 @@ Home Assistant (held for 0.2.0).
 - Home Assistant sensors and buttons: suggested 0.2.0.
 - Phone-to-phone sync (pairing by QR code): suggested next, wired as Recipes did on Core's phone-sync runner.
 - Imports from other trackers beyond Baby Buddy and CSV: suggested only those with a file a person can get.
-- The Rust Plenty Connect server needs the same pieces before it replaces the Node one: suggested for the Plenty Connect session.
 
 ## For the Plenty Core chat
 
