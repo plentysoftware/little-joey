@@ -2,7 +2,7 @@
 
 ## Version
 
-Not released. Building **0.1.0 (beta)** in Rust on Plenty Core, branch `rust`. App ID `org.plentysoftware.littlejoey`, VERSION_CODE 10 (APKs 101, 102, 103). Goal: in testing by mid-January 2027.
+**Released: 0.1.0 (beta), 16 December 2026** (GitHub pre-release `v0.1.0`, three APKs, VERSION_CODE 10: 101 armv7, 102 x86_64, 103 arm64). App ID `org.plentysoftware.littlejoey`. On Plenty Core 0.28.0. Its own F-Droid repo: https://littlejoey.plentysoftware.org/ (fingerprint `35ad9730b55364f48ce48602eb31519b30dea5ba7abdb646788415fb89d772a5`; the repo key is the `FDROID_KEYSTORE` secret, rebuilt by `fdroid-repo.yml` after each Release run). No older releases to delete. Plenty Connect's pieces (branch `joey-connect`, draft PR #3) are on the Node server only; the released Rust server needs them before the live channel and Need a hand? work through Plenty Connect (next). Goal: in testing by mid-January 2027.
 
 ## Part A (laptop, 16 Dec 2026)
 
