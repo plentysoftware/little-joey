@@ -1025,4 +1025,80 @@ mod tests {
             w("lj_log_only_hidden")
         );
     }
+
+    #[test]
+    fn feeding_both_lists_each_born_child_with_their_own_next_side() {
+        use crate::model::{Segment, Side, Status};
+        let a = Child {
+            id: "a".into(),
+            name: "Bub".into(),
+            born: Some(0),
+            ..Child::default()
+        };
+        let b2 = Child {
+            id: "b".into(),
+            name: "Sam".into(),
+            born: Some(0),
+            ..Child::default()
+        };
+        let due = Child {
+            id: "c".into(),
+            name: "Next".into(),
+            status: Status::OnTheWay,
+            ..Child::default()
+        };
+        let mut fed = Entry::new("a", EntryType::Breast, 0, "p");
+        fed.end = Some(600_000);
+        fed.segments = vec![Segment {
+            side: Side::Left,
+            start: 0,
+            end: Some(600_000),
+        }];
+        let children = vec![a.clone(), b2, due];
+        let entries = vec![fed];
+        let settings = Settings::default();
+        let z = tz();
+        let book = Book {
+            children: &children,
+            entries: &entries,
+            records: &[],
+            settings: &settings,
+            shares: &[],
+            people: &[],
+            me: "p",
+            now: crate::DAY,
+            tz: &z,
+        };
+        let p = page(&book, "both", &a, 0);
+        let buttons: Vec<&Item> = p.items.iter().filter(|i| i.kind == Kind::Button).collect();
+        assert_eq!(buttons.len(), 2, "only the born children");
+        assert_eq!(buttons[0].id, "both:a");
+        assert_eq!(buttons[0].line, "Next side: Right");
+        assert_eq!(buttons[1].id, "both:b");
+        assert_eq!(buttons[1].line, "Next side: Left");
+    }
+
+    #[test]
+    fn two_feeds_at_once_each_keep_their_own_time_and_done_on_one_leaves_the_other() {
+        use crate::model::{Side, TimerType};
+        use crate::timer::{start, Action};
+        let mut a = start("a", TimerType::Breast, Some(Side::Right), 0, "p", "", "d");
+        let mut b = start(
+            "b",
+            TimerType::Breast,
+            Some(Side::Left),
+            60_000,
+            "p",
+            "",
+            "d",
+        );
+        a.group_id = Some("g".into());
+        b.group_id = Some("g".into());
+        a.apply(Action::Pause, 5 * 60_000, "d");
+        let done = a.finish(6 * 60_000);
+        assert_eq!(done.group_id.as_deref(), Some("g"));
+        assert_eq!(done.side_totals(), (0, 5 * 60_000));
+        assert_eq!(b.elapsed(11 * 60_000), 10 * 60_000, "the other runs on");
+        assert!(!b.is_paused());
+    }
 }

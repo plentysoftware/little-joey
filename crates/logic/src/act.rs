@@ -21,6 +21,10 @@ pub fn next_id(k: &mut Kept, phone: &dyn Phone, prefix: &str) -> String {
 /// Who is logging on this phone: the person Plenty Connect knows (`joined`), else this phone's own id.
 pub fn who(k: &mut Kept, phone: &dyn Phone, joined: Option<(String, String)>, device: &str) -> Who {
     if let Some((id, name)) = joined {
+        if k.state.person != id {
+            k.state.person = id.clone();
+            let _ = k.save();
+        }
         return Who {
             id,
             name,
@@ -411,6 +415,91 @@ pub fn bedtime(k: &mut Kept, phone: &dyn Phone, item: Option<usize>) {
     changed(k, phone);
 }
 
+/// What a sticker (or a tile, a shortcut) did.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Sticker {
+    /// An entry was logged: its id and the words to say.
+    Logged(String, String),
+    /// A timer started (its id).
+    Started(String),
+    /// A timer ended into an entry (its id).
+    Ended(String),
+    /// The app should open this (the feed panel, sleep's tile, the family page…).
+    Open(String),
+    /// Nothing (no child yet, or not a sticker this app knows).
+    Nothing,
+}
+
+/// A sticker's `<what>` (`log/nappy-wet`), a tile's or a shortcut's place: logs it at once, starts or ends its timer,
+/// or says what to open. The app's `more::opened` hands every opening here.
+pub fn sticker(k: &mut Kept, phone: &dyn Phone, prefix: &str, place: &str, who: &Who) -> Sticker {
+    use littlejoey::model::TimerType;
+    let Some(child) = k.current_child() else {
+        return Sticker::Nothing;
+    };
+    let toggle = |k: &mut Kept, kind: TimerType| match k
+        .timers()
+        .into_iter()
+        .find(|t| t.child_id == child.id && t.kind == kind)
+    {
+        Some(t) => timer_done(k, phone, prefix, &t.id, who)
+            .map(Sticker::Ended)
+            .unwrap_or(Sticker::Nothing),
+        None => start_timer(k, phone, prefix, &child.id, kind, None, who)
+            .map(Sticker::Started)
+            .unwrap_or(Sticker::Nothing),
+    };
+    match place {
+        "log/nappy-wet" | "log/nappy-dirty" | "tile:nappy" | "nappy" => {
+            let which = if place == "log/nappy-dirty" {
+                "dirty"
+            } else {
+                "wet"
+            };
+            let Some(e) = littlejoey::act::nappy(&child.id, which, phone.now(), who) else {
+                return Sticker::Nothing;
+            };
+            let what = crate::w(if which == "dirty" {
+                "lj_dirty"
+            } else {
+                "lj_wet"
+            });
+            log(k, phone, prefix, e)
+                .map(|id| Sticker::Logged(id, crate::fill("lj_nappy_saved", &[&what])))
+                .unwrap_or(Sticker::Nothing)
+        }
+        "log/bottle" => {
+            let d = k.settings.get("bottle.default");
+            let ml = d
+                .get("ml")
+                .and_then(serde_json::Value::as_i64)
+                .unwrap_or(120);
+            let milk = d
+                .get("milk")
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or("formula")
+                .to_string();
+            let Some(e) = littlejoey::act::bottle(&child.id, ml, &milk, phone.now(), who) else {
+                return Sticker::Nothing;
+            };
+            log(k, phone, prefix, e)
+                .map(|id| Sticker::Logged(id, crate::w("lj_saved_undo")))
+                .unwrap_or(Sticker::Nothing)
+        }
+        "log/sleep" => toggle(k, TimerType::Sleep),
+        "log/pump" => toggle(k, TimerType::Pump),
+        "log/tummy" => toggle(k, TimerType::Tummy),
+        "log/feed" => start_timer(k, phone, prefix, &child.id, TimerType::Breast, None, who)
+            .map(Sticker::Started)
+            .unwrap_or(Sticker::Nothing),
+        "tile:feed" | "feed" => Sticker::Open("feed".into()),
+        "tile:sleep" | "sleep" => Sticker::Open("sleep".into()),
+        "tile:night" => Sticker::Open("night".into()),
+        "family" => Sticker::Open("family".into()),
+        _ => Sticker::Nothing,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -509,5 +598,88 @@ mod tests {
         assert_eq!(k.bin().len(), 1);
         put_back(&mut k, &p, &id);
         assert_eq!(k.entries().len(), 1);
+    }
+
+    #[test]
+    fn every_sticker_logs_or_toggles_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::open(dir.path()).unwrap();
+        let p = fake();
+        let who = who(&mut k, &p, None, "dev");
+        assert_eq!(
+            sticker(&mut k, &p, "", "log/nappy-wet", &who),
+            Sticker::Nothing,
+            "no child yet"
+        );
+        add_child(&mut k, &p, "", "Bub", false, Some(0), None, Fed::Both).unwrap();
+        assert!(
+            matches!(sticker(&mut k, &p, "", "log/nappy-wet", &who), Sticker::Logged(_, ref w) if w == "Wet nappy saved")
+        );
+        assert!(
+            matches!(sticker(&mut k, &p, "", "log/nappy-dirty", &who), Sticker::Logged(_, ref w) if w == "Dirty nappy saved")
+        );
+        assert!(matches!(
+            sticker(&mut k, &p, "", "log/bottle", &who),
+            Sticker::Logged(..)
+        ));
+        let es = k.entries();
+        assert_eq!(es.len(), 3);
+        assert!(es.iter().any(|e| e.ml == Some(120)), "the default bottle");
+        for t in ["log/sleep", "log/pump", "log/tummy"] {
+            assert!(
+                matches!(sticker(&mut k, &p, "", t, &who), Sticker::Started(_)),
+                "{t} starts"
+            );
+            p.now.set(p.now.get() + 60_000);
+            assert!(
+                matches!(sticker(&mut k, &p, "", t, &who), Sticker::Ended(_)),
+                "{t} ends"
+            );
+        }
+        assert!(matches!(
+            sticker(&mut k, &p, "", "log/feed", &who),
+            Sticker::Started(_)
+        ));
+        assert_eq!(k.timers().len(), 1);
+        assert_eq!(
+            sticker(&mut k, &p, "", "tile:feed", &who),
+            Sticker::Open("feed".into())
+        );
+        assert_eq!(
+            sticker(&mut k, &p, "", "log/unknown", &who),
+            Sticker::Nothing
+        );
+    }
+
+    #[test]
+    fn feeding_both_twins_each_with_their_own_timer() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::open(dir.path()).unwrap();
+        let p = fake();
+        let who = who(&mut k, &p, None, "dev");
+        let a = add_child(&mut k, &p, "", "Bub", false, Some(0), None, Fed::Both).unwrap();
+        let b = add_child(&mut k, &p, "", "Sam", false, Some(0), None, Fed::Both).unwrap();
+        let ta = start_timer(&mut k, &p, "", &a, TimerType::Breast, None, &who).unwrap();
+        let tb = start_timer(&mut k, &p, "", &b, TimerType::Breast, None, &who).unwrap();
+        assert_ne!(ta, tb);
+        assert_eq!(k.timers().len(), 2);
+        assert_eq!(
+            p.shown
+                .borrow()
+                .iter()
+                .map(|n| n.id)
+                .collect::<std::collections::HashSet<_>>()
+                .len(),
+            2,
+            "a notification each"
+        );
+        p.now.set(p.now.get() + 10 * 60_000);
+        assert!(button(&mut k, &p, "", &format!("done:{ta}"), &who));
+        let left = k.timers();
+        assert_eq!(left.len(), 1);
+        assert_eq!(left[0].child_id, b, "the other keeps running");
+        let es = k.entries();
+        assert_eq!(es.len(), 1);
+        assert_eq!(es[0].child_id, a);
     }
 }

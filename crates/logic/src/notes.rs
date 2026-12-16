@@ -39,9 +39,10 @@ pub fn refresh(k: &mut Kept, phone: &dyn Phone) {
             .map(|c| c.name.clone())
             .unwrap_or_default()
     };
+    let me = k.me();
     let mut shown = Vec::new();
     for t in k.timers() {
-        let n = littlejoey::view::timer_notice(&t, &name(&t.child_id), now);
+        let n = littlejoey::view::timer_notice(&t, &name(&t.child_id), now, &me);
         let id = number(&t.id);
         phone.show(&Notice {
             id,

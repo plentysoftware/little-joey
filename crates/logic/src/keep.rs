@@ -30,6 +30,8 @@ pub struct State {
     pub shared: serde_json::Map<String, Value>,
     /// The backup folder the person picked (Android's address for it), or "" for the app's own folder.
     pub backup_tree: String,
+    /// The person Plenty Connect knows on this phone, once joined ("" before).
+    pub person: String,
 }
 
 impl State {
@@ -57,6 +59,7 @@ impl State {
                 .cloned()
                 .unwrap_or_default(),
             backup_tree: s("backupTree"),
+            person: s("person"),
         }
     }
 
@@ -70,6 +73,7 @@ impl State {
             "shown": self.shown,
             "shared": self.shared,
             "backupTree": self.backup_tree,
+            "person": self.person,
         })
     }
 }
@@ -236,6 +240,15 @@ impl Kept {
         self.store
             .put(COLLECTION, id, r.to_value(), now)
             .map_err(|e| Problem(e.to_string()))
+    }
+
+    /// The person on this phone: Plenty Connect's id once joined, else this phone's own.
+    pub fn me(&self) -> String {
+        if self.state.person.is_empty() {
+            self.state.me.clone()
+        } else {
+            self.state.person.clone()
+        }
     }
 
     /// The child shown on Today: the chosen one, else the first.

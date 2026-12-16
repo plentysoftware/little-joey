@@ -580,6 +580,7 @@
     "lj_backup_folder_set": "Backups go to the folder you picked",
     "lj_time_earlier": "Earlier",
     "lj_time_later": "Later",
-    "lj_photo_not_jpeg": "That photo can't be used. Pick a JPEG photo from the phone."
+    "lj_photo_not_jpeg": "That photo can't be used. Pick a JPEG photo from the phone.",
+    "lj_backups_desc": "Copies made once a day, kept on this phone and in a folder you pick"
   }
 }
