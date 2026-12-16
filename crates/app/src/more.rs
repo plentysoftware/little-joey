@@ -573,7 +573,7 @@ pub fn open_share(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, child: &s
     win.set_sh_off(w("lj_chip_none").into());
     win.set_sh_view(w("lj_chip_view").into());
     win.set_sh_edit(w("lj_chip_edit").into());
-    win.set_sh_log(w("lj_level_log").into());
+    win.set_sh_log(w("lj_chip_log").into());
     show_share(win, st);
     win.set_dialog(10);
 }
