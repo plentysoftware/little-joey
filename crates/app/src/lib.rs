@@ -1262,7 +1262,7 @@ fn wire(win: &JoeyWindow, st: &St, phone: &Rc<dyn AppPhone>) {
         say(&win, &fill("lj_hand_sent", &[&w("lj_family")]), false);
     });
     on!(on_night_tapped, |win, st, phone| {
-        let on_now = win.get_night_label() == SharedString::from(w("lj_night_off_now"));
+        let on_now = win.get_night_label().as_str() == w("lj_night_off_now");
         st.night_manual = Some((!on_now, phone.now()));
         apply_look(&win, st, phone);
     });
