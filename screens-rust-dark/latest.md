@@ -1,17 +1,15 @@
-# screens-rust-dark: failure
+# screens-rust-dark: success
 
 - commit: 109fce605bee9b1af545d936f530783fd973d903
 - ref: rust
 - run: https://github.com/plentysoftware/little-joey/actions/runs/49913124546
-- time: 2026-12-16T21:52:44Z
+- time: 2026-12-16T22:20:44Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-   Compiling littlejoey-logic v0.1.0 (/home/runner/work/little-joey/little-joey/crates/logic)
-   Compiling slint v1.20.0 (/home/runner/work/_temp/slint/api/rs/slint)
    Compiling plenty-shell v0.28.0 (/home/runner/work/little-joey/little-joey/plenty-core/crates/plenty-shell)
     Finished `release` profile [optimized] target(s) in 1m 22s
      Copying libraries to /home/runner/work/little-joey/little-joey/crates/app/jniLibs
@@ -130,4 +128,6 @@ For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/comman
 BUILD SUCCESSFUL in 43s
 63 actionable tasks: 63 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+made-up person seeded and screenshots allowed (files/rust: 2 files)
+26 screenshots, 0 problems: out/report.md
 ```
