@@ -53,5 +53,21 @@ None.
   - For the growth chart, Girl: opened Children
 - `018.png` sideways: Settings › Children › Sam › Who looks after them. Can edit · View only · Log only (over the page)
   - Who looks after them. Can edit · View only · Log only: opened a dialog
-  - (came back to Today, not Children)
-  - (came back to , not Settings)
+- `019.png` sideways: Settings › Children › Bub
+  - Bub: opened Bub
+- `020.png` sideways: Settings › Children › Bub › Name or nickname, Bub. Wed 16 Dec
+  - Name or nickname, Bub. Wed 16 Dec: opened Children
+- `021.png` sideways: Settings › Children › Bub › Who looks after them. Can edit · View only · Log only (over the page)
+  - Who looks after them. Can edit · View only · Log only: opened a dialog
+- `022.png` sideways: Settings › Children › Add a child
+  - Add a child: opened Step 1 of 2
+- `023.png` sideways: Settings › Children › Add a child › Bub's here (switched)
+  - Bub's here: switched (no change shown), then back
+- `024.png` sideways: Settings › Children › Add a child › On the way (switched)
+  - On the way: switched on, then back
+- `025.png` sideways: Settings › Children › Add a child › + Twins? Add another child (over the page)
+  - + Twins? Add another child: changed the page
+- `026.png` sideways: Settings › Children › Add a child › Next (over the page)
+  - Next: changed the page
+  - (came back to Step 1 of 2, not Children)
+  - (came back to Step 1 of 2, not Settings)
