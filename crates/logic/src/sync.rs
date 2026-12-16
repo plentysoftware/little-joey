@@ -45,6 +45,10 @@ pub fn round(client: &Client, k: &mut Kept, phone: &dyn Phone) -> Result<(usize,
     // who's on the server (so a child can be shared with them), as the server last says
     let _ = client.hello();
     let dir = k.dir().to_path_buf();
+    if let Err(e) = ready(client, k) {
+        crate::keep::SyncInfo::change(&dir, |i| i.problem = e.clone());
+        return Err(e);
+    }
     let report = match Engine::new(client, &Source(&k.store)).sync() {
         Ok(r) => r,
         Err(e) => {
@@ -64,6 +68,42 @@ pub fn round(client: &Client, k: &mut Kept, phone: &dyn Phone) -> Result<(usize,
         report.sent, report.received
     ));
     Ok((report.sent, report.received))
+}
+
+/// An id Little Joey made before the phone joined: 16 hex digits with no prefix (`littlejoey::act::new_id`). The two
+/// fixed ids, `nightplan` and `checklist-bedtime`, aren't: each is the household's one record (one night plan with
+/// every parent's shifts, one bedtime checklist), written by every parent's phone, the last change winning.
+pub fn made_before_joining(id: &str) -> bool {
+    id.len() == 16
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+/// Records made before joining take this phone's ids (`crate::rekey`); the child on Today follows its record.
+pub fn own_ids(k: &mut Kept, prefix: &str) -> Result<crate::rekey::Moves, String> {
+    let moves = crate::rekey::on_join(&k.store, littlejoey::COLLECTION, prefix, |id, _| {
+        made_before_joining(id).then(|| format!("{prefix}{id}"))
+    })?;
+    if let Some(to) = moves.get(&k.state.child) {
+        k.state.child = to.clone();
+        let _ = k.save();
+    }
+    Ok(moves)
+}
+
+/// Before the first push to a server: what's there comes down first (a paired phone's records, already sent under
+/// its prefix), then the records made before joining take this phone's ids. Nothing is sent until that's done.
+fn ready(client: &Client, k: &mut Kept) -> Result<(), String> {
+    let prefix = client.prefix().unwrap_or_default();
+    if !crate::rekey::due(&k.store, littlejoey::COLLECTION, &prefix) {
+        return Ok(());
+    }
+    let mut report = plenty_sync::Report::default();
+    Engine::new(client, &Source(&k.store))
+        .pull(&mut report)
+        .map_err(|e| e.message)?;
+    own_ids(k, &prefix).map(|_| ())
 }
 
 /// The notification number for Need a hand? calls.
@@ -151,5 +191,67 @@ pub fn show_calls(k: &Kept, phone: &dyn Phone, me: &str) {
             open: "family".into(),
             silent: false,
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use littlejoey::act::new_id;
+    use littlejoey::model::{Child, Entry, EntryType, NightPlan};
+    use littlejoey::COLLECTION;
+    use plenty_model::source::SyncSource;
+
+    #[test]
+    fn records_made_before_joining_sync_under_the_phones_prefix() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut k = Kept::open(dir.path()).unwrap();
+        // before joining: no prefix
+        let child = new_id("", 7, 1);
+        let entry = new_id("", 7, 2);
+        assert!(made_before_joining(&child));
+        let c = Child {
+            name: "Bub".into(),
+            ..Child::default()
+        };
+        k.put(&child, &Record::Child(c), 1).unwrap();
+        let e = Entry::new(&child, EntryType::Nappy, 5, "me_1");
+        k.put(&entry, &Record::Entry(e), 1).unwrap();
+        let plan = NightPlan {
+            child_ids: vec![child.clone()],
+            ..NightPlan::default()
+        };
+        k.put("nightplan", &Record::NightPlan(plan), 1).unwrap();
+        k.state.child = child.clone();
+        let p = "dev_abcdefgh.";
+        let moves = own_ids(&mut k, p).unwrap();
+        assert_eq!(moves.len(), 2);
+        let mut sent: Vec<String> = k
+            .store
+            .pending(COLLECTION)
+            .unwrap()
+            .into_iter()
+            .map(|x| x.change.id)
+            .collect();
+        sent.sort();
+        let mut want = vec![
+            format!("{p}{child}"),
+            format!("{p}{entry}"),
+            "nightplan".to_string(),
+        ];
+        want.sort();
+        assert_eq!(sent, want);
+        // the entry still finds its child, Today still shows it, the household's night plan names it
+        let children = k.children();
+        let c = &children[0];
+        assert_eq!(c.id, format!("{p}{child}"));
+        assert_eq!(k.entries()[0].child_id, c.id);
+        assert_eq!(k.state.child, c.id);
+        match k.record("nightplan") {
+            Some(Record::NightPlan(n)) => assert_eq!(n.child_ids, vec![c.id.clone()]),
+            other => panic!("{other:?}"),
+        }
+        assert!(!made_before_joining("nightplan"));
+        assert!(!made_before_joining("checklist-bedtime"));
     }
 }
