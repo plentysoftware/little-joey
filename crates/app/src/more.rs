@@ -570,9 +570,9 @@ pub fn open_share(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, child: &s
     win.set_sh_title(fill("lj_share_title", &[&name]).into());
     win.set_sh_places(model(Vec::<SharePlace>::new()));
     win.set_sh_info(w("lj_share_info").into());
-    win.set_sh_off(w("lj_level_none").into());
-    win.set_sh_view(w("lj_level_view").into());
-    win.set_sh_edit(w("lj_level_edit").into());
+    win.set_sh_off(w("lj_chip_none").into());
+    win.set_sh_view(w("lj_chip_view").into());
+    win.set_sh_edit(w("lj_chip_edit").into());
     win.set_sh_log(w("lj_level_log").into());
     show_share(win, st);
     win.set_dialog(10);
@@ -833,10 +833,16 @@ pub fn pick_backup_folder(win: &JoeyWindow, phone: &dyn AppPhone) {
             let (Some(win), Some(tree)) = (weak.upgrade(), got) else {
                 return;
             };
-            crate::with_state(|st, _| {
-                st.k.state.backup_tree = tree;
+            crate::with_state(|st, phone| {
+                st.k.state.backup_tree = tree.clone();
                 let _ = st.k.save();
-                crate::say(&win, &w("lj_backup_folder_set"), false);
+                // a first copy goes there now, not tomorrow
+                let said = match phone.backup_to_folder(&st.k, &tree) {
+                    Ok(()) => w("lj_backup_folder_set"),
+                    Err(e) => e,
+                };
+                crate::say(&win, &said, false);
+                crate::show_settings(&win, st, phone);
             });
         });
     }));
