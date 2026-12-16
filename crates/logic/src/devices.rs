@@ -113,7 +113,6 @@ pub fn next_in(now: i64, minutes: i64) -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use plenty_sync::phone::core::Store as _;
 
     #[test]
     fn records_go_out_and_come_in_under_the_same_id() {
