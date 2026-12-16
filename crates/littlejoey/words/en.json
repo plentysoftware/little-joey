@@ -512,6 +512,7 @@
     "lj_report_made": "Report made",
     "lj_backed_up": "Backed up",
     "lj_widget_empty": "Open Little Joey to start",
-    "lj_other_apps_files": "Other apps and files"
+    "lj_other_apps_files": "Other apps and files",
+    "lj_report_failed": "The report couldn't be made. Try again, or choose fewer days."
   }
 }
