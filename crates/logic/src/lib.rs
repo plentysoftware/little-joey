@@ -7,6 +7,7 @@
 //! - [`act`]: the changes people make: children, timers, quick logs, Undo, the bin.
 //! - [`notes`]: the running timers' notifications and the channels.
 //! - [`sync`]: Plenty Connect's round, the live channel's news, Need a hand?.
+//! - [`rekey`]: records made before joining Plenty Connect take this phone's ids when it joins.
 //! - [`pages`]: Little Joey's own Settings pages.
 
 #![cfg_attr(
@@ -26,6 +27,7 @@ pub mod keep;
 pub mod notes;
 pub mod pages;
 pub mod phone;
+pub mod rekey;
 pub mod sync;
 
 /// The app colour (handover §3): terracotta.
