@@ -640,7 +640,7 @@ fn show_feed_timer(win: &JoeyWindow, st: &Ui, phone: &dyn AppPhone) {
     win.set_ft_done_label(w("lj_done").into());
 }
 
-fn show_settings(win: &JoeyWindow, st: &Ui, phone: &dyn AppPhone) {
+pub(crate) fn show_settings(win: &JoeyWindow, st: &Ui, phone: &dyn AppPhone) {
     let p = st.page(phone);
     let main = st.nav.depth() == 0;
     win.set_settings_title(p.title.clone().into());
@@ -920,6 +920,7 @@ fn panel_picked(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, key: &str) 
             // a note with nothing in it, or solids with no food named, isn't worth keeping: the form asks
             let now_minute = littlejoey::time::minute_of_day(phone.now(), &tz(phone));
             st.more.pages.clear();
+            st.more.from_settings = false;
             more::open_form(win, st, key, Some(&child.id), now_minute);
         }
         "wet" | "dirty" | "both" | "dry" => {
@@ -1437,10 +1438,12 @@ fn words(win: &JoeyWindow) {
     win.set_w_photo_added(w("lj_photo_added").into());
     win.set_w_earlier(w("lj_time_earlier").into());
     win.set_w_later(w("lj_time_later").into());
-    win.set_bin_explain(w("plenty_bin_explain").into());
-    win.set_bin_nothing(w("plenty_bin_nothing").into());
-    win.set_bin_empty_label(w("plenty_bin_empty").into());
-    win.set_bin_restore(w("plenty_bin_restore").into());
+    // Plenty Core's own words for the bin, with its days filled in
+    let bin = plenty_ui::bin::words();
+    win.set_bin_explain(bin.explain.into());
+    win.set_bin_nothing(bin.nothing.into());
+    win.set_bin_empty_label(bin.empty.into());
+    win.set_bin_restore(bin.restore.into());
     step1_words(win);
 }
 
@@ -1537,6 +1540,7 @@ fn wire(win: &JoeyWindow, st: &St, phone: &Rc<dyn AppPhone>) {
         };
         let now_minute = littlejoey::time::minute_of_day(phone.now(), &tz(phone));
         st.more.pages.clear();
+        st.more.from_settings = false;
         more::open_form(&win, st, "nappy", Some(&child.id), now_minute);
     });
     on!(on_bottle_save, |win, st, phone| {
@@ -1600,6 +1604,7 @@ fn wire(win: &JoeyWindow, st: &St, phone: &Rc<dyn AppPhone>) {
     });
     on!(on_more_tapped, |win, st, phone, id: SharedString| {
         st.more.pages = vec![("more".into(), 0)];
+        st.more.from_settings = false;
         more::page_tapped(&win, st, phone, &id);
     });
     on!(on_pg_tapped, |win, st, phone, id: SharedString| {
@@ -1618,6 +1623,7 @@ fn wire(win: &JoeyWindow, st: &St, phone: &Rc<dyn AppPhone>) {
         more::page_back(&win, st, phone);
         if st.more.pages.len() == 1 && st.more.pages.first().is_some_and(|p| p.0 == "more") {
             st.more.pages.clear();
+            st.more.from_settings = false;
             win.set_screen(0);
             win.set_tab(3);
             refresh(&win, st, phone);
