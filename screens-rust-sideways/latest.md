@@ -1,17 +1,17 @@
 # screens-rust-sideways: success
 
-- commit: f9ef08643ff5adbf80aad33b4740619ee4b00d10
+- commit: 6a3251c09843d6f43d6b4764b3b23444f5ef827b
 - ref: rust
-- run: https://github.com/plentysoftware/little-joey/actions/runs/49962426066
-- time: 2026-12-17T03:04:49Z
+- run: https://github.com/plentysoftware/little-joey/actions/runs/49984156116
+- time: 2026-12-17T05:56:21Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-   Compiling slint v1.20.0 (/home/runner/work/_temp/slint/api/rs/slint)
-    Finished `release` profile [optimized] target(s) in 1m 20s
+warning: little-joey@0.1.0:     |                                    ^^^^^^^^^^^^^^^
+    Finished `release` profile [optimized] target(s) in 1m 30s
      Copying libraries to /home/runner/work/little-joey/little-joey/crates/app/jniLibs
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -30,28 +30,28 @@ Daemon will be stopped at the end of the build
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :shell:generateDebugAssets UP-TO-DATE
 > Task :app:javaPreCompileDebug
-> Task :shell:parseDebugLocalResources
 > Task :shell:mergeDebugAssets
+> Task :shell:parseDebugLocalResources
 > Task :app:parseDebugLocalResources
-> Task :shell:generateDebugRFile
-> Task :app:generateDebugRFile
 > Task :app:mergeDebugAssets
+> Task :app:compressDebugAssets
+> Task :app:generateDebugRFile
+> Task :shell:generateDebugRFile
+> Task :app:generateDebugGlobalSynthetics
 > Task :shell:compileDebugKotlin NO-SOURCE
 
 > Task :shell:compileDebugJavaWithJavac
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-> Task :app:compressDebugAssets
+> Task :shell:compressDebugJavaRes NO-SOURCE
 > Task :shell:bundleLibCompileToJarDebug
-> Task :app:generateDebugGlobalSynthetics
 > Task :app:compileDebugKotlin NO-SOURCE
+> Task :app:checkDebugDuplicateClasses
 > Task :app:compileDebugJavaWithJavac
 > Task :app:compressDebugJavaRes NO-SOURCE
-> Task :shell:compressDebugJavaRes NO-SOURCE
-> Task :app:mergeDebugJavaResource
 > Task :app:desugarDebugFileDependencies
-> Task :app:checkDebugDuplicateClasses
+> Task :app:mergeDebugJavaResource
 > Task :shell:bundleLibRuntimeToDirDebug
 > Task :shell:writeDebugAarMetadata
 > Task :app:mapDebugSourceSetPaths
@@ -66,7 +66,6 @@ Note: Recompile with -Xlint:deprecation for details.
 	activity#com.journeyapps.barcodescanner.CaptureActivity@android:screenOrientation was tagged at AndroidManifest.xml:81 to replace other declarations but no other declaration present
 
 > Task :app:mergeDebugResources
-> Task :app:mergeLibDexDebug
 
 > Task :app:processDebugMainManifest
 /home/runner/work/little-joey/little-joey/android/app/src/main/AndroidManifest.xml:26:37-70 Warning:
@@ -75,14 +74,16 @@ The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml 
 /home/runner/work/little-joey/little-joey/android/app/src/debug/AndroidManifest.xml Warning:
 	uses-permission#android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
 
+> Task :app:mergeLibDexDebug
 > Task :app:processDebugManifest
 > Task :shell:mapDebugSourceSetPaths
-> Task :app:processDebugManifestForPackage
 > Task :shell:compileDebugLibraryResources
 > Task :app:mergeDebugJniLibFolders
 > Task :shell:mergeDebugJniLibFolders
 > Task :shell:mergeDebugNativeLibs NO-SOURCE
+> Task :app:processDebugManifestForPackage
 > Task :shell:copyDebugJniLibsProjectOnly
+> Task :app:mergeDebugNativeLibs
 > Task :app:mergeExtDexDebug
 > Task :app:processDebugResources
 > Task :app:validateSigningDebug
@@ -90,7 +91,6 @@ The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml 
 > Task :app:mergeProjectDexDebug
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
-> Task :app:mergeDebugNativeLibs
 > Task :shell:checkDebugAarMetadata
 > Task :shell:stripDebugDebugSymbols NO-SOURCE
 > Task :shell:copyDebugJniLibsProjectAndLocalJars
@@ -115,7 +115,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1797475884065.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1797485548446.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/little-joey/little-joey/android/build/reports/problems/problems-report.html
 
@@ -125,9 +125,9 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 33s
+BUILD SUCCESSFUL in 42s
 63 actionable tasks: 63 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 made-up person seeded and screenshots allowed (files/rust: 2 files)
-26 screenshots, 0 problems: out/report.md
+83 screenshots, 0 problems: out/report.md
 ```
