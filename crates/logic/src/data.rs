@@ -9,6 +9,7 @@ use std::io::Cursor;
 use littlejoey::model::{Child, Record};
 use plenty_backup::csv::{line, Quote};
 use plenty_backup::everything::{self, Entry as ZipEntry, Info, Part};
+use plenty_store::binfile;
 use serde_json::{json, Value};
 
 use crate::keep::Kept;
@@ -20,15 +21,15 @@ pub fn backup_name(phone: &dyn Phone) -> String {
     format!("plenty-littlejoey-{}.zip", z.strftime("%Y-%m-%d-%H%M"))
 }
 
-/// Little Joey's backup: every record (with its id, share and whether it's in the bin) and the settings.
+/// Little Joey's backup: every record (with its id and share), the recycle bin (Plenty Core's `bin.json`, each with
+/// its deletion day) and the settings.
 pub fn backup(k: &Kept, phone: &dyn Phone) -> Result<Vec<u8>, String> {
-    // the bin's records go too (store.list leaves them out), marked as deleted
+    let now = phone.now();
     let records: Vec<Value> = k
         .store
         .list(littlejoey::COLLECTION)
         .unwrap_or_default()
         .into_iter()
-        .chain(k.store.bin(littlejoey::COLLECTION).unwrap_or_default())
         .map(|s| json!({"id": s.id, "share": s.share, "deleted": s.deleted, "data": s.data}))
         .collect();
     let data =
@@ -42,6 +43,9 @@ pub fn backup(k: &Kept, phone: &dyn Phone) -> Result<Vec<u8>, String> {
         Part::new("settings", &["settings"], move || {
             Ok(ZipEntry::bytes("settings.json", settings))
         }),
+        everything::bin_part(|| {
+            binfile::write(&k.store, &[littlejoey::COLLECTION], now).map_err(|e| e.to_string())
+        }),
     ];
     let info = Info {
         app: crate::APP_ID.into(),
@@ -54,14 +58,15 @@ pub fn backup(k: &Kept, phone: &dyn Phone) -> Result<Vec<u8>, String> {
     Ok(out.into_inner())
 }
 
-/// Brings a backup back: records that aren't here are added (the bin's stay in the bin); settings are taken in.
-/// Gives how many records were added.
+/// Brings a backup back: records that aren't here are added, and the bin's go back into the bin with their own
+/// deletion day (Plenty Core's `bin.json`; a backup made before it kept them in `data/littlejoey.json` marked as
+/// deleted, and those still come back to the bin); settings are taken in. Gives how many records were added.
 pub fn restore(k: &mut Kept, phone: &dyn Phone, zip: &[u8]) -> Result<usize, String> {
     let mut data = Vec::new();
-    let opened = everything::open(Cursor::new(zip), &mut data).map_err(|e| e.to_string())?;
-    if opened.is_none() {
+    let Some(opened) = everything::open(Cursor::new(zip), &mut data).map_err(|e| e.to_string())?
+    else {
         return Err(crate::w("lj_not_a_backup"));
-    }
+    };
     let v: Value = serde_json::from_slice(&data).map_err(|_| crate::w("lj_not_a_backup"))?;
     let mut added = 0;
     for r in v
@@ -91,10 +96,15 @@ pub fn restore(k: &mut Kept, phone: &dyn Phone, zip: &[u8]) -> Result<usize, Str
             .is_ok()
         {
             added += 1;
+            // a backup made before bin.json kept the bin's records here, marked as deleted
             if r.get("deleted").and_then(Value::as_bool) == Some(true) {
                 let _ = k.store.delete(littlejoey::COLLECTION, id, phone.now());
             }
         }
+    }
+    if let Some(bin) = opened.bin() {
+        added +=
+            binfile::restore(&k.store, bin, &[littlejoey::COLLECTION], phone.now()).unwrap_or(0);
     }
     let _ = k.save();
     Ok(added)
@@ -484,5 +494,43 @@ mod tests {
             .unwrap()
             .iter()
             .all(|s| s.id != gone));
+        // in Plenty Core's bin.json, not in the data file
+        let mut data = Vec::new();
+        let opened = everything::open(Cursor::new(&zip), &mut data)
+            .unwrap()
+            .unwrap();
+        assert!(opened.bin().is_some());
+        assert!(!String::from_utf8(data).unwrap().contains(&gone));
+        // a backup made before bin.json: the bin's records in data/littlejoey.json, marked as deleted
+        let records: Vec<Value> = k
+            .store
+            .list(littlejoey::COLLECTION)
+            .unwrap()
+            .into_iter()
+            .chain(k.store.bin(littlejoey::COLLECTION).unwrap())
+            .map(|s| json!({"id": s.id, "share": s.share, "deleted": s.deleted, "data": s.data}))
+            .collect();
+        let data =
+            serde_json::to_vec(&json!({"collection": littlejoey::COLLECTION, "records": records}))
+                .unwrap();
+        let parts = vec![Part::new("data:littlejoey", &["data"], move || {
+            Ok(ZipEntry::bytes("data/littlejoey.json", data))
+        })];
+        let info = Info {
+            app: crate::APP_ID.into(),
+            app_name: "Little Joey".into(),
+            version: Some("0.1.0".into()),
+            made: P.now(),
+        };
+        let mut old = Cursor::new(Vec::new());
+        everything::write(&mut old, parts, &info).unwrap();
+        let c = tempfile::tempdir().unwrap();
+        let mut k3 = Kept::open(c.path()).unwrap();
+        assert_eq!(restore(&mut k3, &P, &old.into_inner()).unwrap(), 2);
+        assert_eq!(
+            k3.bin().len(),
+            1,
+            "the old file's binned entry is in the bin"
+        );
     }
 }
