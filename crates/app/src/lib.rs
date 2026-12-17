@@ -1059,6 +1059,7 @@ fn settings_action(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, id: &str
         "plenty_bin" | "bin" | "recycle_bin" => show_bin(win, st),
         "lj_add_child" | "lj_add_on_way" => {
             win.set_s1_kind(if id == "lj_add_on_way" { 1 } else { 0 });
+            win.set_s1_from_settings(true);
             step1_words(win);
             win.set_screen(3);
         }
@@ -1725,6 +1726,7 @@ fn wire(win: &JoeyWindow, st: &St, phone: &Rc<dyn AppPhone>) {
     });
     on!(on_fo_start, |win, st, phone| {
         let _ = (st, phone);
+        win.set_s1_from_settings(false);
         step1_words(&win);
         win.set_screen(3);
     });

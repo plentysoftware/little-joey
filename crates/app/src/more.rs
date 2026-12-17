@@ -579,6 +579,14 @@ pub fn open_share(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, child: &s
     win.set_sh_title(fill("lj_share_title", &[&name]).into());
     win.set_sh_places(model(Vec::<SharePlace>::new()));
     win.set_sh_info(w("lj_share_info").into());
+    // Nobody else to pick: say how a carer gets here, not a blank sheet.
+    let joined = phone.client().is_some_and(|c| c.is_joined());
+    win.set_sh_note(if st.more.rights.is_empty() {
+        let key = if joined { "lj_share_nobody_joined" } else { "lj_share_nobody" };
+        fill(key, &[&name]).into()
+    } else {
+        SharedString::new()
+    });
     win.set_sh_off(w("lj_chip_none").into());
     win.set_sh_view(w("lj_chip_view").into());
     win.set_sh_edit(w("lj_chip_edit").into());
