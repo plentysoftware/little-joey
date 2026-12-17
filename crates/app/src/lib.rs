@@ -257,6 +257,7 @@ impl Ui {
                 (l.on, l.after_ms)
             },
             online: vec![plenty_ui::settings::make::note(&w("lj_online_connect"))],
+            privacy: Default::default(),
         }
     }
 
@@ -1010,6 +1011,7 @@ fn settings_tapped(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, s: usize
                 open_colour(win, &title, key, &palette, chosen);
             }
         }
+        Tapped::Open(url) => phone.open_link(&url),
         Tapped::Nothing => {}
     }
 }
