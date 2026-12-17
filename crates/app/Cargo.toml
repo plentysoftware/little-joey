@@ -3,7 +3,7 @@
 # Actions), as every family app does, until those changes are released.
 [package]
 name = "little-joey"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 license = "GPL-3.0-only"
 publish = false

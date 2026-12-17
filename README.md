@@ -33,7 +33,7 @@
 
 Little Joey is a baby tracker for two parents sharing live: simple at 3am, private, and working without a server. Before and after birth, twins and siblings from day one, and never medical advice.
 
-> **Beta.** Little Joey is in beta (versions 0.x; the badge above shows the newest). It works, but expect the odd rough edge, and back up anything important. Releases are marked "(beta)". Please report anything wrong (Settings › Send feedback, or [Issues](https://github.com/plentysoftware/little-joey/issues)).
+> **Beta.** Little Joey is in beta (versions 0.x; the badge above shows the newest). It works, but expect the odd rough edge, and back up anything important. Releases are marked "(beta)". Please report anything wrong (Settings › Send feedback, or [Issues](https://github.com/plentysoftware/little-joey/issues)). 0.1.1 passed every automatic check but was released before its hands-on check on a real phone.
 
 ## What it does
 
@@ -53,7 +53,7 @@ Little Joey is a baby tracker for two parents sharing live: simple at 3am, priva
 - **Records, never advice:** Little Joey shows your own numbers. It never suggests doses or says an amount is right or wrong.
 - **Make it yours:** terracotta, eucalyptus or dusk and peach, or any colour from the wheel; App lock and Hide from screenshots.
 
-Not in 0.1.0 yet: Home Assistant (planned for 0.2.0). **Syncing through Plenty Connect needs Plenty Connect 0.32.0 or newer.** An older server says it doesn't have Little Joey yet, and Little Joey tries again after the server is updated. Just this phone and two phones paired by QR code work with no server at all.
+Not in 0.1.1 yet: Home Assistant (planned for 0.2.0). **Syncing through Plenty Connect needs Plenty Connect 0.32.0 or newer.** An older server says it doesn't have Little Joey yet, and Little Joey tries again after the server is updated. Just this phone and two phones paired by QR code work with no server at all.
 
 ## Install
 

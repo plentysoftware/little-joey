@@ -39,7 +39,7 @@ pub const APP: &str = littlejoey::APP_KEY;
 /// The app's ID.
 pub const APP_ID: &str = littlejoey::APP_ID;
 /// The version.
-pub const VERSION: &str = "0.1.0";
+pub const VERSION: &str = "0.1.1";
 
 /// A word: Little Joey's own, else Plenty Core's.
 pub fn w(key: &str) -> String {
