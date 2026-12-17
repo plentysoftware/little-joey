@@ -1,9 +1,9 @@
 # screens-rust-tablet: success
 
-- commit: 0701cc493d46415b4e885efca8a90e66b61ad7a8
+- commit: f9ef08643ff5adbf80aad33b4740619ee4b00d10
 - ref: rust
-- run: https://github.com/plentysoftware/little-joey/actions/runs/49952796339
-- time: 2026-12-17T02:09:42Z
+- run: https://github.com/plentysoftware/little-joey/actions/runs/49962426066
+- time: 2026-12-17T03:04:12Z
 
 ## Errors
 ```
@@ -11,7 +11,7 @@
 ## End of the log
 ```
    Compiling slint v1.20.0 (/home/runner/work/_temp/slint/api/rs/slint)
-    Finished `release` profile [optimized] target(s) in 1m 35s
+    Finished `release` profile [optimized] target(s) in 1m 20s
      Copying libraries to /home/runner/work/little-joey/little-joey/crates/app/jniLibs
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -26,35 +26,35 @@ Daemon will be stopped at the end of the build
 > Task :app:processDebugNavigationResources
 > Task :shell:generateDebugResources
 > Task :shell:packageDebugResources
-> Task :app:javaPreCompileDebug
+> Task :shell:javaPreCompileDebug
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :shell:generateDebugAssets UP-TO-DATE
-> Task :shell:javaPreCompileDebug
-> Task :shell:mergeDebugAssets
-> Task :app:mergeDebugAssets
+> Task :app:javaPreCompileDebug
 > Task :shell:parseDebugLocalResources
+> Task :shell:mergeDebugAssets
 > Task :app:parseDebugLocalResources
-> Task :app:compressDebugAssets
 > Task :shell:generateDebugRFile
 > Task :app:generateDebugRFile
-> Task :app:generateDebugGlobalSynthetics
+> Task :app:mergeDebugAssets
 > Task :shell:compileDebugKotlin NO-SOURCE
 
 > Task :shell:compileDebugJavaWithJavac
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-> Task :shell:compressDebugJavaRes NO-SOURCE
+> Task :app:compressDebugAssets
 > Task :shell:bundleLibCompileToJarDebug
+> Task :app:generateDebugGlobalSynthetics
 > Task :app:compileDebugKotlin NO-SOURCE
-> Task :app:checkDebugDuplicateClasses
 > Task :app:compileDebugJavaWithJavac
 > Task :app:compressDebugJavaRes NO-SOURCE
-> Task :app:desugarDebugFileDependencies
+> Task :shell:compressDebugJavaRes NO-SOURCE
 > Task :app:mergeDebugJavaResource
+> Task :app:desugarDebugFileDependencies
+> Task :app:checkDebugDuplicateClasses
+> Task :shell:bundleLibRuntimeToDirDebug
 > Task :shell:writeDebugAarMetadata
 > Task :app:mapDebugSourceSetPaths
-> Task :shell:bundleLibRuntimeToDirDebug
 > Task :app:checkDebugAarMetadata
 > Task :app:compileDebugNavigationResources
 > Task :app:createDebugCompatibleScreenManifests
@@ -77,8 +77,8 @@ The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml 
 
 > Task :app:processDebugManifest
 > Task :shell:mapDebugSourceSetPaths
-> Task :shell:compileDebugLibraryResources
 > Task :app:processDebugManifestForPackage
+> Task :shell:compileDebugLibraryResources
 > Task :app:mergeDebugJniLibFolders
 > Task :shell:mergeDebugJniLibFolders
 > Task :shell:mergeDebugNativeLibs NO-SOURCE
@@ -115,7 +115,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1797471959559.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1797475884065.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/little-joey/little-joey/android/build/reports/problems/problems-report.html
 
@@ -125,7 +125,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 42s
+BUILD SUCCESSFUL in 33s
 63 actionable tasks: 63 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 made-up person seeded and screenshots allowed (files/rust: 2 files)
