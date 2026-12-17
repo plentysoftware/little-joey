@@ -102,7 +102,7 @@ None.
 - `042.png` small-phone: Settings › Trackers and buttons › Teething and potty (switched)
   - Teething and potty: switched on, then back
 - `043.png` small-phone: Settings › Trackers and buttons › Moments and journal (switched)
-  - Moments and journal: switched on, then back
+  - Moments and journal: switched (no change shown), then back
 - `044.png` small-phone: Settings › Trackers and buttons › Before baby (switched)
   - Before baby: switched on, then back
 - `045.png` small-phone: Settings › Trackers and buttons › For the parents (switched)
@@ -124,7 +124,7 @@ None.
 - `052.png` small-phone: Settings › Night look › Dimmer screen while it's on (switched)
   - Dimmer screen while it's on: switched on, then back
 - `053.png` small-phone: Settings › Night look › Bigger buttons at night (switched)
-  - Bigger buttons at night: switched on, then back
+  - Bigger buttons at night: switched (no change shown), then back
 - `054.png` small-phone: Settings › Night look › Keep the screen on during a feed (switched)
   - Keep the screen on during a feed: switched on, then back
 - `055.png` small-phone: Settings › Notifications
@@ -137,7 +137,7 @@ None.
 - `058.png` small-phone: Settings › Notifications › Get Need a hand? straight away (switched)
   - Get Need a hand? straight away: switched on, then back
 - `059.png` small-phone: Settings › Notifications › Who's on handover (switched)
-  - Who's on handover: switched on, then back
+  - Who's on handover: switched (no change shown), then back
 - `060.png` small-phone: Settings › Notifications › Only when I'm on (switched)
   - Only when I'm on: switched on, then back
 - `061.png` small-phone: Settings › Notifications › Feed-gap nudge, Off (a list of 9)
@@ -169,25 +169,24 @@ None.
 - `072.png` small-phone: Settings › Make it yours
   - Make it yours: opened Make it yours
   - Add the Today widget: opened another app or Android's own screen
-- `073.png` small-phone: Settings › Make it yours › Add the Quick Settings tiles (over the page)
-  - Add the Quick Settings tiles: changed the page
-- `074.png` small-phone: Settings › Make it yours › Widget style, Match the app (over the page)
+  - Add the Quick Settings tiles: did nothing on screen
+- `073.png` small-phone: Settings › Make it yours › Widget style, Match the app (over the page)
   - Widget style, Match the app: opened a dialog
-- `075.png` small-phone: Settings › Make it yours › Colour ideas, Terracotta (over the page)
+- `074.png` small-phone: Settings › Make it yours › Colour ideas, Terracotta (over the page)
   - Colour ideas, Terracotta: opened a dialog
-- `076.png` small-phone: Settings › Make it yours › Theme, True black (over the page)
+- `075.png` small-phone: Settings › Make it yours › Theme, True black (over the page)
   - Theme, True black: opened a dialog
-- `077.png` small-phone: Settings › Make it yours › App colour (a list of 10)
+- `076.png` small-phone: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
-- `078.png` small-phone: Settings › Make it yours › Accent (a list of 10)
+- `077.png` small-phone: Settings › Make it yours › Accent (a list of 10)
   - Accent: opened a list of 10 choices
-- `079.png` small-phone: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `078.png` small-phone: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched on, then back
-- `080.png` small-phone: Settings › Make it yours › Style, Plenty (over the page)
+- `079.png` small-phone: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `081.png` small-phone: Settings › Make it yours › Corners, Round (over the page)
+- `080.png` small-phone: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `082.png` small-phone: Settings › Make it yours › Spacing, Normal (over the page)
+- `081.png` small-phone: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `083.png` small-phone: Settings › Make it yours › Names under the tabs, Always (over the page)
+- `082.png` small-phone: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
