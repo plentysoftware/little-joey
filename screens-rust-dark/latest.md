@@ -1,17 +1,18 @@
-# screens-rust-dark: success
+# screens-rust-dark: cancelled
 
-- commit: 109fce605bee9b1af545d936f530783fd973d903
+- commit: 2c6c80fde4944d270259fb77abbc9161ba0b19a9
 - ref: rust
-- run: https://github.com/plentysoftware/little-joey/actions/runs/49913124546
-- time: 2026-12-16T22:20:44Z
+- run: https://github.com/plentysoftware/little-joey/actions/runs/49943617923
+- time: 2026-12-17T00:48:34Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+   Compiling slint v1.20.0 (/home/runner/work/_temp/slint/api/rs/slint)
    Compiling plenty-shell v0.28.0 (/home/runner/work/little-joey/little-joey/plenty-core/crates/plenty-shell)
-    Finished `release` profile [optimized] target(s) in 1m 22s
+    Finished `release` profile [optimized] target(s) in 1m 16s
      Copying libraries to /home/runner/work/little-joey/little-joey/crates/app/jniLibs
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -26,17 +27,17 @@ Daemon will be stopped at the end of the build
 > Task :app:processDebugNavigationResources
 > Task :shell:generateDebugResources
 > Task :shell:packageDebugResources
-> Task :shell:javaPreCompileDebug
 > Task :app:javaPreCompileDebug
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :shell:generateDebugAssets UP-TO-DATE
+> Task :shell:javaPreCompileDebug
 > Task :shell:mergeDebugAssets
 > Task :shell:parseDebugLocalResources
-> Task :app:mergeDebugAssets
 > Task :app:parseDebugLocalResources
+> Task :app:mergeDebugAssets
 > Task :app:compressDebugAssets
-> Task :shell:generateDebugRFile
 > Task :app:generateDebugRFile
+> Task :shell:generateDebugRFile
 > Task :app:generateDebugGlobalSynthetics
 > Task :shell:compileDebugKotlin NO-SOURCE
 
@@ -46,8 +47,8 @@ Note: Recompile with -Xlint:deprecation for details.
 
 > Task :shell:compressDebugJavaRes NO-SOURCE
 > Task :shell:bundleLibCompileToJarDebug
-> Task :app:checkDebugDuplicateClasses
 > Task :app:compileDebugKotlin NO-SOURCE
+> Task :app:checkDebugDuplicateClasses
 > Task :app:compileDebugJavaWithJavac
 > Task :app:compressDebugJavaRes NO-SOURCE
 > Task :app:desugarDebugFileDependencies
@@ -92,12 +93,8 @@ The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml 
 > Task :app:writeDebugSigningConfigVersions
 > Task :shell:checkDebugAarMetadata
 > Task :shell:stripDebugDebugSymbols NO-SOURCE
-> Task :app:mergeDebugNativeLibs
 > Task :shell:copyDebugJniLibsProjectAndLocalJars
-
-> Task :app:stripDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: liblittle_joey.so. Run with --info option to learn more.
-
+> Task :app:mergeDebugNativeLibs
 > Task :shell:extractDebugAnnotations
 > Task :shell:extractDeepLinksForAarDebug
 > Task :shell:mergeDebugGeneratedProguardFiles
@@ -106,6 +103,10 @@ Unable to strip the following libraries, packaging them as they are: liblittle_j
 > Task :shell:prepareLintJarForPublish
 > Task :shell:mergeDebugJavaResource
 > Task :shell:syncDebugLibJars
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: liblittle_joey.so. Run with --info option to learn more.
+
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
 
@@ -115,7 +116,7 @@ There are no .so files available to package in the APK for armeabi-v7a.
 
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1797457807440.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1797468183253.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/little-joey/little-joey/android/build/reports/problems/problems-report.html
 
@@ -125,9 +126,8 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 43s
+BUILD SUCCESSFUL in 35s
 63 actionable tasks: 63 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 made-up person seeded and screenshots allowed (files/rust: 2 files)
-26 screenshots, 0 problems: out/report.md
 ```
