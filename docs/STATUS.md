@@ -57,6 +57,8 @@ Home Assistant (held for 0.2.0).
 - 16 Dec (third pass): times in the forms use Plenty Core's time picker (starting at now); days are still typed (2027-03-01).
 - 16 Dec (third pass): the monthly photo card is a one-page PDF (the photo with the words under it) rather than words drawn onto a copy of the photo: Plenty Core has no way to draw text onto a picture. The original photo is kept as it was.
 - 16 Dec (third pass): photos must be JPEG (Android's photo picker hands most photos over as JPEG); where a photo was taken is taken out before it's kept.
+- 17 Dec, Declan ("all yes"): **every app's backup carries the bin** (restoring brings back what was binned in the last 30 days). Checked on `rust`: this app's backup already does (`data::tests::the_bin_goes_in_the_backup_and_comes_back_to_the_bin`). Also: Screens pictures keep showing the app already set up for first open; the privacy round's design calls are accepted as in Plenty Core's STATUS.
+- 17 Dec, Declan: **Little Joey's F-Droid repo key: a fresh key, plus an encrypted copy in Declan's backups.** Not done by a helper (keys are Declan's): the exact steps are in the inbox handover `3-Plenty-Core/20261216 Family rebuild handover 1.2.0.md` (section 0). Until then the repo keeps its current key (fingerprint above); nobody should be told to add the repo before the new key is in. Declan has put it on the "later" list (17 Dec).
 
 ## Held (each with the suggestion being built)
 
