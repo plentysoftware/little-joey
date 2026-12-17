@@ -122,6 +122,8 @@ cargo test --workspace
 
 No ads, no account, no analytics, no tracking. Everything stays on your phone. It goes only to the people you choose, through your own Plenty Connect server or straight to their phone, sealed so only they can open it. Photos come in only through Android's photo picker, with where they were taken removed.
 
+How each promise is kept, and how to report a security problem privately: [SECURITY.md](SECURITY.md).
+
 ## Part of Plenty Software
 
 Little Joey is made by [Plenty Software](https://plentysoftware.org/), on Plenty Core, the Rust base every Plenty app shares.
