@@ -27,7 +27,7 @@ None.
   - Save to a folder: did nothing on screen
   - Share: opened another app or Android's own screen
   - Send to a device nearby: did nothing on screen
-  - From a file: opened another app or Android's own screen
+  - From a file: did nothing on screen
   - Scan another device's code: did nothing on screen
   - Report for the nurse or GP: opened another app or Android's own screen
   - Export as CSV: opened another app or Android's own screen
@@ -102,7 +102,7 @@ None.
 - `042.png` sideways: Settings › Trackers and buttons › Teething and potty (switched)
   - Teething and potty: switched on, then back
 - `043.png` sideways: Settings › Trackers and buttons › Moments and journal (switched)
-  - Moments and journal: switched on, then back
+  - Moments and journal: switched (no change shown), then back
 - `044.png` sideways: Settings › Trackers and buttons › Before baby (switched)
   - Before baby: switched on, then back
 - `045.png` sideways: Settings › Trackers and buttons › For the parents (switched)
@@ -124,7 +124,7 @@ None.
 - `052.png` sideways: Settings › Night look › Dimmer screen while it's on (switched)
   - Dimmer screen while it's on: switched on, then back
 - `053.png` sideways: Settings › Night look › Bigger buttons at night (switched)
-  - Bigger buttons at night: switched on, then back
+  - Bigger buttons at night: switched (no change shown), then back
 - `054.png` sideways: Settings › Night look › Keep the screen on during a feed (switched)
   - Keep the screen on during a feed: switched on, then back
 - `055.png` sideways: Settings › Notifications
@@ -137,7 +137,7 @@ None.
 - `058.png` sideways: Settings › Notifications › Get Need a hand? straight away (switched)
   - Get Need a hand? straight away: switched on, then back
 - `059.png` sideways: Settings › Notifications › Who's on handover (switched)
-  - Who's on handover: switched on, then back
+  - Who's on handover: switched (no change shown), then back
 - `060.png` sideways: Settings › Notifications › Only when I'm on (switched)
   - Only when I'm on: switched on, then back
 - `061.png` sideways: Settings › Notifications › Feed-gap nudge, Off (a list of 9)
