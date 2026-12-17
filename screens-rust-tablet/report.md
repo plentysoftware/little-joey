@@ -69,5 +69,195 @@ None.
   - + Twins? Add another child: changed the page
 - `026.png` tablet: Settings › Children › Add a child › Next (over the page)
   - Next: changed the page
-  - (came back to Step 1 of 2, not Children)
-  - (came back to Step 1 of 2, not Settings)
+- `027.png` tablet: Settings › Children › Add one that's on the way
+  - Add one that's on the way: opened Step 1 of 2
+- `028.png` tablet: Settings › Children › Show age as, Weeks, then months (over the page)
+  - Show age as, Weeks, then months: opened a dialog
+- `029.png` tablet: Settings › Children › Corrected age (switched)
+  - Corrected age: switched on, then back
+- `030.png` tablet: Settings › Children › Log for both (twins) (switched)
+  - Log for both (twins): switched on, then back
+- `031.png` tablet: Settings › Trackers and buttons
+  - Trackers and buttons: opened Trackers and buttons
+- `032.png` tablet: Settings › Trackers and buttons › Breastfeeding (switched)
+  - Breastfeeding: switched on, then back
+- `033.png` tablet: Settings › Trackers and buttons › Bottles (switched)
+  - Bottles: switched on, then back
+- `034.png` tablet: Settings › Trackers and buttons › Pumping and milk stash (switched)
+  - Pumping and milk stash: switched on, then back
+- `035.png` tablet: Settings › Trackers and buttons › Solids and allergens (switched)
+  - Solids and allergens: switched on, then back
+- `036.png` tablet: Settings › Trackers and buttons › Sleep and awake time (switched)
+  - Sleep and awake time: switched on, then back
+- `037.png` tablet: Settings › Trackers and buttons › Nappies (switched)
+  - Nappies: switched on, then back
+- `038.png` tablet: Settings › Trackers and buttons › Cloth nappies (switched)
+  - Cloth nappies: switched on, then back
+- `039.png` tablet: Settings › Trackers and buttons › Tummy time, bath and play (switched)
+  - Tummy time, bath and play: switched on, then back
+- `040.png` tablet: Settings › Trackers and buttons › Medicines and temperature (switched)
+  - Medicines and temperature: switched on, then back
+- `041.png` tablet: Settings › Trackers and buttons › Growth and vaccines (switched)
+  - Growth and vaccines: switched on, then back
+- `042.png` tablet: Settings › Trackers and buttons › Teething and potty (switched)
+  - Teething and potty: switched on, then back
+- `043.png` tablet: Settings › Trackers and buttons › Moments and journal (switched)
+  - Moments and journal: switched on, then back
+- `044.png` tablet: Settings › Trackers and buttons › Before baby (switched)
+  - Before baby: switched on, then back
+- `045.png` tablet: Settings › Trackers and buttons › For the parents (switched)
+  - For the parents: switched on, then back
+- `046.png` tablet: Settings › Trackers and buttons › Hand, Right (over the page)
+  - Hand, Right: opened a dialog
+- `047.png` tablet: Settings › Trackers and buttons › Gentle vibration (switched)
+  - Gentle vibration: switched on, then back
+- `048.png` tablet: Settings › Trackers and buttons › NFC stickers (over the page)
+  - NFC stickers: changed the page
+- `049.png` tablet: Settings › Night look
+  - Night look: opened Night look
+- `050.png` tablet: Settings › Night look › Night look, When it gets dark (over the page)
+  - Night look, When it gets dark: opened a dialog
+  - From, 7:00pm: did nothing on screen
+  - Until, 7:00am: did nothing on screen
+- `051.png` tablet: Settings › Night look › Also when the phone goes dark (switched)
+  - Also when the phone goes dark: switched on, then back
+- `052.png` tablet: Settings › Night look › Dimmer screen while it's on (switched)
+  - Dimmer screen while it's on: switched on, then back
+- `053.png` tablet: Settings › Night look › Bigger buttons at night (switched)
+  - Bigger buttons at night: switched on, then back
+- `054.png` tablet: Settings › Night look › Keep the screen on during a feed (switched)
+  - Keep the screen on during a feed: switched on, then back
+- `055.png` tablet: Settings › Notifications
+  - Notifications: opened Notifications
+  - Running timers: did nothing on screen
+- `056.png` tablet: Settings › Notifications › When someone logs something (switched)
+  - When someone logs something: switched on, then back
+- `057.png` tablet: Settings › Notifications › Need a hand? (switched)
+  - Need a hand?: switched on, then back
+- `058.png` tablet: Settings › Notifications › Get Need a hand? straight away (switched)
+  - Get Need a hand? straight away: switched on, then back
+- `059.png` tablet: Settings › Notifications › Who's on handover (switched)
+  - Who's on handover: switched on, then back
+- `060.png` tablet: Settings › Notifications › Only when I'm on (switched)
+  - Only when I'm on: switched on, then back
+- `061.png` tablet: Settings › Notifications › Feed-gap nudge, Off (a list of 14)
+  - Feed-gap nudge, Off: opened a list of 14 choices
+- `062.png` tablet: Settings › Notifications › Formula bottle an hour old (switched)
+  - Formula bottle an hour old: switched on, then back
+- `063.png` tablet: Settings › Notifications › Medicines (switched)
+  - Medicines: switched on, then back
+- `064.png` tablet: Settings › Notifications › Milk use-by (switched)
+  - Milk use-by: switched on, then back
+- `065.png` tablet: Settings › Notifications › Pump parts wash (switched)
+  - Pump parts wash: switched on, then back
+- `066.png` tablet: Settings › Notifications › Tummy time goal (switched)
+  - Tummy time goal: switched on, then back
+- `067.png` tablet: Settings › Notifications › Water while breastfeeding (switched)
+  - Water while breastfeeding: switched on, then back
+- `068.png` tablet: Settings › Notifications › How you're going (switched)
+  - How you're going: switched on, then back
+- `069.png` tablet: Settings › Notifications › Low stock (nappies, wipes, cream, formula) (switched)
+  - Low stock (nappies, wipes, cream, formula): switched on, then back
+- `070.png` tablet: Settings › Notifications › Night shift starting (switched)
+  - Night shift starting: switched on, then back
+  - Quiet hours, Off: did nothing on screen
+  - Notification settings: opened another app or Android's own screen
+- `071.png` tablet: Settings › Permissions
+  - Permissions: opened Permissions
+  - Notifications, Allowed: opened another app or Android's own screen
+  - App permissions: opened another app or Android's own screen
+- `072.png` tablet: Settings › Make it yours
+  - Make it yours: opened Make it yours
+  - Add the Today widget: opened another app or Android's own screen
+- `073.png` tablet: Settings › Make it yours › Add the Quick Settings tiles (over the page)
+  - Add the Quick Settings tiles: changed the page
+- `074.png` tablet: Settings › Make it yours › Widget style, Match the app (over the page)
+  - Widget style, Match the app: opened a dialog
+- `075.png` tablet: Settings › Make it yours › Colour ideas, Terracotta (over the page)
+  - Colour ideas, Terracotta: opened a dialog
+- `076.png` tablet: Settings › Make it yours › Theme, True black (over the page)
+  - Theme, True black: opened a dialog
+- `077.png` tablet: Settings › Make it yours › App colour (a list of 10)
+  - App colour: opened a list of 10 choices
+- `078.png` tablet: Settings › Make it yours › Accent (a list of 10)
+  - Accent: opened a list of 10 choices
+- `079.png` tablet: Settings › Make it yours › Same colours in every Plenty app (switched)
+  - Same colours in every Plenty app: switched on, then back
+- `080.png` tablet: Settings › Make it yours › Style, Plenty (over the page)
+  - Style, Plenty: opened a dialog
+- `081.png` tablet: Settings › Make it yours › Corners, Round (over the page)
+  - Corners, Round: opened a dialog
+- `082.png` tablet: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
+- `083.png` tablet: Settings › Make it yours › Names under the tabs, Always (over the page)
+  - Names under the tabs, Always: opened a dialog
+- `084.png` tablet: Settings › Accessibility
+  - Accessibility: opened Accessibility
+- `085.png` tablet: Settings › Accessibility › Text size, Normal (over the page)
+  - Text size, Normal: opened a dialog
+- `086.png` tablet: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+  - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
+- `087.png` tablet: Settings › Accessibility › Bold text (switched)
+  - Bold text: switched on, then back
+- `088.png` tablet: Settings › Accessibility › High contrast (switched)
+  - High contrast: switched on, then back
+- `089.png` tablet: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+  - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched on, then back
+- `090.png` tablet: Settings › Accessibility › Easier reading spacing (switched)
+  - Easier reading spacing: switched on, then back
+- `091.png` tablet: Settings › Accessibility › Show ticks on switches (switched)
+  - Show ticks on switches: switched on, then back
+- `092.png` tablet: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+  - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
+- `093.png` tablet: Settings › Accessibility › Bigger buttons (switched)
+  - Bigger buttons: switched on, then back
+- `094.png` tablet: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+  - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
+- `095.png` tablet: Settings › Accessibility › No swiping (switched)
+  - No swiping: switched on, then back
+- `096.png` tablet: Settings › Accessibility › Less motion (switched)
+  - Less motion: switched on, then back
+- `097.png` tablet: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+  - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
+- `098.png` tablet: Settings › Accessibility › Messages stay longer (switched)
+  - Messages stay longer: switched on, then back
+  - Phone's accessibility settings: did nothing on screen
+- `099.png` tablet: Settings › Language and region
+  - Language and region: opened Language and region
+- `100.png` tablet: Settings › Language and region › Language, English (over the page)
+  - Language, English: opened a dialog
+- `101.png` tablet: Settings › Language and region › Region, As the phone: United States (a list of 14)
+  - Region, As the phone: United States: opened a list of 14 choices
+- `102.png` tablet: Settings › Language and region › Format
+  - Format: opened Format
+- `103.png` tablet: Settings › Language and region › Format › Units, Region default: Imperial (over the page)
+  - Units, Region default: Imperial: opened a dialog
+- `104.png` tablet: Settings › Language and region › Format › Temperature, Region default: Fahrenheit (°F) (over the page)
+  - Temperature, Region default: Fahrenheit (°F): opened a dialog
+- `105.png` tablet: Settings › Language and region › Format › Currency, Region default: USD (a list of 14)
+  - Currency, Region default: USD: opened a list of 14 choices
+- `106.png` tablet: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
+  - Thousands marks, $1,234.00: opened a dialog
+- `107.png` tablet: Settings › Language and region › Format › Date format, Region default: 12/17/2026 (a list of 10)
+  - Date format, Region default: 12/17/2026: opened a list of 10 choices
+- `108.png` tablet: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
+  - Time format, Region default: 12-hour: opened a dialog
+- `109.png` tablet: Settings › Language and region › Format › First day of the week, Region default: Sunday (over the page)
+  - First day of the week, Region default: Sunday: opened a dialog
+- `110.png` tablet: Settings › Format
+  - Format: opened Format
+- `111.png` tablet: Settings › Privacy and security
+  - Privacy and security: opened Privacy and security
+- `112.png` tablet: Settings › Privacy and security › App lock, Off (a list of 16)
+  - App lock, Off: opened a list of 16 choices
+- `113.png` tablet: Settings › Privacy and security › Hide from screenshots (switched)
+  - Hide from screenshots: switched on, then back
+  - Help: opened another app or Android's own screen
+- `114.png` tablet: Settings › About
+  - About: opened About
+  - App version, 0.1.0: did nothing on screen
+  - Core version, 0.28.0: did nothing on screen
+  - Made by, Plenty Software: opened another app or Android's own screen
+  - Privacy: opened another app or Android's own screen
+  - What's new: did nothing on screen
+  - Plenty Software: opened another app or Android's own screen
