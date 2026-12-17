@@ -1,0 +1,193 @@
+# Screens check: org.plentysoftware.littlejoey.debug
+
+## Problems
+
+None.
+
+## sideways
+
+- `001.png` sideways: first open 1
+- `002.png` sideways: first open 2
+- `003.png` sideways: first open 3
+- `004.png` sideways: main screen
+- `005.png` sideways: Settings
+- `006.png` sideways: Settings › Plenty Connect
+  - Plenty Connect: opened Plenty Connect
+- `007.png` sideways: Settings › Plenty Connect › Paste a join link (over the page)
+  - Paste a join link: opened a dialog
+- `008.png` sideways: Settings › Other ways to sync
+  - Other ways to sync: opened Other ways to sync
+  - Sync with another device, Off: did nothing on screen
+- `009.png` sideways: Settings › Your data
+  - Your data: opened Your data
+  - Choose what to export: opened another app or Android's own screen
+  - Choose what to import: opened another app or Android's own screen
+- `010.png` sideways: Settings › Your data › Transfer between devices
+  - Transfer between devices: opened Move your data
+  - Save to a folder: did nothing on screen
+  - Share: opened another app or Android's own screen
+  - Send to a device nearby: did nothing on screen
+  - From a file: did nothing on screen
+  - Scan another device's code: did nothing on screen
+  - Report for the nurse or GP: opened another app or Android's own screen
+  - Export as CSV: opened another app or Android's own screen
+  - Export for Baby Buddy: opened another app or Android's own screen
+  - Bring in from Baby Buddy: opened another app or Android's own screen
+  - What's stored: did nothing on screen
+- `011.png` sideways: Settings › Backups
+  - Backups: opened Backups
+  - Backup folder, Not chosen: opened another app or Android's own screen
+  - Back up now, Never: opened another app or Android's own screen
+- `012.png` sideways: Settings › Recycle bin
+  - Recycle bin: opened Recycle bin
+- `013.png` sideways: Settings › Recycle bin › Use the recycle bin (switched)
+  - Use the recycle bin: switched on, then back
+- `014.png` sideways: Settings › Children
+  - Children: opened Children
+- `015.png` sideways: Settings › Children › Sam
+  - Sam: opened Sam
+- `016.png` sideways: Settings › Children › Sam › Name or nickname, Sam. Sat 18 Jul
+  - Name or nickname, Sam. Sat 18 Jul: opened About Sam
+  - Birth weight, 3.35 kg: did nothing on screen
+- `017.png` sideways: Settings › Children › Sam › For the growth chart, Girl
+  - For the growth chart, Girl: opened About Sam
+- `018.png` sideways: Settings › Children › Sam › Who looks after them. Can edit · View only · Log only (over the page)
+  - Who looks after them. Can edit · View only · Log only: opened a dialog
+- `019.png` sideways: Settings › Children › Bub
+  - Bub: opened Bub
+- `020.png` sideways: Settings › Children › Bub › Name or nickname, Bub. Thu 17 Dec
+  - Name or nickname, Bub. Thu 17 Dec: opened About Bub
+- `021.png` sideways: Settings › Children › Bub › Who looks after them. Can edit · View only · Log only (over the page)
+  - Who looks after them. Can edit · View only · Log only: opened a dialog
+- `022.png` sideways: Settings › Children › Add a child
+  - Add a child: opened Step 1 of 2
+- `023.png` sideways: Settings › Children › Add a child › Bub's here (switched)
+  - Bub's here: switched (no change shown), then back
+- `024.png` sideways: Settings › Children › Add a child › On the way (switched)
+  - On the way: switched on, then back
+- `025.png` sideways: Settings › Children › Add a child › + Twins? Add another child (over the page)
+  - + Twins? Add another child: changed the page
+- `026.png` sideways: Settings › Children › Add a child › Next (over the page)
+  - Next: changed the page
+- `027.png` sideways: Settings › Children › Add one that's on the way
+  - Add one that's on the way: opened Step 1 of 2
+- `028.png` sideways: Settings › Children › Show age as, Weeks, then months (over the page)
+  - Show age as, Weeks, then months: opened a dialog
+- `029.png` sideways: Settings › Children › Corrected age (switched)
+  - Corrected age: switched on, then back
+- `030.png` sideways: Settings › Children › Log for both (twins) (switched)
+  - Log for both (twins): switched on, then back
+- `031.png` sideways: Settings › Trackers and buttons
+  - Trackers and buttons: opened Trackers and buttons
+- `032.png` sideways: Settings › Trackers and buttons › Breastfeeding (switched)
+  - Breastfeeding: switched on, then back
+- `033.png` sideways: Settings › Trackers and buttons › Bottles (switched)
+  - Bottles: switched on, then back
+- `034.png` sideways: Settings › Trackers and buttons › Pumping and milk stash (switched)
+  - Pumping and milk stash: switched on, then back
+- `035.png` sideways: Settings › Trackers and buttons › Solids and allergens (switched)
+  - Solids and allergens: switched on, then back
+- `036.png` sideways: Settings › Trackers and buttons › Sleep and awake time (switched)
+  - Sleep and awake time: switched on, then back
+- `037.png` sideways: Settings › Trackers and buttons › Nappies (switched)
+  - Nappies: switched on, then back
+- `038.png` sideways: Settings › Trackers and buttons › Cloth nappies (switched)
+  - Cloth nappies: switched on, then back
+- `039.png` sideways: Settings › Trackers and buttons › Tummy time, bath and play (switched)
+  - Tummy time, bath and play: switched on, then back
+- `040.png` sideways: Settings › Trackers and buttons › Medicines and temperature (switched)
+  - Medicines and temperature: switched on, then back
+- `041.png` sideways: Settings › Trackers and buttons › Growth and vaccines (switched)
+  - Growth and vaccines: switched on, then back
+- `042.png` sideways: Settings › Trackers and buttons › Teething and potty (switched)
+  - Teething and potty: switched on, then back
+- `043.png` sideways: Settings › Trackers and buttons › Moments and journal (switched)
+  - Moments and journal: switched (no change shown), then back
+- `044.png` sideways: Settings › Trackers and buttons › Before baby (switched)
+  - Before baby: switched on, then back
+- `045.png` sideways: Settings › Trackers and buttons › For the parents (switched)
+  - For the parents: switched on, then back
+- `046.png` sideways: Settings › Trackers and buttons › Hand, Right (over the page)
+  - Hand, Right: opened a dialog
+- `047.png` sideways: Settings › Trackers and buttons › Gentle vibration (switched)
+  - Gentle vibration: switched on, then back
+- `048.png` sideways: Settings › Trackers and buttons › NFC stickers (over the page)
+  - NFC stickers: changed the page
+- `049.png` sideways: Settings › Night look
+  - Night look: opened Night look
+- `050.png` sideways: Settings › Night look › Night look, When it gets dark (over the page)
+  - Night look, When it gets dark: opened a dialog
+  - From, 7:00pm: did nothing on screen
+  - Until, 7:00am: did nothing on screen
+- `051.png` sideways: Settings › Night look › Also when the phone goes dark (switched)
+  - Also when the phone goes dark: switched on, then back
+- `052.png` sideways: Settings › Night look › Dimmer screen while it's on (switched)
+  - Dimmer screen while it's on: switched on, then back
+- `053.png` sideways: Settings › Night look › Bigger buttons at night (switched)
+  - Bigger buttons at night: switched (no change shown), then back
+- `054.png` sideways: Settings › Night look › Keep the screen on during a feed (switched)
+  - Keep the screen on during a feed: switched on, then back
+- `055.png` sideways: Settings › Notifications
+  - Notifications: opened Notifications
+  - Running timers: did nothing on screen
+- `056.png` sideways: Settings › Notifications › When someone logs something (switched)
+  - When someone logs something: switched on, then back
+- `057.png` sideways: Settings › Notifications › Need a hand? (switched)
+  - Need a hand?: switched on, then back
+- `058.png` sideways: Settings › Notifications › Get Need a hand? straight away (switched)
+  - Get Need a hand? straight away: switched on, then back
+- `059.png` sideways: Settings › Notifications › Who's on handover (switched)
+  - Who's on handover: switched (no change shown), then back
+- `060.png` sideways: Settings › Notifications › Only when I'm on (switched)
+  - Only when I'm on: switched on, then back
+- `061.png` sideways: Settings › Notifications › Feed-gap nudge, Off (a list of 9)
+  - Feed-gap nudge, Off: opened a list of 9 choices
+- `062.png` sideways: Settings › Notifications › Formula bottle an hour old (switched)
+  - Formula bottle an hour old: switched on, then back
+- `063.png` sideways: Settings › Notifications › Medicines (switched)
+  - Medicines: switched on, then back
+- `064.png` sideways: Settings › Notifications › Milk use-by (switched)
+  - Milk use-by: switched on, then back
+- `065.png` sideways: Settings › Notifications › Pump parts wash (switched)
+  - Pump parts wash: switched on, then back
+- `066.png` sideways: Settings › Notifications › Tummy time goal (switched)
+  - Tummy time goal: switched on, then back
+- `067.png` sideways: Settings › Notifications › Water while breastfeeding (switched)
+  - Water while breastfeeding: switched on, then back
+- `068.png` sideways: Settings › Notifications › How you're going (switched)
+  - How you're going: switched on, then back
+- `069.png` sideways: Settings › Notifications › Low stock (nappies, wipes, cream, formula) (switched)
+  - Low stock (nappies, wipes, cream, formula): switched on, then back
+- `070.png` sideways: Settings › Notifications › Night shift starting (switched)
+  - Night shift starting: switched on, then back
+  - Quiet hours, Off: did nothing on screen
+  - Notification settings: opened another app or Android's own screen
+- `071.png` sideways: Settings › Permissions
+  - Permissions: opened Permissions
+  - Notifications, Allowed: opened another app or Android's own screen
+  - App permissions: opened another app or Android's own screen
+- `072.png` sideways: Settings › Make it yours
+  - Make it yours: opened Make it yours
+  - Add the Today widget: opened another app or Android's own screen
+- `073.png` sideways: Settings › Make it yours › Add the Quick Settings tiles (over the page)
+  - Add the Quick Settings tiles: changed the page
+- `074.png` sideways: Settings › Make it yours › Widget style, Match the app (over the page)
+  - Widget style, Match the app: opened a dialog
+- `075.png` sideways: Settings › Make it yours › Colour ideas, Terracotta (over the page)
+  - Colour ideas, Terracotta: opened a dialog
+- `076.png` sideways: Settings › Make it yours › Theme, True black (over the page)
+  - Theme, True black: opened a dialog
+- `077.png` sideways: Settings › Make it yours › App colour (a list of 10)
+  - App colour: opened a list of 10 choices
+- `078.png` sideways: Settings › Make it yours › Accent (a list of 10)
+  - Accent: opened a list of 10 choices
+- `079.png` sideways: Settings › Make it yours › Same colours in every Plenty app (switched)
+  - Same colours in every Plenty app: switched on, then back
+- `080.png` sideways: Settings › Make it yours › Style, Plenty (over the page)
+  - Style, Plenty: opened a dialog
+- `081.png` sideways: Settings › Make it yours › Corners, Round (over the page)
+  - Corners, Round: opened a dialog
+- `082.png` sideways: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
+- `083.png` sideways: Settings › Make it yours › Names under the tabs, Always (over the page)
+  - Names under the tabs, Always: opened a dialog
