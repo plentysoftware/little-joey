@@ -174,19 +174,18 @@ None.
   - Widget style, Match the app: opened a dialog
 - `074.png` small-phone: Settings › Make it yours › Colour ideas, Terracotta (over the page)
   - Colour ideas, Terracotta: opened a dialog
-- `075.png` small-phone: Settings › Make it yours › Theme, True black (over the page)
-  - Theme, True black: opened a dialog
-- `076.png` small-phone: Settings › Make it yours › App colour (a list of 10)
+  - Theme, True black: did nothing on screen
+- `075.png` small-phone: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
-- `077.png` small-phone: Settings › Make it yours › Accent (a list of 10)
+- `076.png` small-phone: Settings › Make it yours › Accent (a list of 10)
   - Accent: opened a list of 10 choices
-- `078.png` small-phone: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `077.png` small-phone: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched on, then back
-- `079.png` small-phone: Settings › Make it yours › Style, Plenty (over the page)
+- `078.png` small-phone: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `080.png` small-phone: Settings › Make it yours › Corners, Round (over the page)
+- `079.png` small-phone: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `081.png` small-phone: Settings › Make it yours › Spacing, Normal (over the page)
+- `080.png` small-phone: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `082.png` small-phone: Settings › Make it yours › Names under the tabs, Always (over the page)
+- `081.png` small-phone: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
