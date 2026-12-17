@@ -1,0 +1,192 @@
+# Screens check: org.plentysoftware.littlejoey.debug
+
+## Problems
+
+None.
+
+## dark
+
+- `001.png` dark: first open 1
+- `002.png` dark: first open 2
+- `003.png` dark: first open 3
+- `004.png` dark: main screen
+- `005.png` dark: Settings
+- `006.png` dark: Settings › Plenty Connect
+  - Plenty Connect: opened Plenty Connect
+- `007.png` dark: Settings › Plenty Connect › Paste a join link (over the page)
+  - Paste a join link: opened a dialog
+- `008.png` dark: Settings › Other ways to sync
+  - Other ways to sync: opened Other ways to sync
+  - Sync with another device, Off: did nothing on screen
+- `009.png` dark: Settings › Your data
+  - Your data: opened Your data
+  - Choose what to export: opened another app or Android's own screen
+  - Choose what to import: opened another app or Android's own screen
+- `010.png` dark: Settings › Your data › Transfer between devices
+  - Transfer between devices: opened Move your data
+  - Save to a folder: did nothing on screen
+  - Share: opened another app or Android's own screen
+  - Send to a device nearby: did nothing on screen
+  - From a file: did nothing on screen
+  - Scan another device's code: did nothing on screen
+  - Report for the nurse or GP: opened another app or Android's own screen
+  - Export as CSV: opened another app or Android's own screen
+  - Export for Baby Buddy: opened another app or Android's own screen
+  - Bring in from Baby Buddy: opened another app or Android's own screen
+  - What's stored: did nothing on screen
+- `011.png` dark: Settings › Backups
+  - Backups: opened Backups
+  - Backup folder, Not chosen: opened another app or Android's own screen
+  - Back up now, Never: opened another app or Android's own screen
+- `012.png` dark: Settings › Recycle bin
+  - Recycle bin: opened Recycle bin
+- `013.png` dark: Settings › Recycle bin › Use the recycle bin (switched)
+  - Use the recycle bin: switched on, then back
+- `014.png` dark: Settings › Children
+  - Children: opened Children
+- `015.png` dark: Settings › Children › Sam
+  - Sam: opened Sam
+- `016.png` dark: Settings › Children › Sam › Name or nickname, Sam. Sat 18 Jul
+  - Name or nickname, Sam. Sat 18 Jul: opened About Sam
+  - Birth weight, 3.35 kg: did nothing on screen
+- `017.png` dark: Settings › Children › Sam › For the growth chart, Girl
+  - For the growth chart, Girl: opened About Sam
+- `018.png` dark: Settings › Children › Sam › Who looks after them. Can edit · View only · Log only (over the page)
+  - Who looks after them. Can edit · View only · Log only: opened a dialog
+- `019.png` dark: Settings › Children › Bub
+  - Bub: opened Bub
+- `020.png` dark: Settings › Children › Bub › Name or nickname, Bub. Thu 17 Dec
+  - Name or nickname, Bub. Thu 17 Dec: opened About Bub
+- `021.png` dark: Settings › Children › Bub › Who looks after them. Can edit · View only · Log only (over the page)
+  - Who looks after them. Can edit · View only · Log only: opened a dialog
+- `022.png` dark: Settings › Children › Add a child
+  - Add a child: opened Step 1 of 2
+- `023.png` dark: Settings › Children › Add a child › Bub's here (switched)
+  - Bub's here: switched (no change shown), then back
+- `024.png` dark: Settings › Children › Add a child › On the way (switched)
+  - On the way: switched on, then back
+- `025.png` dark: Settings › Children › Add a child › + Twins? Add another child (over the page)
+  - + Twins? Add another child: changed the page
+- `026.png` dark: Settings › Children › Add a child › Next (over the page)
+  - Next: changed the page
+- `027.png` dark: Settings › Children › Add one that's on the way
+  - Add one that's on the way: opened Step 1 of 2
+- `028.png` dark: Settings › Children › Show age as, Weeks, then months (over the page)
+  - Show age as, Weeks, then months: opened a dialog
+- `029.png` dark: Settings › Children › Corrected age (switched)
+  - Corrected age: switched on, then back
+- `030.png` dark: Settings › Children › Log for both (twins) (switched)
+  - Log for both (twins): switched on, then back
+- `031.png` dark: Settings › Trackers and buttons
+  - Trackers and buttons: opened Trackers and buttons
+- `032.png` dark: Settings › Trackers and buttons › Breastfeeding (switched)
+  - Breastfeeding: switched on, then back
+- `033.png` dark: Settings › Trackers and buttons › Bottles (switched)
+  - Bottles: switched on, then back
+- `034.png` dark: Settings › Trackers and buttons › Pumping and milk stash (switched)
+  - Pumping and milk stash: switched on, then back
+- `035.png` dark: Settings › Trackers and buttons › Solids and allergens (switched)
+  - Solids and allergens: switched on, then back
+- `036.png` dark: Settings › Trackers and buttons › Sleep and awake time (switched)
+  - Sleep and awake time: switched on, then back
+- `037.png` dark: Settings › Trackers and buttons › Nappies (switched)
+  - Nappies: switched on, then back
+- `038.png` dark: Settings › Trackers and buttons › Cloth nappies (switched)
+  - Cloth nappies: switched on, then back
+- `039.png` dark: Settings › Trackers and buttons › Tummy time, bath and play (switched)
+  - Tummy time, bath and play: switched on, then back
+- `040.png` dark: Settings › Trackers and buttons › Medicines and temperature (switched)
+  - Medicines and temperature: switched on, then back
+- `041.png` dark: Settings › Trackers and buttons › Growth and vaccines (switched)
+  - Growth and vaccines: switched on, then back
+- `042.png` dark: Settings › Trackers and buttons › Teething and potty (switched)
+  - Teething and potty: switched on, then back
+- `043.png` dark: Settings › Trackers and buttons › Moments and journal (switched)
+  - Moments and journal: switched (no change shown), then back
+- `044.png` dark: Settings › Trackers and buttons › Before baby (switched)
+  - Before baby: switched on, then back
+- `045.png` dark: Settings › Trackers and buttons › For the parents (switched)
+  - For the parents: switched on, then back
+  - Hand, Right: did nothing on screen
+- `046.png` dark: Settings › Trackers and buttons › Gentle vibration (switched)
+  - Gentle vibration: switched on, then back
+- `047.png` dark: Settings › Trackers and buttons › NFC stickers (over the page)
+  - NFC stickers: changed the page
+- `048.png` dark: Settings › Night look
+  - Night look: opened Night look
+- `049.png` dark: Settings › Night look › Night look, When it gets dark (over the page)
+  - Night look, When it gets dark: opened a dialog
+  - From, 7:00pm: did nothing on screen
+  - Until, 7:00am: did nothing on screen
+- `050.png` dark: Settings › Night look › Also when the phone goes dark (switched)
+  - Also when the phone goes dark: switched on, then back
+- `051.png` dark: Settings › Night look › Dimmer screen while it's on (switched)
+  - Dimmer screen while it's on: switched on, then back
+- `052.png` dark: Settings › Night look › Bigger buttons at night (switched)
+  - Bigger buttons at night: switched (no change shown), then back
+- `053.png` dark: Settings › Night look › Keep the screen on during a feed (switched)
+  - Keep the screen on during a feed: switched on, then back
+- `054.png` dark: Settings › Notifications
+  - Notifications: opened Notifications
+  - Running timers: did nothing on screen
+- `055.png` dark: Settings › Notifications › When someone logs something (switched)
+  - When someone logs something: switched on, then back
+- `056.png` dark: Settings › Notifications › Need a hand? (switched)
+  - Need a hand?: switched on, then back
+- `057.png` dark: Settings › Notifications › Get Need a hand? straight away (switched)
+  - Get Need a hand? straight away: switched on, then back
+- `058.png` dark: Settings › Notifications › Who's on handover (switched)
+  - Who's on handover: switched (no change shown), then back
+- `059.png` dark: Settings › Notifications › Only when I'm on (switched)
+  - Only when I'm on: switched on, then back
+- `060.png` dark: Settings › Notifications › Feed-gap nudge, Off (a list of 9)
+  - Feed-gap nudge, Off: opened a list of 9 choices
+- `061.png` dark: Settings › Notifications › Formula bottle an hour old (switched)
+  - Formula bottle an hour old: switched on, then back
+- `062.png` dark: Settings › Notifications › Medicines (switched)
+  - Medicines: switched on, then back
+- `063.png` dark: Settings › Notifications › Milk use-by (switched)
+  - Milk use-by: switched on, then back
+- `064.png` dark: Settings › Notifications › Pump parts wash (switched)
+  - Pump parts wash: switched on, then back
+- `065.png` dark: Settings › Notifications › Tummy time goal (switched)
+  - Tummy time goal: switched on, then back
+- `066.png` dark: Settings › Notifications › Water while breastfeeding (switched)
+  - Water while breastfeeding: switched on, then back
+- `067.png` dark: Settings › Notifications › How you're going (switched)
+  - How you're going: switched on, then back
+- `068.png` dark: Settings › Notifications › Low stock (nappies, wipes, cream, formula) (switched)
+  - Low stock (nappies, wipes, cream, formula): switched on, then back
+- `069.png` dark: Settings › Notifications › Night shift starting (switched)
+  - Night shift starting: switched on, then back
+  - Quiet hours, Off: did nothing on screen
+  - Notification settings: opened another app or Android's own screen
+- `070.png` dark: Settings › Permissions
+  - Permissions: opened Permissions
+  - Notifications, Allowed: opened another app or Android's own screen
+  - App permissions: opened another app or Android's own screen
+- `071.png` dark: Settings › Make it yours
+  - Make it yours: opened Make it yours
+  - Add the Today widget: opened another app or Android's own screen
+- `072.png` dark: Settings › Make it yours › Add the Quick Settings tiles (over the page)
+  - Add the Quick Settings tiles: changed the page
+- `073.png` dark: Settings › Make it yours › Widget style, Match the app (over the page)
+  - Widget style, Match the app: opened a dialog
+- `074.png` dark: Settings › Make it yours › Colour ideas, Terracotta (over the page)
+  - Colour ideas, Terracotta: opened a dialog
+- `075.png` dark: Settings › Make it yours › Theme, True black (over the page)
+  - Theme, True black: opened a dialog
+- `076.png` dark: Settings › Make it yours › App colour (a list of 10)
+  - App colour: opened a list of 10 choices
+- `077.png` dark: Settings › Make it yours › Accent (a list of 10)
+  - Accent: opened a list of 10 choices
+- `078.png` dark: Settings › Make it yours › Same colours in every Plenty app (switched)
+  - Same colours in every Plenty app: switched on, then back
+- `079.png` dark: Settings › Make it yours › Style, Plenty (over the page)
+  - Style, Plenty: opened a dialog
+- `080.png` dark: Settings › Make it yours › Corners, Round (over the page)
+  - Corners, Round: opened a dialog
+- `081.png` dark: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
+- `082.png` dark: Settings › Make it yours › Names under the tabs, Always (over the page)
+  - Names under the tabs, Always: opened a dialog
