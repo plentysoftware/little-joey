@@ -69,7 +69,5 @@ None.
   - + Twins? Add another child: changed the page
 - `026.png` tablet: Settings › Children › Add a child › Next (over the page)
   - Next: changed the page
-- `027.png` tablet: Settings › Children › Add one that's on the way
-  - Add one that's on the way: opened Step 1 of 2
   - (came back to Step 1 of 2, not Children)
   - (came back to Step 1 of 2, not Settings)
