@@ -25,7 +25,7 @@ None.
 - `010.png` large-text: Settings › Your data › Transfer between devices
   - Transfer between devices: opened Move your data
   - Save to a folder: did nothing on screen
-  - Share: opened another app or Android's own screen
+  - Share: did nothing on screen
   - Send to a device nearby: did nothing on screen
   - From a file: opened another app or Android's own screen
   - Scan another device's code: did nothing on screen
@@ -89,78 +89,79 @@ None.
 - `035.png` large-text: Settings › Trackers and buttons › Sleep and awake time (switched)
   - Sleep and awake time: switched on, then back
 - `036.png` large-text: Settings › Trackers and buttons › Nappies (switched)
-  - Nappies: switched (no change shown), then back
+  - Nappies: switched on, then back
 - `037.png` large-text: Settings › Trackers and buttons › Cloth nappies (switched)
   - Cloth nappies: switched on, then back
 - `038.png` large-text: Settings › Trackers and buttons › Tummy time, bath and play (switched)
   - Tummy time, bath and play: switched on, then back
 - `039.png` large-text: Settings › Trackers and buttons › Medicines and temperature (switched)
-  - Medicines and temperature: switched on, then back
+  - Medicines and temperature: switched (no change shown), then back
 - `040.png` large-text: Settings › Trackers and buttons › Growth and vaccines (switched)
   - Growth and vaccines: switched on, then back
 - `041.png` large-text: Settings › Trackers and buttons › Teething and potty (switched)
   - Teething and potty: switched on, then back
 - `042.png` large-text: Settings › Trackers and buttons › Moments and journal (switched)
-  - Moments and journal: switched (no change shown), then back
+  - Moments and journal: switched on, then back
 - `043.png` large-text: Settings › Trackers and buttons › Before baby (switched)
   - Before baby: switched on, then back
 - `044.png` large-text: Settings › Trackers and buttons › For the parents (switched)
   - For the parents: switched on, then back
-  - Hand, Right: did nothing on screen
-- `045.png` large-text: Settings › Trackers and buttons › Gentle vibration (switched)
+- `045.png` large-text: Settings › Trackers and buttons › Hand, Right (over the page)
+  - Hand, Right: opened a dialog
+- `046.png` large-text: Settings › Trackers and buttons › Gentle vibration (switched)
   - Gentle vibration: switched on, then back
-- `046.png` large-text: Settings › Trackers and buttons › NFC stickers (over the page)
+- `047.png` large-text: Settings › Trackers and buttons › NFC stickers (over the page)
   - NFC stickers: changed the page
-- `047.png` large-text: Settings › Night look
+- `048.png` large-text: Settings › Night look
   - Night look: opened Night look
-- `048.png` large-text: Settings › Night look › Night look, When it gets dark (over the page)
+- `049.png` large-text: Settings › Night look › Night look, When it gets dark (over the page)
   - Night look, When it gets dark: opened a dialog
   - From, 7:00pm: did nothing on screen
   - Until, 7:00am: did nothing on screen
-- `049.png` large-text: Settings › Night look › Also when the phone goes dark (switched)
+- `050.png` large-text: Settings › Night look › Also when the phone goes dark (switched)
   - Also when the phone goes dark: switched on, then back
-- `050.png` large-text: Settings › Night look › Dimmer screen while it's on (switched)
+- `051.png` large-text: Settings › Night look › Dimmer screen while it's on (switched)
   - Dimmer screen while it's on: switched on, then back
-- `051.png` large-text: Settings › Night look › Bigger buttons at night (switched)
+- `052.png` large-text: Settings › Night look › Bigger buttons at night (switched)
   - Bigger buttons at night: switched on, then back
-- `052.png` large-text: Settings › Night look › Keep the screen on during a feed (switched)
+- `053.png` large-text: Settings › Night look › Keep the screen on during a feed (switched)
   - Keep the screen on during a feed: switched on, then back
-- `053.png` large-text: Settings › Notifications
+- `054.png` large-text: Settings › Notifications
   - Notifications: opened Notifications
   - Running timers: did nothing on screen
-- `054.png` large-text: Settings › Notifications › When someone logs something (switched)
+- `055.png` large-text: Settings › Notifications › When someone logs something (switched)
   - When someone logs something: switched on, then back
-- `055.png` large-text: Settings › Notifications › Need a hand? (switched)
+- `056.png` large-text: Settings › Notifications › Need a hand? (switched)
   - Need a hand?: switched on, then back
-- `056.png` large-text: Settings › Notifications › Get Need a hand? straight away (switched)
+- `057.png` large-text: Settings › Notifications › Get Need a hand? straight away (switched)
   - Get Need a hand? straight away: switched on, then back
-- `057.png` large-text: Settings › Notifications › Who's on handover (switched)
+- `058.png` large-text: Settings › Notifications › Who's on handover (switched)
   - Who's on handover: switched on, then back
-- `058.png` large-text: Settings › Notifications › Only when I'm on (switched)
+- `059.png` large-text: Settings › Notifications › Only when I'm on (switched)
   - Only when I'm on: switched on, then back
-- `059.png` large-text: Settings › Notifications › Feed-gap nudge, Off (over the page)
+- `060.png` large-text: Settings › Notifications › Feed-gap nudge, Off (over the page)
   - Feed-gap nudge, Off: opened a dialog
-- `060.png` large-text: Settings › Notifications › Formula bottle an hour old (switched)
+- `061.png` large-text: Settings › Notifications › Formula bottle an hour old (switched)
   - Formula bottle an hour old: switched on, then back
-- `061.png` large-text: Settings › Notifications › Medicines (switched)
+- `062.png` large-text: Settings › Notifications › Medicines (switched)
   - Medicines: switched on, then back
-- `062.png` large-text: Settings › Notifications › Milk use-by (switched)
+- `063.png` large-text: Settings › Notifications › Milk use-by (switched)
   - Milk use-by: switched on, then back
-- `063.png` large-text: Settings › Notifications › Pump parts wash (switched)
+- `064.png` large-text: Settings › Notifications › Pump parts wash (switched)
   - Pump parts wash: switched on, then back
-- `064.png` large-text: Settings › Notifications › Tummy time goal (switched)
+- `065.png` large-text: Settings › Notifications › Tummy time goal (switched)
   - Tummy time goal: switched on, then back
-- `065.png` large-text: Settings › Notifications › Water while breastfeeding (switched)
-  - Water while breastfeeding: switched (no change shown), then back
-- `066.png` large-text: Settings › Notifications › How you're going (switched)
+- `066.png` large-text: Settings › Notifications › Water while breastfeeding (switched)
+  - Water while breastfeeding: switched on, then back
+- `067.png` large-text: Settings › Notifications › How you're going (switched)
   - How you're going: switched on, then back
-- `067.png` large-text: Settings › Notifications › Low stock (nappies, wipes, cream, formula) (switched)
+- `068.png` large-text: Settings › Notifications › Low stock (nappies, wipes, cream, formula) (switched)
   - Low stock (nappies, wipes, cream, formula): switched on, then back
-- `068.png` large-text: Settings › Notifications › Night shift starting (switched)
-  - Night shift starting: switched (no change shown), then back
+- `069.png` large-text: Settings › Notifications › Night shift starting (switched)
+  - Night shift starting: switched on, then back
   - Quiet hours, Off: did nothing on screen
   - Notification settings: opened another app or Android's own screen
-- `069.png` large-text: Settings › Permissions
+- `070.png` large-text: Settings › Permissions
   - Permissions: opened Permissions
   - Notifications, Allowed: opened another app or Android's own screen
   - App permissions: opened another app or Android's own screen
