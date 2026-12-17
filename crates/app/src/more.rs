@@ -582,7 +582,11 @@ pub fn open_share(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, child: &s
     // Nobody else to pick: say how a carer gets here, not a blank sheet.
     let joined = phone.client().is_some_and(|c| c.is_joined());
     win.set_sh_note(if st.more.rights.is_empty() {
-        let key = if joined { "lj_share_nobody_joined" } else { "lj_share_nobody" };
+        let key = if joined {
+            "lj_share_nobody_joined"
+        } else {
+            "lj_share_nobody"
+        };
         fill(key, &[&name]).into()
     } else {
         SharedString::new()
