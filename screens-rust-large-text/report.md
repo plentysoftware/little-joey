@@ -152,13 +152,13 @@ None.
 - `065.png` large-text: Settings › Notifications › Tummy time goal (switched)
   - Tummy time goal: switched on, then back
 - `066.png` large-text: Settings › Notifications › Water while breastfeeding (switched)
-  - Water while breastfeeding: switched on, then back
+  - Water while breastfeeding: switched (no change shown), then back
 - `067.png` large-text: Settings › Notifications › How you're going (switched)
   - How you're going: switched on, then back
 - `068.png` large-text: Settings › Notifications › Low stock (nappies, wipes, cream, formula) (switched)
   - Low stock (nappies, wipes, cream, formula): switched on, then back
 - `069.png` large-text: Settings › Notifications › Night shift starting (switched)
-  - Night shift starting: switched on, then back
+  - Night shift starting: switched (no change shown), then back
   - Quiet hours, Off: did nothing on screen
   - Notification settings: opened another app or Android's own screen
 - `070.png` large-text: Settings › Permissions
