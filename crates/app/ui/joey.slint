@@ -44,7 +44,7 @@ export component JoeyWindow inherits PlentyWindow {
         else if (root.dialog == 1) { root.dialog = 0; root.chose(-1); }
         else if (root.dialog != 0) { root.dialog = 0; }
         else if (root.screen == 1) { root.settings-back(); }
-        else if (root.screen == 3) { root.screen = 2; }
+        else if (root.screen == 3) { root.screen = root.s1-from-settings ? 1 : 2; }
         else if (root.screen == 4) { root.screen = 3; }
         else if (root.screen == 5) { root.screen = 0; root.refresh(); }
         else if (root.screen == 6) { root.screen = 1; }
@@ -191,6 +191,8 @@ export component JoeyWindow inherits PlentyWindow {
     in property <string> s1-title;
     in property <[string]> s1-kinds;
     in-out property <int> s1-kind;
+    // step 1 opened from Settings › Children (Add a child): Back goes back to Settings, not first open
+    in property <bool> s1-from-settings;
     in property <string> s1-name-label;
     in-out property <string> s1-name;
     in property <string> s1-born-label;
@@ -288,6 +290,7 @@ export component JoeyWindow inherits PlentyWindow {
     in property <[SharePlace]> sh-places;
     in property <[SharePerson]> sh-people;
     in property <string> sh-info;
+    in property <string> sh-note;
     in property <string> sh-off;
     in property <string> sh-view;
     in property <string> sh-edit;
@@ -560,7 +563,7 @@ export component JoeyWindow inherits PlentyWindow {
         link-pressed => { root.fo-privacy(); }
     }
     if root.screen == 3: VerticalLayout {
-        TopBar { title: root.s1-step; back: true; go-back => { root.screen = 2; } }
+        TopBar { title: root.s1-step; back: true; go-back => { root.screen = root.s1-from-settings ? 1 : 2; } }
         ScrollView {
             vertical-stretch: 1;
             VerticalLayout {
@@ -833,6 +836,7 @@ export component JoeyWindow inherits PlentyWindow {
         places: root.sh-places;
         people: root.sh-people;
         rights-info: root.sh-info;
+        family-note: root.sh-note;
         off-label: root.sh-off;
         view-label: root.sh-view;
         edit-label: root.sh-edit;

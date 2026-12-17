@@ -15,7 +15,7 @@ use jiff::tz::TimeZone;
 use crate::act::Who;
 use crate::model::{Child, EntryType, Fed, NightPlan, Pin, Place, Record, Shift, Status};
 use crate::time::{at_minute, date_of};
-use crate::words::w;
+use crate::words::{fill, w};
 
 /// What a field is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -419,26 +419,39 @@ pub fn form(id: &str, child: Option<&Child>) -> Form {
                     &[("boy", "lj_boy"), ("girl", "lj_girl"), ("", "lj_leave_out")],
                     c.chart_sex.as_deref().unwrap_or(""),
                 ),
-                choice(
-                    "fed",
-                    "lj_how_fed",
-                    &[
-                        ("breast", "lj_fed_breast"),
-                        ("bottle", "lj_fed_bottle"),
-                        ("both", "lj_fed_both"),
-                    ],
-                    match c.fed {
-                        Fed::Breast => "breast",
-                        Fed::Bottle => "bottle",
-                        Fed::Both => "both",
-                    },
-                ),
+                {
+                    let mut fed = choice(
+                        "fed",
+                        "lj_how_fed",
+                        &[
+                            ("breast", "lj_fed_breast"),
+                            ("bottle", "lj_fed_bottle"),
+                            ("both", "lj_fed_both"),
+                        ],
+                        match c.fed {
+                            Fed::Breast => "breast",
+                            Fed::Bottle => "bottle",
+                            Fed::Both => "both",
+                        },
+                    );
+                    // The child's own name, not first open's "Bub".
+                    if !c.name.trim().is_empty() {
+                        fed.label = fill("lj_how_is_fed", &[c.name.trim()]);
+                    }
+                    fed
+                },
             ],
         ),
     };
+    // A child's own form is titled with their name (one child, not "Children"), apart from their page's title.
+    let title = match title {
+        "lj_set_children" if !c.name.trim().is_empty() => fill("lj_about_child", &[c.name.trim()]),
+        "lj_set_children" => w("lj_a_child"),
+        t => w(t),
+    };
     Form {
         id: id.into(),
-        title: w(title),
+        title,
         fields,
     }
 }
