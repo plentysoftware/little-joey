@@ -59,6 +59,9 @@ export component JoeyWindow inherits PlentyWindow {
     // a new screen takes Back's focus: Settings › Children › Add a child keeps Back's depth, and the Settings row that
     // had the focus is gone, so Back never arrived on step 1 (Plenty Core's take-back-focus, as Budget)
     changed screen => { self.take-back-focus(); }
+    // + Twins? goes once tapped, and with it the focus it had: the window takes it back, so Back still arrives
+    changed s1-twins => { self.take-back-focus(); }
+    changed s1-kind => { self.take-back-focus(); }
     // 0 none, 1 a choice, 2 Feed, 3 Nappy, 4 Log something else, 5 Bottle, 6 Already logged, 7 an entry, 8 a link
     in-out property <int> dialog;
     in-out property <string> message;
