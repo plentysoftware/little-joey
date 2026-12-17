@@ -1,18 +1,14 @@
-## Little Joey 0.1.0, the first beta
+## Little Joey 0.1.1, a beta with fixes
 
-A baby tracker for two parents sharing live: simple at 3am, private, and working without a server.
+**Not yet checked on a real phone.** This build passed every automatic check (the tests, and every screen walked through on six emulator screen sizes), but it was released before its hands-on check on a phone. Please report anything wrong.
 
-- **Today:** one tap to start a feed or a sleep, or log a nappy; timers keep running with the app closed, on the lock screen with Carry on, Switch side and Done.
-- **Two parents, live:** two phones paired by QR code, your own Plenty Connect server (from its next update), or just this phone. Need a hand? asks the other parent to come.
-- **Who looks after them:** share a child as View, Log or Edit; daycare logs on their own phone as Log only.
-- **Night look**, the feeding light, night shifts, Bub's here!, twins and siblings, Feeding both.
-- **Timeline, Trends, Last 24 hours**, Health (growth with the WHO band, medicines, vaccines, visits), Feeding (stash, formula, solids, pumping), Memories (photos through Android's photo picker, the baby book, the monthly photo card), routines and white noise, teething and potty.
-- **The widget, four Quick Settings tiles, three shortcuts and NFC stickers.**
-- **Your data:** daily backups, CSV, Baby Buddy both ways, and a PDF for the nurse or GP.
-- Records, never advice.
+- **Syncing through Plenty Connect works** with Plenty Connect 0.32.0 or newer (released 16 December). Things logged before joining keep their place: they take this phone's own ids when it joins, so nothing is doubled.
+- **Backups carry the recycle bin:** bringing back a backup also brings back what was in the bin, still in the bin.
+- **Text boxes open the keyboard only when tapped,** never after a scroll or a drag that started on them (Plenty Core 0.31.1). Back leaves Add a child's first step again.
+- **A child's form** is titled with their name and asks "How is Sam fed?"; **Who looks after them** says how a partner or carer gets there when nobody else is in the household yet. A child's page opened from Settings goes back to Settings, and its rows sit evenly spaced.
+- The Recycle bin says how long things stay (30 days); Settings › Help › Plenty Software opens plentysoftware.org.
+- Built on Plenty Core 0.31.1.
 
 Three APKs: `arm64` for most phones, `armv7` for older ones, `x86_64` for emulators. Also in Little Joey's own F-Droid repo: https://littlejoey.plentysoftware.org/
 
-Not yet: Home Assistant (planned for 0.2.0). **Syncing through Plenty Connect needs Plenty Connect's next update**, which adds Little Joey (coming next): until then the server says it doesn't have Little Joey yet, and the app tries again after the update. Just this phone and phone to phone work now.
-
-Built on Plenty Core 0.28.0.
+Not yet: Home Assistant (planned for 0.2.0).
