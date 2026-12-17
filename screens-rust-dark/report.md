@@ -46,17 +46,17 @@ None.
   - Children: opened Children
 - `015.png` dark: Settings › Children › Sam
   - Sam: opened Sam
-- `016.png` dark: Settings › Children › Sam › Name or nickname, Sam. Fri 17 Jul
-  - Name or nickname, Sam. Fri 17 Jul: opened Children
+- `016.png` dark: Settings › Children › Sam › Name or nickname, Sam. Sat 18 Jul
+  - Name or nickname, Sam. Sat 18 Jul: opened About Sam
   - Birth weight, 3.35 kg: did nothing on screen
 - `017.png` dark: Settings › Children › Sam › For the growth chart, Girl
-  - For the growth chart, Girl: opened Children
+  - For the growth chart, Girl: opened About Sam
 - `018.png` dark: Settings › Children › Sam › Who looks after them. Can edit · View only · Log only (over the page)
   - Who looks after them. Can edit · View only · Log only: opened a dialog
 - `019.png` dark: Settings › Children › Bub
   - Bub: opened Bub
-- `020.png` dark: Settings › Children › Bub › Name or nickname, Bub. Wed 16 Dec
-  - Name or nickname, Bub. Wed 16 Dec: opened Children
+- `020.png` dark: Settings › Children › Bub › Name or nickname, Bub. Thu 17 Dec
+  - Name or nickname, Bub. Thu 17 Dec: opened About Bub
 - `021.png` dark: Settings › Children › Bub › Who looks after them. Can edit · View only · Log only (over the page)
   - Who looks after them. Can edit · View only · Log only: opened a dialog
 - `022.png` dark: Settings › Children › Add a child
