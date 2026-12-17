@@ -1,17 +1,17 @@
 # screens-rust-large-text: success
 
-- commit: 01a70679162f74afbbd6b8174b6ef698e14d5487
+- commit: 0701cc493d46415b4e885efca8a90e66b61ad7a8
 - ref: rust
-- run: https://github.com/plentysoftware/little-joey/actions/runs/49944806671
-- time: 2026-12-17T01:13:57Z
+- run: https://github.com/plentysoftware/little-joey/actions/runs/49952796339
+- time: 2026-12-17T02:18:24Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-   Compiling plenty-shell v0.28.0 (/home/runner/work/little-joey/little-joey/plenty-core/crates/plenty-shell)
-    Finished `release` profile [optimized] target(s) in 1m 30s
+   Compiling slint v1.20.0 (/home/runner/work/_temp/slint/api/rs/slint)
+    Finished `release` profile [optimized] target(s) in 1m 35s
      Copying libraries to /home/runner/work/little-joey/little-joey/crates/app/jniLibs
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -32,13 +32,12 @@ Daemon will be stopped at the end of the build
 > Task :shell:javaPreCompileDebug
 > Task :shell:mergeDebugAssets
 > Task :app:mergeDebugAssets
-> Task :app:compressDebugAssets
 > Task :shell:parseDebugLocalResources
 > Task :app:parseDebugLocalResources
-> Task :app:generateDebugGlobalSynthetics
+> Task :app:compressDebugAssets
 > Task :shell:generateDebugRFile
 > Task :app:generateDebugRFile
-> Task :app:checkDebugDuplicateClasses
+> Task :app:generateDebugGlobalSynthetics
 > Task :shell:compileDebugKotlin NO-SOURCE
 
 > Task :shell:compileDebugJavaWithJavac
@@ -46,15 +45,16 @@ Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
 > Task :shell:compressDebugJavaRes NO-SOURCE
-> Task :app:desugarDebugFileDependencies
 > Task :shell:bundleLibCompileToJarDebug
 > Task :app:compileDebugKotlin NO-SOURCE
+> Task :app:checkDebugDuplicateClasses
 > Task :app:compileDebugJavaWithJavac
 > Task :app:compressDebugJavaRes NO-SOURCE
-> Task :shell:writeDebugAarMetadata
-> Task :shell:bundleLibRuntimeToDirDebug
+> Task :app:desugarDebugFileDependencies
 > Task :app:mergeDebugJavaResource
+> Task :shell:writeDebugAarMetadata
 > Task :app:mapDebugSourceSetPaths
+> Task :shell:bundleLibRuntimeToDirDebug
 > Task :app:checkDebugAarMetadata
 > Task :app:compileDebugNavigationResources
 > Task :app:createDebugCompatibleScreenManifests
@@ -66,6 +66,7 @@ Note: Recompile with -Xlint:deprecation for details.
 	activity#com.journeyapps.barcodescanner.CaptureActivity@android:screenOrientation was tagged at AndroidManifest.xml:81 to replace other declarations but no other declaration present
 
 > Task :app:mergeDebugResources
+> Task :app:mergeLibDexDebug
 
 > Task :app:processDebugMainManifest
 /home/runner/work/little-joey/little-joey/android/app/src/main/AndroidManifest.xml:26:37-70 Warning:
@@ -76,9 +77,8 @@ The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml 
 
 > Task :app:processDebugManifest
 > Task :shell:mapDebugSourceSetPaths
-> Task :app:processDebugManifestForPackage
 > Task :shell:compileDebugLibraryResources
-> Task :app:mergeLibDexDebug
+> Task :app:processDebugManifestForPackage
 > Task :app:mergeDebugJniLibFolders
 > Task :shell:mergeDebugJniLibFolders
 > Task :shell:mergeDebugNativeLibs NO-SOURCE
@@ -90,8 +90,8 @@ The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml 
 > Task :app:mergeProjectDexDebug
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
-> Task :shell:checkDebugAarMetadata
 > Task :app:mergeDebugNativeLibs
+> Task :shell:checkDebugAarMetadata
 > Task :shell:stripDebugDebugSymbols NO-SOURCE
 > Task :shell:copyDebugJniLibsProjectAndLocalJars
 
@@ -115,7 +115,7 @@ There are no .so files available to package in the APK for arm64-v8a.
 
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1797468693635.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1797471959559.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/little-joey/little-joey/android/build/reports/problems/problems-report.html
 
@@ -125,7 +125,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 43s
+BUILD SUCCESSFUL in 42s
 63 actionable tasks: 63 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 made-up person seeded and screenshots allowed (files/rust: 2 files)
