@@ -1,0 +1,167 @@
+# Screens check: org.plentysoftware.littlejoey.debug
+
+## Problems
+
+None.
+
+## large-text
+
+- `001.png` large-text: first open 1
+- `002.png` large-text: first open 2
+- `003.png` large-text: first open 3
+- `004.png` large-text: main screen
+- `005.png` large-text: Settings
+- `006.png` large-text: Settings › Plenty Connect
+  - Plenty Connect: opened Plenty Connect
+- `007.png` large-text: Settings › Plenty Connect › Paste a join link (over the page)
+  - Paste a join link: opened a dialog
+- `008.png` large-text: Settings › Other ways to sync
+  - Other ways to sync: opened Other ways to sync
+  - Sync with another device, Off: did nothing on screen
+- `009.png` large-text: Settings › Your data
+  - Your data: opened Your data
+  - Choose what to export: opened another app or Android's own screen
+  - Choose what to import: opened another app or Android's own screen
+- `010.png` large-text: Settings › Your data › Transfer between devices
+  - Transfer between devices: opened Move your data
+  - Save to a folder: did nothing on screen
+  - Share: opened another app or Android's own screen
+  - Send to a device nearby: did nothing on screen
+  - From a file: opened another app or Android's own screen
+  - Scan another device's code: did nothing on screen
+  - Report for the nurse or GP: did nothing on screen
+  - Export as CSV: opened another app or Android's own screen
+  - Export for Baby Buddy: opened another app or Android's own screen
+  - Bring in from Baby Buddy: opened another app or Android's own screen
+  - What's stored: did nothing on screen
+- `011.png` large-text: Settings › Backups
+  - Backups: opened Backups
+  - Backup folder, Not chosen: opened another app or Android's own screen
+  - Back up now, Never: opened another app or Android's own screen
+- `012.png` large-text: Settings › Recycle bin
+  - Recycle bin: opened Recycle bin
+- `013.png` large-text: Settings › Recycle bin › Use the recycle bin (switched)
+  - Use the recycle bin: switched on, then back
+- `014.png` large-text: Settings › Children
+  - Children: opened Children
+- `015.png` large-text: Settings › Children › Sam
+  - Sam: opened Sam
+- `016.png` large-text: Settings › Children › Sam › Name or nickname, Sam. Sat 18 Jul
+  - Name or nickname, Sam. Sat 18 Jul: opened About Sam
+  - Birth weight, 3.35 kg: did nothing on screen
+- `017.png` large-text: Settings › Children › Sam › For the growth chart, Girl
+  - For the growth chart, Girl: opened About Sam
+- `018.png` large-text: Settings › Children › Sam › Who looks after them. Can edit · View only · Log only (over the page)
+  - Who looks after them. Can edit · View only · Log only: opened a dialog
+- `019.png` large-text: Settings › Children › Bub
+  - Bub: opened Bub
+- `020.png` large-text: Settings › Children › Bub › Name or nickname, Bub. Thu 17 Dec
+  - Name or nickname, Bub. Thu 17 Dec: opened About Bub
+- `021.png` large-text: Settings › Children › Bub › Who looks after them. Can edit · View only · Log only (over the page)
+  - Who looks after them. Can edit · View only · Log only: opened a dialog
+- `022.png` large-text: Settings › Children › Add a child
+  - Add a child: opened Step 1 of 2
+- `023.png` large-text: Settings › Children › Add a child › Bub's here (switched)
+  - Bub's here: switched (no change shown), then back
+- `024.png` large-text: Settings › Children › Add a child › On the way (switched)
+  - On the way: switched on, then back
+- `025.png` large-text: Settings › Children › Add a child › + Twins? Add another child (over the page)
+  - + Twins? Add another child: changed the page
+  - Next: did nothing on screen
+- `026.png` large-text: Settings › Children › Add one that's on the way
+  - Add one that's on the way: opened Step 1 of 2
+- `027.png` large-text: Settings › Children › Show age as, Weeks, then months (over the page)
+  - Show age as, Weeks, then months: opened a dialog
+- `028.png` large-text: Settings › Children › Corrected age (switched)
+  - Corrected age: switched on, then back
+- `029.png` large-text: Settings › Children › Log for both (twins) (switched)
+  - Log for both (twins): switched on, then back
+- `030.png` large-text: Settings › Trackers and buttons
+  - Trackers and buttons: opened Trackers and buttons
+- `031.png` large-text: Settings › Trackers and buttons › Breastfeeding (switched)
+  - Breastfeeding: switched on, then back
+- `032.png` large-text: Settings › Trackers and buttons › Bottles (switched)
+  - Bottles: switched on, then back
+- `033.png` large-text: Settings › Trackers and buttons › Pumping and milk stash (switched)
+  - Pumping and milk stash: switched (no change shown), then back
+- `034.png` large-text: Settings › Trackers and buttons › Solids and allergens (switched)
+  - Solids and allergens: switched on, then back
+- `035.png` large-text: Settings › Trackers and buttons › Sleep and awake time (switched)
+  - Sleep and awake time: switched on, then back
+- `036.png` large-text: Settings › Trackers and buttons › Nappies (switched)
+  - Nappies: switched on, then back
+- `037.png` large-text: Settings › Trackers and buttons › Cloth nappies (switched)
+  - Cloth nappies: switched on, then back
+- `038.png` large-text: Settings › Trackers and buttons › Tummy time, bath and play (switched)
+  - Tummy time, bath and play: switched on, then back
+- `039.png` large-text: Settings › Trackers and buttons › Medicines and temperature (switched)
+  - Medicines and temperature: switched on, then back
+- `040.png` large-text: Settings › Trackers and buttons › Growth and vaccines (switched)
+  - Growth and vaccines: switched on, then back
+- `041.png` large-text: Settings › Trackers and buttons › Teething and potty (switched)
+  - Teething and potty: switched on, then back
+- `042.png` large-text: Settings › Trackers and buttons › Moments and journal (switched)
+  - Moments and journal: switched on, then back
+- `043.png` large-text: Settings › Trackers and buttons › Before baby (switched)
+  - Before baby: switched on, then back
+- `044.png` large-text: Settings › Trackers and buttons › For the parents (switched)
+  - For the parents: switched on, then back
+- `045.png` large-text: Settings › Trackers and buttons › Hand, Right (over the page)
+  - Hand, Right: opened a dialog
+- `046.png` large-text: Settings › Trackers and buttons › Gentle vibration (switched)
+  - Gentle vibration: switched on, then back
+- `047.png` large-text: Settings › Trackers and buttons › NFC stickers (over the page)
+  - NFC stickers: changed the page
+- `048.png` large-text: Settings › Night look
+  - Night look: opened Night look
+- `049.png` large-text: Settings › Night look › Night look, When it gets dark (over the page)
+  - Night look, When it gets dark: opened a dialog
+  - From, 7:00pm: did nothing on screen
+  - Until, 7:00am: did nothing on screen
+- `050.png` large-text: Settings › Night look › Also when the phone goes dark (switched)
+  - Also when the phone goes dark: switched on, then back
+- `051.png` large-text: Settings › Night look › Dimmer screen while it's on (switched)
+  - Dimmer screen while it's on: switched on, then back
+- `052.png` large-text: Settings › Night look › Bigger buttons at night (switched)
+  - Bigger buttons at night: switched on, then back
+- `053.png` large-text: Settings › Night look › Keep the screen on during a feed (switched)
+  - Keep the screen on during a feed: switched on, then back
+- `054.png` large-text: Settings › Notifications
+  - Notifications: opened Notifications
+  - Running timers: did nothing on screen
+- `055.png` large-text: Settings › Notifications › When someone logs something (switched)
+  - When someone logs something: switched on, then back
+- `056.png` large-text: Settings › Notifications › Need a hand? (switched)
+  - Need a hand?: switched on, then back
+- `057.png` large-text: Settings › Notifications › Get Need a hand? straight away (switched)
+  - Get Need a hand? straight away: switched on, then back
+- `058.png` large-text: Settings › Notifications › Who's on handover (switched)
+  - Who's on handover: switched on, then back
+- `059.png` large-text: Settings › Notifications › Only when I'm on (switched)
+  - Only when I'm on: switched on, then back
+- `060.png` large-text: Settings › Notifications › Feed-gap nudge, Off (over the page)
+  - Feed-gap nudge, Off: opened a dialog
+- `061.png` large-text: Settings › Notifications › Formula bottle an hour old (switched)
+  - Formula bottle an hour old: switched on, then back
+- `062.png` large-text: Settings › Notifications › Medicines (switched)
+  - Medicines: switched on, then back
+- `063.png` large-text: Settings › Notifications › Milk use-by (switched)
+  - Milk use-by: switched on, then back
+- `064.png` large-text: Settings › Notifications › Pump parts wash (switched)
+  - Pump parts wash: switched on, then back
+- `065.png` large-text: Settings › Notifications › Tummy time goal (switched)
+  - Tummy time goal: switched on, then back
+- `066.png` large-text: Settings › Notifications › Water while breastfeeding (switched)
+  - Water while breastfeeding: switched (no change shown), then back
+- `067.png` large-text: Settings › Notifications › How you're going (switched)
+  - How you're going: switched on, then back
+- `068.png` large-text: Settings › Notifications › Low stock (nappies, wipes, cream, formula) (switched)
+  - Low stock (nappies, wipes, cream, formula): switched on, then back
+- `069.png` large-text: Settings › Notifications › Night shift starting (switched)
+  - Night shift starting: switched (no change shown), then back
+  - Quiet hours, Off: did nothing on screen
+  - Notification settings: opened another app or Android's own screen
+- `070.png` large-text: Settings › Permissions
+  - Permissions: opened Permissions
+  - Notifications, Allowed: opened another app or Android's own screen
+  - App permissions: opened another app or Android's own screen
