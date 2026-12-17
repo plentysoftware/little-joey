@@ -570,37 +570,26 @@ export component JoeyWindow inherits PlentyWindow {
     }
     if root.screen == 3: VerticalLayout {
         TopBar { title: root.s1-step; back: true; go-back => { root.screen = root.s1-from-settings ? 1 : 2; } }
-        // a drag over a name or date box opened the keyboard when the page fits on the screen (nothing to scroll, so
-        // the ScrollView let the drag through and Slint's text box takes the focus when the finger lifts, on Android);
-        // Back then only closed the keyboard, so Back seemed not to leave step 1 (the Screens walk's scroll). A drag
-        // is now only a drag here; a tap still opens the box. With something to scroll, the ScrollView takes it.
-        Rectangle {
+        ScrollView {
             vertical-stretch: 1;
-            SwipeGestureHandler {
-                enabled: s1-scroll.viewport-height <= s1-scroll.visible-height;
-                handle-swipe-up: true;
-                handle-swipe-down: true;
-                s1-scroll := ScrollView {
-                    VerticalLayout {
-                        padding: 16px;
-                        spacing: 14px;
-                        Text { text: root.s1-title; color: PlentyTheme.text; font-size: 1.571rem; font-weight: 700; wrap: word-wrap; }
-                        Segmented { options: root.s1-kinds; chosen <=> root.s1-kind; }
-                        TextBox { label: root.s1-name-label; text <=> root.s1-name; }
-                        if root.s1-kind == 0: TextBox { label: root.s1-born-label; hint: root.s1-born-hint; text <=> root.s1-born; }
-                        if root.s1-kind == 1: TextBox { label: root.s1-due-label; hint: root.s1-born-hint; text <=> root.s1-due; }
-                        if root.s1-kind == 0: Text { text: root.s1-fed-label; color: PlentyTheme.text; font-size: 1.071rem; font-weight: 600; }
-                        if root.s1-kind == 0: HorizontalLayout {
-                            spacing: 8px;
-                            alignment: start;
-                            for f[i] in root.s1-feds: Chip { label: f; chosen: root.s1-fed == i; clicked => { root.s1-fed = i; } }
-                        }
-                        if root.s1-kind == 0: Text { text: root.s1-fed-note; color: PlentyTheme.quiet; font-size: 0.929rem; wrap: word-wrap; }
-                        if root.s1-twins: TextBox { label: root.s1-name-label; text <=> root.s1-name2; }
-                        if !root.s1-twins: Button { label: root.s1-twin; clicked => { root.s1-twin-tapped(); } }
-                        if root.s1-problem != "": Text { text: root.s1-problem; color: PlentyTheme.danger; font-size: 0.929rem; wrap: word-wrap; }
-                    }
+            VerticalLayout {
+                padding: 16px;
+                spacing: 14px;
+                Text { text: root.s1-title; color: PlentyTheme.text; font-size: 1.571rem; font-weight: 700; wrap: word-wrap; }
+                Segmented { options: root.s1-kinds; chosen <=> root.s1-kind; }
+                TextBox { label: root.s1-name-label; text <=> root.s1-name; }
+                if root.s1-kind == 0: TextBox { label: root.s1-born-label; hint: root.s1-born-hint; text <=> root.s1-born; }
+                if root.s1-kind == 1: TextBox { label: root.s1-due-label; hint: root.s1-born-hint; text <=> root.s1-due; }
+                if root.s1-kind == 0: Text { text: root.s1-fed-label; color: PlentyTheme.text; font-size: 1.071rem; font-weight: 600; }
+                if root.s1-kind == 0: HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    for f[i] in root.s1-feds: Chip { label: f; chosen: root.s1-fed == i; clicked => { root.s1-fed = i; } }
                 }
+                if root.s1-kind == 0: Text { text: root.s1-fed-note; color: PlentyTheme.quiet; font-size: 0.929rem; wrap: word-wrap; }
+                if root.s1-twins: TextBox { label: root.s1-name-label; text <=> root.s1-name2; }
+                if !root.s1-twins: Button { label: root.s1-twin; clicked => { root.s1-twin-tapped(); } }
+                if root.s1-problem != "": Text { text: root.s1-problem; color: PlentyTheme.danger; font-size: 0.929rem; wrap: word-wrap; }
             }
         }
         VerticalLayout {
