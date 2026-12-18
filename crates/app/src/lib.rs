@@ -31,6 +31,7 @@ pub use ui::*;
 plenty_ui::slint_glue!(JoeyWindow, app_icon);
 plenty_ui::colour_glue!(JoeyWindow, 11);
 plenty_ui::lock_glue!(JoeyWindow);
+plenty_ui::join_glue!(JoeyWindow);
 
 #[cfg(target_os = "android")]
 mod android;
@@ -197,6 +198,31 @@ pub trait AppPhone: Phone {
     fn pick_folder(&self, then: Box<dyn FnOnce(Option<String>) + Send>) {
         then(None);
     }
+    /// The join link the app was opened with (`plentyconnect://join?…`), if any.
+    fn join_link_opened(&self) -> Option<String> {
+        None
+    }
+    /// Plenty Core's join flow's phone side (the shell's `ShellJoin`, with Little Joey's own join); None off the
+    /// phone.
+    fn join_host(&self) -> Option<Rc<dyn plenty_ui::join_start::Host>> {
+        None
+    }
+    /// Send feedback's details: (Android's version, its API level, the phone's maker and model).
+    fn about_phone(&self) -> (String, i32, String) {
+        ("?".into(), 0, String::new())
+    }
+    /// The privacy round's settings applied (offline mode, the proxy, What this app sent); a proxy's problem.
+    fn privacy_apply(&self, _shared: &Shared) -> Option<String> {
+        None
+    }
+    /// What this app sent's Clear this list.
+    fn clear_sent(&self) {}
+    /// What Privacy and security and About show of the privacy round.
+    fn privacy(&self, _now: i64) -> plenty_ui::privacy::Privacy {
+        plenty_ui::privacy::Privacy::default()
+    }
+    /// What notifications show on a locked phone (`everything`, `words`, `nothing`).
+    fn lock_screen(&self, _id: &str) {}
 }
 
 thread_local! {
@@ -257,6 +283,8 @@ pub struct Ui {
     twins: bool,
     /// More's pages, the forms, the share sheet.
     more: more::More,
+    /// The join link last opened with, so it opens Join Plenty Connect once.
+    join_link_seen: String,
 }
 
 impl Ui {
@@ -280,7 +308,7 @@ impl Ui {
                 (l.on, l.after_ms)
             },
             online: vec![plenty_ui::settings::make::note(&w("lj_online_connect"))],
-            privacy: Default::default(),
+            privacy: phone.privacy(phone.now()),
         }
     }
 
@@ -1058,6 +1086,7 @@ fn settings_tapped(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, s: usize
             }
         }
         Tapped::Open(url) => phone.open_link(&url),
+        Tapped::Join => open_join(win, phone),
         Tapped::Nothing => {}
     }
 }
@@ -1092,8 +1121,13 @@ fn set_value(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, key: &str, v: 
         if key == "plenty_secure_screen" {
             phone.secure_screen(matches!(v, Value::Bool(true)));
         }
-    } else if pages::set(&mut st.k.settings, key, v) && key == "notify.helpStraightAway" {
-        phone.listen(matches!(v, Value::Bool(true)));
+    } else if pages::set(&mut st.k.settings, key, v) {
+        if key == "notify.helpStraightAway" {
+            phone.listen(matches!(v, Value::Bool(true)));
+        }
+        if key == littlejoey::settings::LOCK_SCREEN {
+            phone.lock_screen(&st.k.settings.lock_screen());
+        }
     }
     let _ = st.k.save();
     apply_look(win, st, phone);
@@ -1102,7 +1136,15 @@ fn set_value(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, key: &str, v: 
 
 fn settings_action(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, id: &str) {
     match id {
-        "help" => phone.open_link("https://github.com/plentysoftware/little-joey#help"),
+        // What this app sent's Clear this list (the privacy round)
+        x if x == plenty_ui::privacy::CLEAR_SENT => {
+            phone.clear_sent();
+            show_settings(win, st, phone);
+        }
+        // Plenty Core 0.33.0's own Help and Send feedback pages (Help opened the GitHub README, Send feedback the mail
+        // chooser straight away)
+        "help" => open_help(win),
+        "help_web" => phone.open_link(&plenty_ui::help::web_page(&pages::app())),
         // Running timers' row: Android's own notification settings, where the timers' channel is turned off or on
         "android_notifications" | "lj_channel_timers" => phone.open_system("notifications"),
         "plenty_bin" | "bin" | "recycle_bin" => show_bin(win, st),
@@ -1112,7 +1154,8 @@ fn settings_action(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, id: &str
             step1_words(win);
             win.set_screen(3);
         }
-        "paste" => open_link_dialog(win),
+        // every way in to joining opens Plenty Core's one flow (Use Plenty Connect, or Scan and Paste)
+        "paste" | "scan" | "join" => open_join(win, phone),
         "lj_nfc" => more::nfc(win, st, phone),
         "add_widget" => {
             if !phone.add_widget() {
@@ -1142,7 +1185,10 @@ fn settings_action(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, id: &str
             }
         }
         "android_permissions" => phone.open_system("app"),
-        "feedback" => phone.open_link("mailto:support@plentysoftware.org?subject=Little%20Joey"),
+        "feedback" => {
+            win.set_fb_details(feedback_details(phone).into());
+            win.set_screen(11);
+        }
         "privacy_link" => phone.open_link("https://apps.plentysoftware.org/privacy/"),
         // Help's Plenty Software row (Plenty Core before housekeeping-core passes it here)
         "plenty_software" => phone.open_link(plenty_ui::actions::WEBSITE),
@@ -1176,12 +1222,73 @@ fn show_bin(win: &JoeyWindow, st: &Ui) {
     win.set_screen(6);
 }
 
-fn open_link_dialog(win: &JoeyWindow) {
-    win.set_link_title(w("lj_join_connect").into());
-    win.set_link_hint(w("plenty_connect_paste").into());
-    win.set_link_text(SharedString::new());
-    win.set_link_problem(SharedString::new());
-    win.set_dialog(8);
+/// Join Plenty Connect: Plenty Core's one flow over everything (Plenty Core 0.33.0).
+pub(crate) fn open_join(win: &JoeyWindow, phone: &dyn AppPhone) {
+    if let Some(host) = phone.join_host() {
+        join_open(win, host);
+    }
+}
+
+/// Opened with a join link (`plentyconnect://join?…`): Join Plenty Connect opens with the link in its box. Each link
+/// once.
+fn join_link_opened(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
+    let Some(link) = phone.join_link_opened() else {
+        return;
+    };
+    if st.join_link_seen == link || plenty_sync::link::JoinLink::read(&link).is_none() {
+        return;
+    }
+    st.join_link_seen = link.clone();
+    open_join(win, phone);
+    plenty_join_with(|f| f.typed(&link));
+    plenty_join_show(win);
+}
+
+/// Help: Little Joey's own questions, then the family's.
+fn open_help(win: &JoeyWindow) {
+    let own: Vec<(String, String)> = (1..=5)
+        .map(|i| (w(&format!("lj_help_q{i}")), w(&format!("lj_help_a{i}"))))
+        .collect();
+    let items: Vec<HelpItem> = plenty_ui::help::items(&own)
+        .into_iter()
+        .map(|(q, a)| HelpItem {
+            question: q.into(),
+            answer: a.into(),
+        })
+        .collect();
+    win.set_help_items(model(items));
+    win.set_screen(10);
+}
+
+/// Android's version from its API level ("16" for 36), for Send feedback's details.
+pub(crate) fn android_version(sdk: i32) -> String {
+    match sdk {
+        36 => "16",
+        35 => "15",
+        34 => "14",
+        33 => "13",
+        31 | 32 => "12",
+        30 => "11",
+        29 => "10",
+        28 => "9",
+        26 | 27 => "8",
+        _ => "?",
+    }
+    .into()
+}
+
+/// What Send feedback's tick box adds.
+fn feedback_details(phone: &dyn AppPhone) -> String {
+    let (android, sdk, phone_name) = phone.about_phone();
+    plenty_ui::feedback::details(
+        &w("app_name"),
+        Some(littlejoey_logic::VERSION),
+        None,
+        &android,
+        sdk,
+        "",
+        &phone_name,
+    )
 }
 
 fn step1_words(win: &JoeyWindow) {
@@ -1299,42 +1406,37 @@ fn s2_done(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
             win.set_screen(1);
             show_settings(win, st, phone);
         }
-        // Plenty Connect: its page, with the join link asked for on top (the choice alone joined nothing)
+        // Plenty Connect: its page, with Join Plenty Connect (Plenty Core's one flow) on top (the choice alone
+        // joined nothing)
         2 => {
             st.nav = Nav::default();
             st.nav.open(plenty_ui::settings::ids::CONNECT);
             win.set_screen(1);
             show_settings(win, st, phone);
-            open_link_dialog(win);
+            open_join(win, phone);
         }
         _ => {}
     }
 }
 
-fn link_done(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, text: &str) {
-    let Some(link) = plenty_sync::link::JoinLink::parse(text) else {
-        win.set_link_problem(w("plenty_connect_bad_link").into());
-        return;
-    };
-    let Some(client) = phone.client() else {
-        win.set_link_problem(w("plenty_connect_bad_link").into());
-        return;
-    };
-    match client.join(&link, &phone.device_name(), None) {
-        Ok(_) => {
-            win.set_dialog(0);
-            // who's on the server, so a child can be shared with them
-            let _ = client.hello();
-            phone.start_live();
-            phone.every(jobs::SYNC, 15);
-            phone.run_job(jobs::SYNC, true);
-            if !st.k.state.welcomed {
-                act::welcomed(&mut st.k);
-                win.set_screen(0);
-            }
-            refresh(win, st, phone);
-        }
-        Err(e) => win.set_link_problem(e.message.into()),
+/// Joined through Plenty Core's flow: who's on the server, the live channel and a first sync, then on to where the
+/// person was.
+pub(crate) fn joined_now(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
+    if let Some(client) = phone.client() {
+        // who's on the server, so a child can be shared with them
+        let _ = client.hello();
+    }
+    phone.start_live();
+    phone.every(jobs::SYNC, 15);
+    phone.run_job(jobs::SYNC, true);
+    if !st.k.state.welcomed {
+        act::welcomed(&mut st.k);
+        win.set_screen(0);
+    }
+    if win.get_screen() == 1 {
+        show_settings(win, st, phone);
+    } else {
+        refresh(win, st, phone);
     }
 }
 
@@ -1348,6 +1450,9 @@ pub fn run(win: &JoeyWindow, phone: Rc<dyn AppPhone>) {
         return;
     };
     let shared = Shared::from_prefs(&k.state.shared);
+    // the privacy round and the lock screen's words at the start (Plenty Core 0.33.0)
+    let _ = phone.privacy_apply(&shared);
+    phone.lock_screen(&k.settings.lock_screen());
     let st: St = Rc::new(RefCell::new(Ui {
         k,
         nav: Nav::default(),
@@ -1359,6 +1464,7 @@ pub fn run(win: &JoeyWindow, phone: Rc<dyn AppPhone>) {
         night_manual: None,
         twins: false,
         more: more::More::default(),
+        join_link_seen: String::new(),
     }));
     words(win);
     win.set_tabs(tabs());
@@ -1428,6 +1534,7 @@ pub fn run(win: &JoeyWindow, phone: Rc<dyn AppPhone>) {
             more::opened(win, &mut s, phone.as_ref(), &place);
         }
         more::listen_default(&s, phone.as_ref());
+        join_link_opened(win, &mut s, phone.as_ref());
     }
     // the faces tick each second while the app is open
     let timer = slint::Timer::default();
@@ -1451,6 +1558,7 @@ pub fn run(win: &JoeyWindow, phone: Rc<dyn AppPhone>) {
                 if let Some(place) = phone.opened_at() {
                     more::opened(&win, &mut s, phone.as_ref(), &place);
                 }
+                join_link_opened(&win, &mut s, phone.as_ref());
                 if win.get_screen() == 0 && win.get_tab() == 0 {
                     if phone.now() / 1000 % 30 == 0 {
                         apply_look(&win, &s, phone.as_ref());
@@ -1473,6 +1581,7 @@ fn words(win: &JoeyWindow) {
     win.set_fo_second(w("lj_bring_in_backup").into());
     win.set_fo_third(w("lj_join_connect").into());
     win.set_fo_link(w("lj_privacy_link").into());
+    win.set_side_empty(w("lj_side_empty").into());
     win.set_timeline_title(w("lj_tab_timeline").into());
     win.set_search_hint(w("lj_timeline_search").into());
     win.set_nothing_yet(w("lj_nothing_yet").into());
@@ -1544,6 +1653,11 @@ fn wire(win: &JoeyWindow, st: &St, phone: &Rc<dyn AppPhone>) {
         refresh(&win, st, phone);
     });
     on!(on_tab_chosen, |win, st, phone, i: i32| {
+        // a page open beside More closes with its tab
+        if win.get_side_open() {
+            win.set_side_open(false);
+            st.more.pages.clear();
+        }
         win.set_tab(i);
         refresh(&win, st, phone);
     });
@@ -1713,6 +1827,7 @@ fn wire(win: &JoeyWindow, st: &St, phone: &Rc<dyn AppPhone>) {
         if st.more.pages.len() == 1 && st.more.pages.first().is_some_and(|p| p.0 == "more") {
             st.more.pages.clear();
             st.more.from_settings = false;
+            win.set_side_open(false);
             win.set_screen(0);
             win.set_tab(3);
             refresh(&win, st, phone);
@@ -1826,8 +1941,8 @@ fn wire(win: &JoeyWindow, st: &St, phone: &Rc<dyn AppPhone>) {
         show_settings(&win, st, phone);
     });
     on!(on_fo_join, |win, st, phone| {
-        let _ = (st, phone);
-        open_link_dialog(&win);
+        let _ = st;
+        open_join(&win, phone);
     });
     on!(on_fo_privacy, |win, st, phone| {
         let _ = st;
@@ -1845,8 +1960,26 @@ fn wire(win: &JoeyWindow, st: &St, phone: &Rc<dyn AppPhone>) {
     on!(on_s2_done, |win, st, phone| {
         s2_done(&win, st, phone);
     });
-    on!(on_link_done, |win, st, phone, text: SharedString| {
-        link_done(&win, st, phone, &text);
+    on!(on_help_web, |win, st, phone| {
+        settings_action(&win, st, phone, "help_web");
+    });
+    on!(on_fb_sent, |win,
+                     st,
+                     phone,
+                     email: bool,
+                     message: SharedString,
+                     add: bool| {
+        let _ = st;
+        let form = plenty_ui::feedback::Form::new(&pages::app(), &feedback_details(phone));
+        let link = if email {
+            form.email(&message, add)
+        } else {
+            form.github(&message, add)
+        };
+        match link {
+            Some(l) => phone.open_link(&l),
+            None => say(&win, &w("plenty_core_feedback_empty"), false),
+        }
     });
     on!(on_settings_back, |win, st, phone| {
         if st.nav.back() {

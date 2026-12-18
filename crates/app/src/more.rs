@@ -68,6 +68,19 @@ pub fn show_page(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
         crate::refresh(win, st, phone);
         return;
     };
+    // beside More (More's tab, wide): More itself is the list on the left, so back to it closes the page beside
+    let beside = win.get_list_wide()
+        && !st.more.from_settings
+        && st.more.pages.first().is_some_and(|p| p.0 == "more")
+        && ((win.get_screen() == 0 && win.get_tab() == 3) || win.get_side_open());
+    if beside && id == "more" {
+        st.more.pages.clear();
+        win.set_side_open(false);
+        win.set_screen(0);
+        win.set_tab(3);
+        crate::refresh(win, st, phone);
+        return;
+    }
     let Some(child) = st.k.current_child() else {
         return;
     };
@@ -129,7 +142,14 @@ pub fn show_page(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
             .into(),
     );
     st.more.babysitter = id == "babysitter";
-    win.set_screen(7);
+    // on a tablet or sideways a page opened from More shows beside it (Plenty Core 0.33.0's two columns)
+    if beside {
+        win.set_side_open(true);
+        win.set_screen(0);
+    } else {
+        win.set_side_open(false);
+        win.set_screen(7);
+    }
 }
 
 /// Opens a page on top.
@@ -229,6 +249,7 @@ pub fn asked(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, yes: bool) {
             let id = d.trim_start_matches("delete_child:").to_string();
             act::delete(&mut st.k, phone, &id);
             st.more.pages.clear();
+            win.set_side_open(false);
             win.set_screen(0);
             crate::refresh(win, st, phone);
         }
@@ -688,7 +709,7 @@ pub fn light(win: &JoeyWindow, _st: &mut Ui, phone: &dyn AppPhone, on: bool) {
     } else {
         phone.keep_on(false);
         phone.brightness(None);
-        win.set_screen(7);
+        win.set_screen(if win.get_side_open() { 0 } else { 7 });
     }
 }
 
@@ -1213,10 +1234,6 @@ pub fn connect_page(phone: &dyn AppPhone) -> Page {
         stays_here: Vec::new(),
         welcome_back: None,
     });
-    for s in &mut p.sections {
-        s.rows
-            .retain(|r| !matches!(r, Row::Action { id: "scan", .. }));
-    }
     p.sections.retain(|s| !s.rows.is_empty());
     p
 }

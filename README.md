@@ -82,6 +82,12 @@ No. Little Joey works on one phone, or two phones paired by QR code (Settings �
 </details>
 
 <details>
+<summary><b>How do I join our Plenty Connect?</b></summary>
+
+Settings › Plenty Connect › Join Plenty Connect (or Join Plenty Connect on the first screen): scan the QR code from your server's web page (Add a device), or paste the join link. If another Plenty app on the phone is already joined, Little Joey offers to use the same household in one tap.
+</details>
+
+<details>
 <summary><b>How do daycare or grandparents log?</b></summary>
 
 Open the child's page and share them: **View**, **Log** or **Edit**. With **Log**, they use Little Joey on their own phone, add what they did, and change or delete only what they logged.

@@ -157,6 +157,63 @@ impl Phone for Android<'_> {
 }
 
 impl crate::AppPhone for Android<'static> {
+    fn join_link_opened(&self) -> Option<String> {
+        plenty_shell::widget::opened_link(self.0, "plentyconnect")
+    }
+    fn join_host(&self) -> Option<Rc<dyn plenty_ui::join_start::Host>> {
+        let p: &'static ShellPhone = self.0;
+        let host = plenty_shell::join::ShellJoin::new(
+            p,
+            &w("app_name"),
+            move || client(p).is_some_and(|c| c.is_joined() && !c.needs_rejoin()),
+            move |link, _now| {
+                let c = client(p).ok_or_else(|| w("plenty_connect_bad_link"))?;
+                let name = plenty_shell::phone::device_name(p);
+                c.join(&link, &name, None).map_err(|e| e.message)?;
+                let _ = slint::invoke_from_event_loop(|| {
+                    let Some(win) = crate::window() else { return };
+                    crate::with_state(|st, phone| crate::joined_now(&win, st, phone));
+                });
+                Ok(())
+            },
+        )
+        .with_syncs(vec![w("lj_syncs")]);
+        Some(Rc::new(host))
+    }
+    fn about_phone(&self) -> (String, i32, String) {
+        let sdk = plenty_shell::phone::sdk(self.0);
+        (
+            crate::android_version(sdk),
+            sdk,
+            plenty_shell::phone::device_name(self.0),
+        )
+    }
+    fn clear_sent(&self) {
+        plenty_shell::privacy_round::clear_sent();
+    }
+    fn privacy_apply(&self, shared: &plenty_ui::shared::Shared) -> Option<String> {
+        privacy_on(self.0, shared)
+    }
+    fn privacy(&self, now: i64) -> plenty_ui::privacy::Privacy {
+        let offset = jiff::Timestamp::from_millisecond(now)
+            .map(|t| {
+                i64::from(
+                    t.to_zoned(littlejoey_logic::phone::tz(self))
+                        .offset()
+                        .seconds(),
+                ) * 1000
+            })
+            .unwrap_or(0);
+        plenty_shell::privacy_round::privacy(
+            plenty_shell::privacy_round::online_pieces(true),
+            plenty_shell::privacy_round::genuine(self.0),
+            now,
+            offset,
+        )
+    }
+    fn lock_screen(&self, id: &str) {
+        lock_words(id);
+    }
     fn open_link(&self, url: &str) {
         let _ = plenty_shell::files::open_link(self.0, url);
     }
@@ -629,8 +686,29 @@ fn other_sync_here(
     ran
 }
 
+/// The privacy round (Plenty Core 0.33.0): Little Joey goes online (Plenty Connect) and shares files (exports, the
+/// nurse's PDF), so every online piece.
+fn privacy_on(p: &ShellPhone, shared: &plenty_ui::shared::Shared) -> Option<String> {
+    plenty_shell::privacy_round::start(p.files(), plenty_shell::privacy_round::online_pieces(true));
+    plenty_shell::privacy_round::apply(shared)
+}
+
+/// What notifications show on a locked phone (Settings › Notifications › On the lock screen).
+fn lock_words(id: &str) {
+    plenty_shell::lockscreen::set_lock_screen(plenty_shell::lockscreen::from_setting(
+        id,
+        &w("app_name"),
+        &w("lj_lock_words"),
+    ));
+}
+
 /// Background jobs: a sync (then the calls for help), and listening again after a restart.
 fn background_hook(job: &str, p: &ShellPhone) -> bool {
+    // the privacy round and the lock screen's words before a background job (it may show notifications)
+    if let Some(k) = kept(p) {
+        let _ = privacy_on(p, &plenty_ui::shared::Shared::from_prefs(&k.state.shared));
+        lock_words(&k.settings.lock_screen());
+    }
     if job == plenty_shell::listen::JOB {
         start_listening(p);
         return true;
