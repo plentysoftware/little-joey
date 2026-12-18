@@ -60,6 +60,9 @@ pub const NIGHT: plenty_ui::theme::Overlay = plenty_ui::theme::Overlay {
     on_accent: 0xE0A070,
 };
 
+/// What a date picker hands back: (year, month, day), or nothing.
+pub type DateThen = Box<dyn FnOnce(Option<(i32, u32, u32)>) + Send>;
+
 /// What the screens need from the phone besides what the logic needs (the shell on Android).
 pub trait AppPhone: Phone {
     /// Opens a link (the privacy policy, Help).
@@ -109,11 +112,7 @@ pub trait AppPhone: Phone {
     /// Opens one file the person picks: its bytes.
     /// Android's date picker (Plenty Core's `pickers::date`), starting at (year, month, day); `then` gets the day
     /// picked, or nothing.
-    fn pick_date(
-        &self,
-        _at: (i32, u32, u32),
-        then: Box<dyn FnOnce(Option<(i32, u32, u32)>) + Send>,
-    ) {
+    fn pick_date(&self, _at: (i32, u32, u32), then: crate::DateThen) {
         then(None);
     }
     /// A file to make where the person chooses (Transfer between devices' Save to a folder); `then` hears

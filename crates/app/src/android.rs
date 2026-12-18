@@ -225,11 +225,7 @@ impl crate::AppPhone for Android<'static> {
                 },
             );
     }
-    fn pick_date(
-        &self,
-        at: (i32, u32, u32),
-        then: Box<dyn FnOnce(Option<(i32, u32, u32)>) + Send>,
-    ) {
+    fn pick_date(&self, at: (i32, u32, u32), then: crate::DateThen) {
         let _ = plenty_shell::pickers::date(self.0, at, then);
     }
     fn nearby(&self) -> Option<(String, String)> {
