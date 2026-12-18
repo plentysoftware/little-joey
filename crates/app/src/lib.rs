@@ -107,6 +107,30 @@ pub trait AppPhone: Phone {
         Err(w("plenty_move_failed"))
     }
     /// Opens one file the person picks: its bytes.
+    /// Android's date picker (Plenty Core's `pickers::date`), starting at (year, month, day); `then` gets the day
+    /// picked, or nothing.
+    fn pick_date(
+        &self,
+        _at: (i32, u32, u32),
+        then: Box<dyn FnOnce(Option<(i32, u32, u32)>) + Send>,
+    ) {
+        then(None);
+    }
+    /// A file to make where the person chooses (Transfer between devices' Save to a folder); `then` hears
+    /// whether it was written.
+    fn save_file(
+        &self,
+        _name: &str,
+        _mime: &str,
+        _bytes: Vec<u8>,
+        then: Box<dyn FnOnce(bool) + Send>,
+    ) {
+        then(false);
+    }
+    /// This phone's address on the Wi-Fi and the app's package (Send to a device nearby); None off the Wi-Fi.
+    fn nearby(&self) -> Option<(String, String)> {
+        None
+    }
     fn pick_file(&self, _mime: &str, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>) {
         then(None);
     }
@@ -496,17 +520,28 @@ fn show_trends(win: &JoeyWindow, st: &Ui, phone: &dyn AppPhone) {
         let entries = st.k.entries();
         let on = littlejoey::settings::Trackers::from(&st.k.settings);
         let today = littlejoey::time::date_of(phone.now(), &zone);
+        // today counts, and only the days since the first thing logged: one feed logged today was "0.0 a day"
+        // (Pixel, 18 Dec), the average taken over the week before anything was logged, today left out
+        let first = entries
+            .iter()
+            .filter(|e| e.child_id == child.id)
+            .map(|e| e.start)
+            .min()
+            .map(|t| littlejoey::time::date_of(t, &zone));
         let mut d = today;
         let (mut feeds, mut sleep, mut wet, mut dirty, mut n) = (0i64, 0i64, 0i64, 0i64, 0i64);
         for _ in 0..days {
-            let Ok(prev) = d.yesterday() else { break };
-            d = prev;
+            if first.is_some_and(|f| d < f) {
+                break;
+            }
             let t = littlejoey::day::totals(&entries, &child.id, d, &zone, &on);
             feeds += i64::from(t.feeds);
             sleep += littlejoey::day::sleep_split(&entries, &child.id, d, &zone);
             wet += i64::from(t.wet);
             dirty += i64::from(t.dirty);
             n += 1;
+            let Ok(prev) = d.yesterday() else { break };
+            d = prev;
         }
         let n = n.max(1);
         let longest = entries
@@ -704,10 +739,20 @@ fn who(st: &mut Ui, phone: &dyn AppPhone) -> littlejoey::act::Who {
     act::who(&mut st.k, phone, joined(phone), &device)
 }
 
-fn start(st: &mut Ui, phone: &dyn AppPhone, kind: TimerType, side: Option<Side>) -> Option<String> {
+fn start(
+    win: &JoeyWindow,
+    st: &mut Ui,
+    phone: &dyn AppPhone,
+    kind: TimerType,
+    side: Option<Side>,
+) -> Option<String> {
     let child = st.k.current_child()?.id;
     let who = who(st, phone);
-    phone.ask("notifications");
+    // the first timer asks for notifications, and says why first (Android's question came with no reason)
+    if !phone.notifications_allowed() {
+        say(win, &w("lj_why_notifications"), false);
+        phone.ask("notifications");
+    }
     act::start_timer(&mut st.k, phone, &prefix(phone), &child, kind, side, &who).ok()
 }
 
@@ -831,7 +876,7 @@ fn tile_tapped(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, key: &str) {
             {
                 return;
             }
-            start(st, phone, TimerType::Sleep, None);
+            start(win, st, phone, TimerType::Sleep, None);
             refresh(win, st, phone);
         }
         "nappy" => panel(
@@ -849,11 +894,11 @@ fn tile_tapped(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, key: &str) {
         ),
         "bottle" => open_bottle(win, st),
         "pump" => {
-            start(st, phone, TimerType::Pump, None);
+            start(win, st, phone, TimerType::Pump, None);
             refresh(win, st, phone);
         }
         "tummy" => {
-            start(st, phone, TimerType::Tummy, None);
+            start(win, st, phone, TimerType::Tummy, None);
             refresh(win, st, phone);
         }
         _ => {}
@@ -902,20 +947,20 @@ fn panel_picked(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, key: &str) 
             } else {
                 Side::Right
             };
-            if let Some(id) = start(st, phone, TimerType::Breast, Some(side)) {
+            if let Some(id) = start(win, st, phone, TimerType::Breast, Some(side)) {
                 st.ft = id;
                 win.set_screen(5);
             }
         }
         "bottle" => open_bottle(win, st),
         "pump" => {
-            start(st, phone, TimerType::Pump, None);
+            start(win, st, phone, TimerType::Pump, None);
         }
         "tummy" => {
-            start(st, phone, TimerType::Tummy, None);
+            start(win, st, phone, TimerType::Tummy, None);
         }
         "bath" => {
-            start(st, phone, TimerType::Bath, None);
+            start(win, st, phone, TimerType::Bath, None);
         }
         "solids" | "note" => {
             // a note with nothing in it, or solids with no food named, isn't worth keeping: the form asks
@@ -999,6 +1044,8 @@ fn settings_tapped(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, s: usize
         Tapped::Set(key, v) => set_value(win, st, phone, &key, &v),
         Tapped::Action(id) if more::other_sync_action(win, st, phone, &id, r) => {}
         Tapped::Action(id) => settings_action(win, st, phone, &id),
+        // Transfer between devices' buttons and What's stored (Plenty Core 0.32.0)
+        Tapped::Move(m) => settings_action(win, st, phone, m.id()),
         Tapped::Colour => {
             if let plenty_ui::settings::Row::Colour {
                 title,
@@ -1057,7 +1104,8 @@ fn set_value(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, key: &str, v: 
 fn settings_action(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, id: &str) {
     match id {
         "help" => phone.open_link("https://github.com/plentysoftware/little-joey#help"),
-        "android_notifications" => phone.open_system("notifications"),
+        // Running timers' row: Android's own notification settings, where the timers' channel is turned off or on
+        "android_notifications" | "lj_channel_timers" => phone.open_system("notifications"),
         "plenty_bin" | "bin" | "recycle_bin" => show_bin(win, st),
         "lj_add_child" | "lj_add_on_way" => {
             win.set_s1_kind(if id == "lj_add_on_way" { 1 } else { 0 });
@@ -1143,7 +1191,7 @@ fn step1_words(win: &JoeyWindow) {
     win.set_s1_kinds(strings(vec![w("lj_bubs_here"), w("lj_on_the_way")]));
     win.set_s1_name_label(w("lj_name").into());
     win.set_s1_born_label(w("lj_born").into());
-    win.set_s1_born_hint("YYYY-MM-DD".into());
+    win.set_s1_born_hint(w("lj_pick_day").into());
     win.set_s1_due_label(w("lj_due_date").into());
     win.set_s1_fed_label(w("lj_how_fed").into());
     win.set_s1_feds(strings(vec![
@@ -1252,7 +1300,14 @@ fn s2_done(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
             win.set_screen(1);
             show_settings(win, st, phone);
         }
-        2 => open_link_dialog(win),
+        // Plenty Connect: its page, with the join link asked for on top (the choice alone joined nothing)
+        2 => {
+            st.nav = Nav::default();
+            st.nav.open(plenty_ui::settings::ids::CONNECT);
+            win.set_screen(1);
+            show_settings(win, st, phone);
+            open_link_dialog(win);
+        }
         _ => {}
     }
 }
@@ -1436,6 +1491,8 @@ fn words(win: &JoeyWindow) {
     win.set_w_switch(w("lj_switch").into());
     win.set_w_save(w("lj_save").into());
     win.set_w_delete(w("lj_delete").into());
+    win.set_w_change(w("lj_change").into());
+    win.set_w_pick_day(w("lj_pick_day").into());
     win.set_w_add(w("lj_log_else").into());
     win.set_w_add_photo(w("lj_pick_photo").into());
     win.set_w_photo_added(w("lj_photo_added").into());
@@ -1594,6 +1651,36 @@ fn wire(win: &JoeyWindow, st: &St, phone: &Rc<dyn AppPhone>) {
             st.entry = id.to_string();
             win.set_dialog(7);
         }
+    });
+    on!(on_entry_change, |win, st, phone| {
+        if let Some(Record::Entry(e)) = st.k.record(&st.entry) {
+            let (f, a) = littlejoey::forms::edit_form(&e, &tz(phone));
+            more::open_edit_form(&win, st, f, a);
+        }
+    });
+    on!(on_fm_date, |win, st, phone, i: i32| {
+        more::form_date(&win, st, phone, i.max(0) as usize);
+    });
+    on!(on_s1_date, |win, st, phone, which: i32| {
+        let _ = st;
+        let now = littlejoey::time::date_of(phone.now(), &tz(phone));
+        let weak = win.as_weak();
+        phone.pick_date(
+            (i32::from(now.year()), now.month() as u32, now.day() as u32),
+            Box::new(move |got| {
+                let Some((y, m, d)) = got else { return };
+                let _ = slint::invoke_from_event_loop(move || {
+                    if let Some(win) = weak.upgrade() {
+                        let day = format!("{y:04}-{m:02}-{d:02}");
+                        if which == 1 {
+                            win.set_s1_due(day.into());
+                        } else {
+                            win.set_s1_born(day.into());
+                        }
+                    }
+                });
+            }),
+        );
     });
     on!(on_entry_delete, |win, st, phone| {
         let id = st.entry.clone();

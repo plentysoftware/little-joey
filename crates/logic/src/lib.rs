@@ -7,7 +7,6 @@
 //! - [`act`]: the changes people make: children, timers, quick logs, Undo, the bin.
 //! - [`notes`]: the running timers' notifications and the channels.
 //! - [`sync`]: Plenty Connect's round, the live channel's news, Need a hand?.
-//! - [`rekey`]: records made before joining Plenty Connect take this phone's ids when it joins.
 //! - [`pages`]: Little Joey's own Settings pages.
 
 #![cfg_attr(
@@ -27,7 +26,6 @@ pub mod keep;
 pub mod notes;
 pub mod pages;
 pub mod phone;
-pub mod rekey;
 pub mod sync;
 
 /// The app colour (handover §3): terracotta.
@@ -39,7 +37,7 @@ pub const APP: &str = littlejoey::APP_KEY;
 /// The app's ID.
 pub const APP_ID: &str = littlejoey::APP_ID;
 /// The version.
-pub const VERSION: &str = "0.1.1";
+pub const VERSION: &str = "0.22.0";
 
 /// A word: Little Joey's own, else Plenty Core's.
 pub fn w(key: &str) -> String {

@@ -157,6 +157,11 @@ export component JoeyWindow inherits PlentyWindow {
     in property <string> entry-text;
     in property <string> w-delete: "Delete";
     callback entry-delete();
+    callback entry-change();
+    callback fm-date(int);
+    in property <string> w-pick-day;
+    callback s1-date(int);
+    in property <string> w-change;
     // a pasted link (Join Plenty Connect)
     in property <string> link-title;
     in-out property <string> link-text;
@@ -443,6 +448,8 @@ export component JoeyWindow inherits PlentyWindow {
                 VerticalLayout {
                     padding: 16px;
                     spacing: 8px;
+                    // rows keep their own height (two rows stretched 560 px apart on the Pixel)
+                    alignment: start;
                     if root.rows.length == 0: Text { text: root.nothing-yet; color: PlentyTheme.quiet; font-size: 1rem; horizontal-alignment: center; }
                     for r in root.rows: VerticalLayout {
                         spacing: 6px;
@@ -498,11 +505,15 @@ export component JoeyWindow inherits PlentyWindow {
                         Button { label: root.hand-label; main: true; clicked => { root.hand-tapped(); } }
                         Button { label: root.night-label; clicked => { root.night-tapped(); } }
                     }
-                    for m in root.more-rows: Row {
-                        label: m.title;
-                        line: m.line;
-                        opens: true;
-                        clicked => { root.more-tapped(m.id); }
+                    // a heading (Tools) is a heading, not a row that does nothing when tapped
+                    for m in root.more-rows: VerticalLayout {
+                        if m.id == "": SectionTitle { text: m.title; }
+                        if m.id != "": Row {
+                            label: m.title;
+                            line: m.line;
+                            opens: true;
+                            clicked => { root.more-tapped(m.id); }
+                        }
                     }
                 }
             }
@@ -578,8 +589,9 @@ export component JoeyWindow inherits PlentyWindow {
                 Text { text: root.s1-title; color: PlentyTheme.text; font-size: 1.571rem; font-weight: 700; wrap: word-wrap; }
                 Segmented { options: root.s1-kinds; chosen <=> root.s1-kind; }
                 TextBox { label: root.s1-name-label; text <=> root.s1-name; }
-                if root.s1-kind == 0: TextBox { label: root.s1-born-label; hint: root.s1-born-hint; text <=> root.s1-born; }
-                if root.s1-kind == 1: TextBox { label: root.s1-due-label; hint: root.s1-born-hint; text <=> root.s1-due; }
+                // the day through Android's date picker (a bare box with no hint of the format before)
+                if root.s1-kind == 0: Row { label: root.s1-born-label; value: root.s1-born == "" ? root.s1-born-hint : root.s1-born; opens: true; clicked => { root.s1-date(0); } }
+                if root.s1-kind == 1: Row { label: root.s1-due-label; value: root.s1-due == "" ? root.s1-born-hint : root.s1-due; opens: true; clicked => { root.s1-date(1); } }
                 if root.s1-kind == 0: Text { text: root.s1-fed-label; color: PlentyTheme.text; font-size: 1.071rem; font-weight: 600; }
                 if root.s1-kind == 0: HorizontalLayout {
                     spacing: 8px;
@@ -699,6 +711,8 @@ export component JoeyWindow inherits PlentyWindow {
                         half(pm) => { root.fm-half(i, pm); }
                     }
                     if f.kind == 6: Button { label: f.value == "" ? root.w-add-photo : root.w-photo-added; clicked => { root.fm-photo(i); } }
+                    // a day: Android's date picker (days were typed)
+                    if f.kind == 7: Row { label: f.label; value: f.value == "" ? root.w-pick-day : f.value; opens: true; clicked => { root.fm-date(i); } }
                 }
                 if root.fm-problem != "": Text { text: root.fm-problem; color: PlentyTheme.danger; font-size: 0.929rem; wrap: word-wrap; }
             }
@@ -818,6 +832,8 @@ export component JoeyWindow inherits PlentyWindow {
         main-danger: true;
         cancel-label: root.w-cancel;
         Text { text: root.entry-text; color: PlentyTheme.text; font-size: 1.071rem; wrap: word-wrap; }
+        // change its time, how much, wet or dirty, the note (it could only be deleted)
+        Button { label: root.w-change; tonal: true; clicked => { root.dialog = 0; root.entry-change(); } }
         main => { root.dialog = 0; root.entry-delete(); }
         cancel => { root.dialog = 0; }
     }

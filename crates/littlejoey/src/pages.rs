@@ -111,11 +111,18 @@ pub struct Book<'a> {
 
 impl Book<'_> {
     fn name_of(&self, person: &str) -> String {
-        self.people
+        // you are "You" when you've no name on the server yet (the Family page said ". Their parent")
+        let named = self
+            .people
             .iter()
             .find(|(id, _)| id == person)
-            .map(|(_, n)| n.clone())
-            .unwrap_or_else(|| w("lj_someone"))
+            .map(|(_, n)| n.trim().to_string())
+            .filter(|n| !n.is_empty());
+        match named {
+            Some(n) => n,
+            None if person == self.me || person.is_empty() => w("lj_you"),
+            None => w("lj_someone"),
+        }
     }
 
     fn mine(&self, child: &str, kinds: &[EntryType]) -> Vec<&Entry> {
@@ -764,13 +771,11 @@ pub fn page(b: &Book, id: &str, child: &Child, chip: usize) -> Page {
                 p.items
                     .push(item(Kind::Row, &format!("noise:{k}"), &w(word), "", ""));
             }
-            p.items.push(item(
-                Kind::Row,
-                "noise:stop",
-                &w("lj_noise_stop"),
-                &w("lj_noise_line"),
-                "",
-            ));
+            // the stop row says only that; how the sound is made is a note under it
+            p.items
+                .push(item(Kind::Row, "noise:stop", &w("lj_noise_stop"), "", ""));
+            p.items
+                .push(item(Kind::Note, "", &w("lj_noise_line"), "", ""));
             p.items
                 .push(item(Kind::Label, "", &w("lj_bedtime"), "", ""));
             for (i, (t, done)) in bedtime(b).iter().enumerate() {
@@ -858,9 +863,10 @@ pub fn page(b: &Book, id: &str, child: &Child, chip: usize) -> Page {
                 &child.name,
             ));
             if let Some(g) = child.birth_weight_g {
+                // opens the child's form, where it's changed (it did nothing)
                 p.items.push(item(
                     Kind::Row,
-                    "",
+                    "form:child",
                     &w("lj_birth_weight"),
                     "",
                     &format!("{:.2} kg", g as f64 / 1000.0),
