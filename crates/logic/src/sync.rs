@@ -49,8 +49,11 @@ pub fn round(client: &Client, k: &mut Kept, phone: &dyn Phone) -> Result<(usize,
         crate::keep::SyncInfo::change(&dir, |i| i.problem = e.clone());
         return Err(e);
     }
-    let report = match Engine::new(client, &Source(&k.store)).sync() {
-        Ok(r) => r,
+    // your own things back first after a reinstall or on a new phone (Plenty Core 0.32.0)
+    let prefix = client.prefix().unwrap_or_default();
+    let back = plenty_store::StoreRestore::new(&k.store, &prefix, &[littlejoey::COLLECTION]);
+    let report = match Engine::new(client, &Source(&k.store)).sync_restoring(&back) {
+        Ok((r, _)) => r,
         Err(e) => {
             crate::keep::SyncInfo::change(&dir, |i| i.problem = e.message.clone());
             return Err(e.message);
@@ -80,15 +83,25 @@ pub fn made_before_joining(id: &str) -> bool {
             .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
-/// Records made before joining take this phone's ids (`crate::rekey`); the child on Today follows its record.
-pub fn own_ids(k: &mut Kept, prefix: &str) -> Result<crate::rekey::Moves, String> {
-    let moves = crate::rekey::on_join(&k.store, littlejoey::COLLECTION, prefix, |id, _| {
+/// Records made before joining take this phone's ids (Plenty Core's `plenty_store::rekey`).
+fn rekey(store: &Store, prefix: &str) -> Result<plenty_store::rekey::Moves, String> {
+    plenty_store::rekey::on_join(store, littlejoey::COLLECTION, prefix, |id, _| {
         made_before_joining(id).then(|| format!("{prefix}{id}"))
-    })?;
+    })
+}
+
+/// The child on Today follows its record when it moved.
+fn follow_child(k: &mut Kept, moves: &plenty_store::rekey::Moves) {
     if let Some(to) = moves.get(&k.state.child) {
         k.state.child = to.clone();
         let _ = k.save();
     }
+}
+
+/// Records made before joining take this phone's ids; the child on Today follows its record.
+pub fn own_ids(k: &mut Kept, prefix: &str) -> Result<plenty_store::rekey::Moves, String> {
+    let moves = rekey(&k.store, prefix)?;
+    follow_child(k, &moves);
     Ok(moves)
 }
 
@@ -96,14 +109,18 @@ pub fn own_ids(k: &mut Kept, prefix: &str) -> Result<crate::rekey::Moves, String
 /// its prefix), then the records made before joining take this phone's ids. Nothing is sent until that's done.
 fn ready(client: &Client, k: &mut Kept) -> Result<(), String> {
     let prefix = client.prefix().unwrap_or_default();
-    if !crate::rekey::due(&k.store, littlejoey::COLLECTION, &prefix) {
-        return Ok(());
-    }
-    let mut report = plenty_sync::Report::default();
+    let due = plenty_store::rekey::due(&k.store, littlejoey::COLLECTION, &prefix);
+    let mut moved = None;
     Engine::new(client, &Source(&k.store))
-        .pull(&mut report)
+        .ready_to_push(due, || {
+            moved = Some(rekey(&k.store, &prefix)?);
+            Ok(())
+        })
         .map_err(|e| e.message)?;
-    own_ids(k, &prefix).map(|_| ())
+    if let Some(m) = moved {
+        follow_child(k, &m);
+    }
+    Ok(())
 }
 
 /// The notification number for Need a hand? calls.

@@ -422,7 +422,7 @@ pub fn open_form(win: &JoeyWindow, st: &mut Ui, id: &str, child: Option<&str>, n
     win.set_screen(8);
 }
 
-fn show_form(win: &JoeyWindow, st: &Ui) {
+pub(crate) fn show_form(win: &JoeyWindow, st: &Ui) {
     let Some(f) = &st.more.form else { return };
     win.set_fm_title(f.title.clone().into());
     win.set_fm_fields(model(
@@ -435,6 +435,15 @@ fn show_form(win: &JoeyWindow, st: &Ui) {
                     0 => 12,
                     h if h > 12 => h - 12,
                     h => h,
+                };
+                // a day shows as words ("Tue 1 Dec 2026"); the answer stays YYYY-MM-DD
+                let value = if x.kind == FieldKind::Date {
+                    value
+                        .parse::<jiff::civil::Date>()
+                        .map(|d| d.strftime("%a %-d %b %Y").to_string())
+                        .unwrap_or(value)
+                } else {
+                    value
                 };
                 FormField {
                     kind: x.kind.code(),
@@ -502,6 +511,28 @@ pub fn save_form(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
         return;
     };
     let mut answers = st.more.answers.clone();
+    // something already logged, changed: the same entry with its new day, time, amounts and note
+    if f.id == "edit" {
+        let id = st.entry.clone();
+        let Some(Record::Entry(mut e)) = st.k.record(&id) else {
+            st.more.form = None;
+            show_page_or_tabs(win, st, phone);
+            return;
+        };
+        let zone = littlejoey_logic::phone::tz(phone);
+        match littlejoey::forms::apply_edit(&mut e, &answers, phone.now(), &zone) {
+            Ok(()) => {
+                if st.k.put(&id, &Record::Entry(e), phone.now()).is_ok() {
+                    phone.run_job(jobs::SYNC, true);
+                }
+                st.more.form = None;
+                crate::say(win, &w("lj_changed"), false);
+                show_page_or_tabs(win, st, phone);
+            }
+            Err(problem) => win.set_fm_problem(problem.into()),
+        }
+        return;
+    }
     if f.id == "nightplan" {
         let me = me(st, phone);
         if let Some((other, _)) = people(st, phone).into_iter().find(|(p, _)| *p != me) {
@@ -694,6 +725,61 @@ pub fn data_action(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, id: &str
                 }
                 Err(e) => crate::say(win, &e, false),
             }
+            true
+        }
+        // Transfer between devices (Plenty Core 0.32.0's Tapped::Move): everything to a file where the person
+        // chooses, once over the Wi-Fi to a device nearby, from another device's code, and What's stored
+        "move_save" => {
+            match data::backup(&st.k, phone) {
+                Ok(zip) => {
+                    let name = data::backup_name(phone);
+                    let shown = name.clone();
+                    phone.save_file(
+                        &name,
+                        "application/zip",
+                        zip,
+                        Box::new(move |ok| {
+                            if ok {
+                                later(move |win, _st, _phone| {
+                                    crate::say(win, &fill("plenty_move_saved", &[&shown]), false);
+                                });
+                            }
+                        }),
+                    );
+                }
+                Err(e) => crate::say(win, &e, false),
+            }
+            true
+        }
+        "move_nearby" => {
+            send_nearby(win, st, phone);
+            true
+        }
+        "move_scan" => {
+            phone.scan_code(
+                &w("plenty_move_scan"),
+                Box::new(|code| {
+                    let Some(code) = code else { return };
+                    later(move |win, _st, _phone| receive_nearby(win, &code));
+                }),
+            );
+            true
+        }
+        "whats_stored" => {
+            let own = vec![fill(
+                "lj_stored_entries",
+                &[&st
+                    .k
+                    .store
+                    .list(littlejoey::COLLECTION)
+                    .map(|l| l.len())
+                    .unwrap_or(0)
+                    .to_string()],
+            )];
+            let (title, body) =
+                plenty_ui::transfer::whats_stored(phone.data_dir().as_deref(), &own);
+            ask(win, st, "", &title, &body, &w("ok"), false);
+            win.set_ask_no(SharedString::new());
             true
         }
         "lj_export_csv" => {
@@ -918,6 +1004,56 @@ pub fn form_half(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, i: usize, 
 }
 
 /// A photo for a moment, from Android's photo picker (no permission, no media listing).
+/// The edit form for something already logged (from the timeline's Change).
+pub fn open_edit_form(
+    win: &JoeyWindow,
+    st: &mut Ui,
+    f: littlejoey::forms::Form,
+    answers: HashMap<String, String>,
+) {
+    st.more.answers = answers;
+    st.more.edited = false;
+    st.more.form = Some(f);
+    win.set_fm_problem(SharedString::new());
+    show_form(win, st);
+    win.set_screen(8);
+}
+
+/// A day field tapped: Android's date picker, starting at its day (or today).
+pub fn form_date(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone, i: usize) {
+    let Some(key) = st
+        .more
+        .form
+        .as_ref()
+        .and_then(|f| f.fields.get(i))
+        .map(|x| x.key.clone())
+    else {
+        return;
+    };
+    let now = littlejoey::time::date_of(phone.now(), &littlejoey_logic::phone::tz(phone));
+    let at = st
+        .more
+        .answers
+        .get(&key)
+        .and_then(|v| v.parse::<jiff::civil::Date>().ok())
+        .unwrap_or(now);
+    let weak = win.as_weak();
+    phone.pick_date(
+        (i32::from(at.year()), at.month() as u32, at.day() as u32),
+        Box::new(move |got| {
+            let Some((y, m, d)) = got else { return };
+            let _ = slint::invoke_from_event_loop(move || {
+                let Some(win) = weak.upgrade() else { return };
+                crate::with_state(|st, _| {
+                    st.more.answers.insert(key, format!("{y:04}-{m:02}-{d:02}"));
+                    st.more.edited = true;
+                    show_form(&win, st);
+                });
+            });
+        }),
+    );
+}
+
 pub fn form_photo(win: &JoeyWindow, phone: &dyn AppPhone, i: usize) {
     let weak = win.as_weak();
     phone.pick_photo(Box::new(move |got| {
@@ -1202,6 +1338,73 @@ fn later(f: impl FnOnce(&JoeyWindow, &mut Ui, &dyn AppPhone) + Send + 'static) {
     let _ = slint::invoke_from_event_loop(move || {
         let Some(win) = crate::window() else { return };
         crate::with_state(|st, phone| f(&win, st, phone));
+    });
+}
+
+/// Send to a device nearby: everything offered once over the Wi-Fi, its code shown for the other device to scan
+/// (Plenty Core's `lan`). The code closes itself once it's been fetched.
+fn send_nearby(win: &JoeyWindow, st: &mut Ui, phone: &dyn AppPhone) {
+    let Some((host, package)) = phone.nearby() else {
+        crate::say(win, &w("plenty_move_no_wifi"), false);
+        return;
+    };
+    let bytes = match data::backup(&st.k, phone) {
+        Ok(b) => b,
+        Err(e) => {
+            crate::say(win, &e, false);
+            return;
+        }
+    };
+    let app = w("app_name");
+    match plenty_backup::lan::send(&host, &package, &app, bytes) {
+        Ok((offer, sender)) => {
+            let title = w("plenty_move_nearby");
+            win.set_qr_title(title.clone().into());
+            if let Some((wd, ht, px)) = plenty_ui::qr::rgba(&offer.link(), 6) {
+                let buf =
+                    slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(&px, wd, ht);
+                win.set_qr_code(slint::Image::from_rgba8(buf));
+            }
+            win.set_qr_hint(fill("plenty_move_nearby_hint", &[&app]).into());
+            win.set_dialog(12);
+            std::thread::spawn(move || {
+                let sent = sender.join().unwrap_or(false);
+                later(move |win, _st, _phone| {
+                    if win.get_dialog() == 12 && win.get_qr_title().as_str() == title {
+                        win.set_dialog(0);
+                    }
+                    if sent {
+                        crate::say(win, &w("plenty_move_nearby_done"), false);
+                    }
+                });
+            });
+        }
+        Err(_) => crate::say(win, &w("plenty_move_no_wifi"), false),
+    }
+}
+
+/// Scan another device's code: what it offers, fetched over the Wi-Fi and brought back as a backup file would be.
+fn receive_nearby(win: &JoeyWindow, code: &str) {
+    let Some(offer) = plenty_backup::lan::Offer::parse(code.trim()) else {
+        crate::say(win, &w("plenty_move_failed"), false);
+        return;
+    };
+    crate::say(win, &w("plenty_move_receiving"), false);
+    std::thread::spawn(move || {
+        let mut got = Vec::new();
+        let ok = plenty_backup::lan::receive(&offer, &mut got).is_ok() && !got.is_empty();
+        later(move |win, st, phone| {
+            if !ok {
+                crate::say(win, &w("plenty_move_failed"), false);
+                return;
+            }
+            let said = match data::restore(&mut st.k, phone, &got) {
+                Ok(n) => fill("lj_restored", &[&n.to_string()]),
+                Err(e) => e,
+            };
+            crate::say(win, &said, false);
+            crate::refresh(win, st, phone);
+        });
     });
 }
 

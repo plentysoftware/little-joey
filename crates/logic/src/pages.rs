@@ -305,12 +305,25 @@ pub fn notifications(s: &Settings, shared: bool) -> Page {
             section(
                 Some(&w("lj_g_quiet")),
                 vec![
-                    action(
+                    // a choice of the usual nights (the row did nothing when tapped)
+                    choice(
                         &w("lj_n_quiet"),
                         Some(&w("lj_n_quiet_info")),
-                        "lj_quiet",
-                        Some(&quiet_words(s)),
-                        false,
+                        "notify.quiet",
+                        QUIET
+                            .iter()
+                            .map(|(from, until)| {
+                                (
+                                    Value::Text(quiet_key(*from, *until)),
+                                    quiet_name(*from, *until),
+                                )
+                            })
+                            .collect(),
+                        Value::Text(
+                            s.quiet()
+                                .map(|q| quiet_key(q.from, q.until))
+                                .unwrap_or_default(),
+                        ),
                     ),
                     action(
                         &w("plenty_notifications_system"),
@@ -325,17 +338,34 @@ pub fn notifications(s: &Settings, shared: bool) -> Page {
     )
 }
 
-fn quiet_words(s: &Settings) -> String {
-    match s.quiet() {
-        Some(q) => fill(
-            "lj_child_line",
-            &[
-                &littlejoey::time::clock_of(q.from, false),
-                &littlejoey::time::clock_of(q.until, false),
-            ],
-        ),
-        None => w("lj_off"),
+/// Quiet hours' choices: off, then the usual nights (from, until; minutes after midnight).
+const QUIET: [(i32, i32); 5] = [
+    (-1, -1),
+    (21 * 60, 6 * 60),
+    (22 * 60, 6 * 60),
+    (22 * 60, 7 * 60),
+    (23 * 60, 7 * 60),
+];
+
+fn quiet_key(from: i32, until: i32) -> String {
+    if from < 0 {
+        String::new()
+    } else {
+        format!("{from}-{until}")
     }
+}
+
+fn quiet_name(from: i32, until: i32) -> String {
+    if from < 0 {
+        return w("lj_off");
+    }
+    fill(
+        "lj_child_line",
+        &[
+            &littlejoey::time::clock_of(from, false),
+            &littlejoey::time::clock_of(until, false),
+        ],
+    )
 }
 
 /// A choice or switch made on one of Little Joey's pages, kept in its settings (`notify.feedGap` 0 is off).
@@ -344,6 +374,14 @@ pub fn set(s: &mut Settings, key: &str, v: &Value) -> bool {
         return false;
     }
     let json = match v {
+        // quiet hours: "from-until" in minutes, or "" for off
+        Value::Text(t) if key == "notify.quiet" => match t.split_once('-') {
+            Some((f, u)) => match (f.parse::<i64>(), u.parse::<i64>()) {
+                (Ok(f), Ok(u)) => serde_json::json!({ "from": f, "until": u }),
+                _ => serde_json::Value::Null,
+            },
+            None => serde_json::Value::Null,
+        },
         Value::Bool(b) => serde_json::Value::Bool(*b),
         Value::Int(0) if key == "notify.feedGap" => serde_json::Value::Null,
         Value::Int(i) => serde_json::Value::from(*i),
@@ -370,6 +408,11 @@ mod tests {
         assert!(set(&mut s, "trackers.solids", &Value::Bool(true)));
         assert!(s.bool("trackers.solids"));
         assert!(set(&mut s, "notify.feedGap", &Value::Int(180)));
+        // quiet hours from their choice, and off again
+        assert!(set(&mut s, "notify.quiet", &Value::Text("1320-360".into())));
+        assert_eq!(s.quiet().map(|q| (q.from, q.until)), Some((1320, 360)));
+        assert!(set(&mut s, "notify.quiet", &Value::Text(String::new())));
+        assert!(s.quiet().is_none());
         assert_eq!(s.feed_gap(), Some(180));
         assert!(set(&mut s, "notify.feedGap", &Value::Int(0)));
         assert_eq!(s.feed_gap(), None);

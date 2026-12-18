@@ -34,6 +34,8 @@ pub enum FieldKind {
     Time,
     /// A photo from Android's photo picker (its hash once kept).
     Photo,
+    /// A day (Android's date picker through Plenty Core, Standard §6.6), `YYYY-MM-DD`; days were typed before.
+    Date,
 }
 
 impl FieldKind {
@@ -47,6 +49,7 @@ impl FieldKind {
             FieldKind::Note => 4,
             FieldKind::Time => 5,
             FieldKind::Photo => 6,
+            FieldKind::Date => 7,
         }
     }
 }
@@ -181,7 +184,7 @@ pub fn form(id: &str, child: Option<&Child>) -> Form {
                 hint(f("weight", "lj_weight_kg", FieldKind::Number, ""), "4.12"),
                 hint(f("length", "lj_length_cm", FieldKind::Number, ""), "54.5"),
                 hint(f("head", "lj_head_cm", FieldKind::Number, ""), "37.0"),
-                hint(f("day", "lj_day", FieldKind::Text, ""), "YYYY-MM-DD"),
+                f("day", "lj_day", FieldKind::Date, ""),
             ],
         ),
         "symptom" => (
@@ -196,7 +199,7 @@ pub fn form(id: &str, child: Option<&Child>) -> Form {
             "lj_first",
             vec![
                 f("what", "lj_what", FieldKind::Text, ""),
-                hint(f("day", "lj_day", FieldKind::Text, ""), "YYYY-MM-DD"),
+                f("day", "lj_day", FieldKind::Date, ""),
                 note_field(),
                 photo_field(),
             ],
@@ -209,7 +212,7 @@ pub fn form(id: &str, child: Option<&Child>) -> Form {
             "lj_teeth",
             vec![
                 f("what", "lj_which_tooth", FieldKind::Text, ""),
-                hint(f("day", "lj_day", FieldKind::Text, ""), "YYYY-MM-DD"),
+                f("day", "lj_day", FieldKind::Date, ""),
             ],
         ),
         "potty" => (
@@ -245,7 +248,7 @@ pub fn form(id: &str, child: Option<&Child>) -> Form {
                 f("what", "lj_vaccine_name", FieldKind::Text, ""),
                 f("batch", "lj_batch", FieldKind::Text, ""),
                 f("reaction", "lj_reaction", FieldKind::Text, ""),
-                hint(f("day", "lj_day", FieldKind::Text, ""), "YYYY-MM-DD"),
+                f("day", "lj_day", FieldKind::Date, ""),
             ],
         ),
         "visit" => (
@@ -253,7 +256,7 @@ pub fn form(id: &str, child: Option<&Child>) -> Form {
             vec![
                 f("what", "lj_what", FieldKind::Text, ""),
                 f("where", "lj_where", FieldKind::Text, ""),
-                hint(f("day", "lj_day", FieldKind::Text, ""), "YYYY-MM-DD"),
+                f("day", "lj_day", FieldKind::Date, ""),
                 time_field(),
             ],
         ),
@@ -325,7 +328,7 @@ pub fn form(id: &str, child: Option<&Child>) -> Form {
                     &[("fridge", "lj_fridge"), ("freezer", "lj_freezer")],
                     "freezer",
                 ),
-                hint(f("day", "lj_pumped_day", FieldKind::Text, ""), "YYYY-MM-DD"),
+                f("day", "lj_pumped_day", FieldKind::Date, ""),
             ],
         ),
         "stock" => (
@@ -382,7 +385,7 @@ pub fn form(id: &str, child: Option<&Child>) -> Form {
             vec![
                 f("", "lj_welcome_line", FieldKind::Note, ""),
                 f("name", "lj_name", FieldKind::Text, &c.name),
-                hint(f("day", "lj_born", FieldKind::Text, ""), "YYYY-MM-DD"),
+                f("day", "lj_born", FieldKind::Date, ""),
                 time_field(),
                 hint(f("weight", "lj_weight_kg", FieldKind::Number, ""), "3.40"),
                 hint(f("length", "lj_length_cm", FieldKind::Number, ""), "50.0"),
@@ -512,6 +515,105 @@ fn when(a: &HashMap<String, String>, now: i64, tz: &TimeZone) -> Result<i64, Str
 
 fn on(a: &HashMap<String, String>, k: &str) -> bool {
     a.get(k).is_some_and(|v| v == "on")
+}
+
+/// The form that changes something already logged (the timeline's and Today's Change): its day and time, when it
+/// ended, how much, wet or dirty, and the note, as far as the entry has them. Id `edit`.
+pub fn edit_form(e: &crate::model::Entry, tz: &TimeZone) -> (Form, HashMap<String, String>) {
+    use crate::model::EntryType as T;
+    let clock = |ms: i64| {
+        let z = crate::time::zoned(ms, tz);
+        format!("{:02}:{:02}", z.hour(), z.minute())
+    };
+    let mut fields = vec![
+        f("day", "lj_day", FieldKind::Date, ""),
+        f("time", "lj_time", FieldKind::Time, ""),
+    ];
+    let mut a: HashMap<String, String> = HashMap::new();
+    a.insert("day".into(), date_of(e.start, tz).to_string());
+    a.insert("time".into(), clock(e.start));
+    if let Some(end) = e.end {
+        fields.push(f("end", "lj_ended", FieldKind::Time, ""));
+        a.insert("end".into(), clock(end));
+    }
+    if e.ml.is_some() || matches!(e.kind, T::Bottle | T::Pump) {
+        fields.push(hint(f("ml", "lj_amount_ml", FieldKind::Number, ""), "120"));
+        a.insert("ml".into(), e.ml.map(|m| m.to_string()).unwrap_or_default());
+    }
+    if e.kind == T::Nappy {
+        fields.push(choice(
+            "wet",
+            "lj_how_wet",
+            &[
+                ("none", "lj_wet_none"),
+                ("bit", "lj_wet_bit"),
+                ("normal", "lj_wet_normal"),
+                ("heavy", "lj_wet_heavy"),
+            ],
+            "",
+        ));
+        a.insert(
+            "wet".into(),
+            match e.wet {
+                Some(crate::model::Wet::Bit) => "bit",
+                Some(crate::model::Wet::Normal) => "normal",
+                Some(crate::model::Wet::Heavy) => "heavy",
+                _ => "none",
+            }
+            .into(),
+        );
+        fields.push(f("dirty", "lj_dirty", FieldKind::Switch, ""));
+        a.insert(
+            "dirty".into(),
+            if e.dirty == Some(true) { "on" } else { "off" }.into(),
+        );
+    }
+    fields.push(note_field());
+    a.insert("note".into(), e.note.clone().unwrap_or_default());
+    (
+        Form {
+            id: "edit".into(),
+            title: w("lj_change_entry"),
+            fields,
+        },
+        a,
+    )
+}
+
+/// The edit form's answers put into the entry (its id, who logged it and its kind stay).
+pub fn apply_edit(
+    e: &mut crate::model::Entry,
+    a: &HashMap<String, String>,
+    now: i64,
+    tz: &TimeZone,
+) -> Result<(), String> {
+    let start = when(a, now, tz)?;
+    if let Some(end_t) = text(a, "end") {
+        let m = minutes(&end_t).ok_or_else(|| w("lj_check_time"))?;
+        let mut end = at_minute(date_of(start, tz), m, tz);
+        // ended after midnight
+        if end < start {
+            end += crate::DAY;
+        }
+        e.end = Some(end);
+    }
+    e.start = start;
+    if a.contains_key("ml") {
+        e.ml = num(a, "ml", 0.0, 2000.0)?.map(|v| v.round() as i64);
+    }
+    if let Some(wet) = text(a, "wet") {
+        e.wet = match wet.as_str() {
+            "bit" => Some(crate::model::Wet::Bit),
+            "normal" => Some(crate::model::Wet::Normal),
+            "heavy" => Some(crate::model::Wet::Heavy),
+            _ => Some(crate::model::Wet::None),
+        };
+    }
+    if a.contains_key("dirty") {
+        e.dirty = Some(on(a, "dirty"));
+    }
+    e.note = text(a, "note");
+    Ok(())
 }
 
 /// Saves form `id` with the answers `a` (key → value) for `child`. A problem comes back in plain words.
@@ -844,6 +946,45 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn a_logged_entry_is_changed_in_its_form() {
+        let z = tz();
+        let who = Who {
+            id: "p1".into(),
+            name: "Sarah".into(),
+            device: "d".into(),
+        };
+        // a nappy at 1:00 am Sydney time, wet, then changed to 2:30 am, heavy and dirty, with a note
+        let at = 1_797_000_000_000;
+        let mut e = crate::act::moment("c1", EntryType::Nappy, at, &who);
+        e.wet = Some(crate::model::Wet::Normal);
+        let (f, mut a) = edit_form(&e, &z);
+        assert_eq!(f.id, "edit");
+        assert!(f
+            .fields
+            .iter()
+            .any(|x| x.key == "day" && x.kind == FieldKind::Date));
+        assert_eq!(a.get("wet").map(String::as_str), Some("normal"));
+        a.insert("time".into(), "02:30".into());
+        a.insert("wet".into(), "heavy".into());
+        a.insert("dirty".into(), "on".into());
+        a.insert("note".into(), "after the bath".into());
+        apply_edit(&mut e, &a, at, &z).unwrap();
+        assert_eq!(crate::time::minute_of_day(e.start, &z), 150);
+        assert_eq!(e.wet, Some(crate::model::Wet::Heavy));
+        assert_eq!(e.dirty, Some(true));
+        assert_eq!(e.note.as_deref(), Some("after the bath"));
+        // a bottle's amount, and a time that isn't one
+        let mut b = crate::act::moment("c1", EntryType::Bottle, at, &who);
+        b.ml = Some(120);
+        let (_, mut a) = edit_form(&b, &z);
+        a.insert("ml".into(), "150".into());
+        apply_edit(&mut b, &a, at, &z).unwrap();
+        assert_eq!(b.ml, Some(150));
+        a.insert("time".into(), "25:99".into());
+        assert!(apply_edit(&mut b, &a, at, &z).is_err());
     }
 
     #[test]
