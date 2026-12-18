@@ -325,6 +325,19 @@ pub fn notifications(s: &Settings, shared: bool) -> Page {
                                 .unwrap_or_default(),
                         ),
                     ),
+                    // On the lock screen (Plenty Core 0.33.0's lock-screen words): a baby's feeds and medicines stay
+                    // off a locked phone if wanted
+                    choice(
+                        &w("lj_n_lock_screen"),
+                        Some(&w("lj_n_lock_screen_info")),
+                        littlejoey::settings::LOCK_SCREEN,
+                        vec![
+                            (Value::Text("everything".into()), w("lj_lock_everything")),
+                            (Value::Text("words".into()), w("lj_lock_words_only")),
+                            (Value::Text("nothing".into()), w("lj_lock_nothing")),
+                        ],
+                        Value::Text(s.lock_screen()),
+                    ),
                     action(
                         &w("plenty_notifications_system"),
                         Some(&w("plenty_notifications_system_info")),

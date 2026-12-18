@@ -594,6 +594,24 @@
     "lj_time_earlier": "Earlier",
     "lj_time_later": "Later",
     "lj_photo_not_jpeg": "That photo can't be used. Pick a JPEG photo from the phone.",
-    "lj_backups_desc": "Copies made once a day, kept on this phone and in a folder you pick"
+    "lj_backups_desc": "Copies made once a day, kept on this phone and in a folder you pick",
+    "lj_n_lock_screen": "On the lock screen",
+    "lj_n_lock_screen_info": "A locked phone can show everything, only \"Something from Little Joey\", or nothing from Little Joey.",
+    "lj_lock_everything": "Everything",
+    "lj_lock_words_only": "Little Joey's words only",
+    "lj_lock_nothing": "Nothing",
+    "lj_lock_words": "Something from Little Joey",
+    "lj_side_empty": "Choose something on the left to see it here",
+    "lj_syncs": "Your child's feeds, sleeps, nappies and notes",
+    "lj_help_q1": "How do I share with my partner?",
+    "lj_help_a1": "Two ways. Through your own Plenty Connect: Settings › Plenty Connect › Join Plenty Connect on each phone, then choose who looks after your child on the child's page. Or straight to the other phone: Settings › Other ways to sync › Sync with another device, and scan the code it shows.",
+    "lj_help_q2": "How do I time a breastfeed?",
+    "lj_help_a2": "On Today tap Feed, then Left or Right. Tap the other side to switch, Pause to stop the clock, and Done when the feed is over. The timer keeps going when the phone is locked.",
+    "lj_help_q3": "I logged something wrong. Can I fix it?",
+    "lj_help_a3": "Yes. Tap it on Timeline, then Change to fix its time, amount or note, or Delete to remove it. Deleted things wait in the bin for 30 days.",
+    "lj_help_q4": "What happens to my child's records if I lose my phone?",
+    "lj_help_a4": "Turn on Settings › Backups: a copy is made each day, and can go to a folder you pick. If you share through Plenty Connect or with another phone, those have a copy too.",
+    "lj_help_q5": "Why are the numbers on Trends not targets?",
+    "lj_help_a5": "Every baby is different. Trends shows your own child's numbers so you can spot a change; ask your nurse or GP if something worries you."
   }
 }

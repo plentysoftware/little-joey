@@ -127,6 +127,7 @@ pub fn defaults() -> Map<String, Value> {
         "notify.lowStock": true,
         "notify.shiftStart": true,
         "notify.quiet": null,
+        "notify.lockScreen": "everything",
         "widget.style": "app",
         "colours.idea": "terracotta",
         "online.homeAssistant": false
@@ -136,7 +137,11 @@ pub fn defaults() -> Map<String, Value> {
 
 /// The keys that never leave this phone (handover §9.4: NFC stickers, widget style; App lock and the backup folder
 /// are Plenty Core's own phone-only settings).
-pub const PHONE_ONLY: &[&str] = &["nfc.stickers", "widget.style"];
+pub const PHONE_ONLY: &[&str] = &["nfc.stickers", "widget.style", LOCK_SCREEN];
+
+/// What notifications show on a locked phone (Plenty Core 0.33.0's lock-screen words): `everything`, `words` (Little
+/// Joey's plain words only) or `nothing`. Each phone's own.
+pub const LOCK_SCREEN: &str = "notify.lockScreen";
 
 /// The three Colour ideas: (key, app colour, accent).
 pub const COLOUR_IDEAS: &[(&str, u32, u32)] = &[
@@ -188,6 +193,14 @@ impl Settings {
     /// A number, or none (a switched-off choice like the feed gap is `null`).
     pub fn int(&self, key: &str) -> Option<i64> {
         self.get(key).as_i64()
+    }
+
+    /// On the lock screen: `everything`, `words` or `nothing` (anything else reads as `everything`).
+    pub fn lock_screen(&self) -> String {
+        match self.text(LOCK_SCREEN).as_str() {
+            x @ ("words" | "nothing") => x.to_string(),
+            _ => "everything".into(),
+        }
     }
 
     /// A word.
@@ -348,6 +361,17 @@ mod tests {
         assert_eq!(odd.feed_gap(), None, "out of range");
         assert_eq!(odd.tiles(), vec!["feed", "pump", "sleep", "nappy"]);
         assert_eq!(odd.night().from, 19 * 60);
+    }
+
+    #[test]
+    fn lock_screen_reads_its_three_choices() {
+        let mut s = Settings::default();
+        assert_eq!(s.lock_screen(), "everything");
+        s.put(LOCK_SCREEN, json!("words"));
+        assert_eq!(s.lock_screen(), "words");
+        s.put(LOCK_SCREEN, json!("rubbish"));
+        assert_eq!(s.lock_screen(), "everything");
+        assert!(!s.travelling().contains_key(LOCK_SCREEN));
     }
 
     #[test]

@@ -6,6 +6,8 @@ local.properties
 .DS_Store
 captures/
 *.keystore
+# the debug key is no secret (it signs only the .debug app), kept so each debug build installs over the last
+!android/app/debug.keystore
 *.jks
 
 # Rust
