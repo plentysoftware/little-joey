@@ -1,5 +1,27 @@
 # Little Joey: status
 
+**0.22.0 (beta), branch `rust`, not released** (the main session releases). Released before: 0.1.1 (17 Dec), 0.1.0 (16 Dec). VERSION_CODE 22 (221 armv7, 222 x86_64, 223 arm64).
+
+## 0.22.0 (18 Dec, the alignment round)
+- **Plenty Core 0.32.0** (`origin/main` 43bf3ad, the v0.32.0 content): `Tapped::Move` answered in `settings_action` (Save to a folder through Android's file maker, Share, Send to a device nearby and Scan another device's code over Plenty Core's `lan`, From a file, What's stored); Other ways to sync's rows open their pages (Core's `Nav::tap`); `sync_restoring` with `plenty_store::StoreRestore`; `crates/logic/src/rekey.rs` gone for `plenty_store::rekey` and `Engine::ready_to_push`; Slint from `tools/slint.sh`; Screens with `PLENTY_SCREENS_BEFORE=tools/screens-before.sh`, 180 minutes.
+- **The Pixel's findings (1.2.0 §8):** 1 Sync with another device (Core 0.32.0); 2 More's Tools is a heading (a Label item was drawn as a row); 3 step 2's Plenty Connect opens its page and the join link box; 4 Trends count today and only days since the first thing logged; 5 Born, due and every day in a form use Android's date picker (`FieldKind::Date`); 6 the Family page says You for a nameless parent; 7 the first timer says why it asks for notifications; 8 "Turn night look on/off"; 9 the white-noise stop row is short, its words a note; 10 and 11 the timeline's rows keep their height, and a logged entry can be changed (day, time, end, how much, wet or dirty, note: `forms::edit_form`/`apply_edit`); 12 join by QR or the Plenty Connect on the phone waits for Plenty Core 0.33.0 (brief step 5).
+- **Alignment findings part 3 §2:** 3 Birth weight opens the child's form, Quiet hours is a choice of the usual nights, Running timers opens Android's notification settings; 4 the date picker (above). 1 the + over Today's summary: the 96 px space under Today's last line was already there, check on the Pixel.
+- Runs: see the end.
+
+## Feature parity (0.22.0)
+Little Joey had no Kotlin app; this is the design handover 3.0.0 and everything agreed since. ✓ built and tested; ◐ built, waits for the Pixel.
+- ✓ First open (Start fresh, Bring in a backup, Join Plenty Connect, privacy), Add a child (born or on the way, twins), sharing step
+- ✓ Today: timer cards and tiles, Feed, Nappy, Log something else, the bottle, breastfeed timer with sides, summary line
+- ✓ Timeline with search, delete with Undo, change an entry (0.22.0) · ✓ Trends (7 days, 30 days, since birth; today counted, 0.22.0)
+- ✓ More: Need a hand?, night look, Last 24 hours, Family, Health (growth with WHO band, medicines, vaccines, visits), Feeding (stash, formula and stock, solids, pump), Memories (firsts, journal, baby book PDF, monthly card), Night shifts, Routines and white noise, Teething and potty, feeding light, Babysitter mode, Feeding both, nurse or GP PDF
+- ✓ A child's page, who looks after them (Off, View, Log, Edit), log only
+- ◐ Plenty Connect with the live channel and Need a hand? straight away · ◐ Sync with another device (QR pairing) · ✓ Transfer between devices (0.22.0) · ✓ Backups (daily, newest 7, a folder), Your data (CSV, Baby Buddy both ways), the bin in backups
+- ✓ Widget, four tiles, three shortcuts, NFC stickers · ✓ App lock, Hide from screenshots, Make it yours with Colour ideas, Notifications (quiet hours, 0.22.0), Permissions, About
+- ✓ Date picker for every day (0.22.0) · ✓ Plenty Core's time picker for times
+- Left out, with the reason: Home Assistant (held for 0.2.0, Declan); "What this app sends" switches (Declan's answer 6, 16 Dec: everything syncs; a child's whole log is one collection); joining by QR code or the Plenty Connect already on the phone (Plenty Core 0.33.0's Join flow, brief step 5); a Household check (its walk joins by opening a join link, which Little Joey takes only from Plenty Core 0.33.0's Join flow; added then); tablets' two columns (Plenty Core's two-column list piece).
+
+## Before 0.22.0
+
 ## Version
 - **On Plenty Core 0.31.1 (17 Dec):** the `plenty-core` submodule is at the released `v0.31.1` (488bed2; a text box opens the keyboard only on a tap), not this app's own Core branch; 0.30.0's changes are in (Help's Plenty Software row answered with `Tapped::Open`, privacy and export at their defaults, Slint's private keyboard patch after the download); the Screens check uses the submodule's own `tools/screens.py` (it carries on after a form's Save) instead of the `screens-tool` branch's. Gradle gets 4 GB on GitHub on the command line (with `-p android` it never read the repo's `gradle.properties`, so packaging ran on the 512 MB default and sometimes ran out). (was 0.28.0). The bin in backups is Plenty Core's `plenty_store::binfile` (`bin.json`); a backup made before still brings its bin back (test). Add a child's step 1 is a plain ScrollView again: Core 0.31.1 does what 6a3251c's drag workaround did. `rust` 84697c4: Build 50003470537 and Screens 50003470001 green (83 pictures on the phone; the walk goes through Add a child and Back leaves step 1 on all six).
 
@@ -82,3 +104,5 @@ Home Assistant (held for 0.2.0).
 ## Open questions
 
 None new.
+
+## Runs
