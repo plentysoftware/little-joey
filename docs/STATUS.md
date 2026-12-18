@@ -106,3 +106,5 @@ Home Assistant (held for 0.2.0).
 None new.
 
 ## Runs
+
+Paused 18 Dec, 18:50 (laptop drive at 63°C), watching the 0.22.0 runs. Build 50248162869 green (66af4a3); Screens 50248162863 (66af4a3) running; Household waits for Core 0.33.0's Join flow. Next: watch them to the end, fix anything red, then fill this section with the final ids.
