@@ -107,4 +107,7 @@ None new.
 
 ## Runs
 
-Paused 18 Dec, 18:50 (laptop drive at 63°C), watching the 0.22.0 runs. Build 50248162869 green (66af4a3); Screens 50248162863 (66af4a3) running; Household waits for Core 0.33.0's Join flow. Next: watch them to the end, fix anything red, then fill this section with the final ids.
+0.22.0 on `rust` at 66af4a3 (18 Dec):
+- Build 50248162869: green.
+- Screens 50248162863: green (every variant).
+- Household: none yet; Little Joey has no Household check until Core 0.33.0's Join flow (PR #15) lands, then it is added as the release note for 0.33.0 says.
