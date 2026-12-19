@@ -65,8 +65,8 @@ Made-up content: tools/screens-before.sh (done).
   - Children: opened Children
 - `026.png` tablet: Settings › Children › Sam
   - Sam: opened Sam
-- `027.png` tablet: Settings › Children › Sam › Name or nickname, Sam. Sun 19 Jul
-  - Name or nickname, Sam. Sun 19 Jul: opened About Sam
+- `027.png` tablet: Settings › Children › Sam › Name or nickname, Sam. Mon 20 Jul
+  - Name or nickname, Sam. Mon 20 Jul: opened About Sam
 - `028.png` tablet: Settings › Children › Sam › Birth weight, 3.35 kg
   - Birth weight, 3.35 kg: opened About Sam
 - `029.png` tablet: Settings › Children › Sam › For the growth chart, Girl
@@ -75,8 +75,8 @@ Made-up content: tools/screens-before.sh (done).
   - Who looks after them. Can edit · View only · Log only: opened a dialog
 - `031.png` tablet: Settings › Children › Bub
   - Bub: opened Bub
-- `032.png` tablet: Settings › Children › Bub › Name or nickname, Bub. Fri 18 Dec
-  - Name or nickname, Bub. Fri 18 Dec: opened About Bub
+- `032.png` tablet: Settings › Children › Bub › Name or nickname, Bub. Sat 19 Dec
+  - Name or nickname, Bub. Sat 19 Dec: opened About Bub
 - `033.png` tablet: Settings › Children › Bub › Who looks after them. Can edit · View only · Log only (over the page)
   - Who looks after them. Can edit · View only · Log only: opened a dialog
 - `034.png` tablet: Settings › Children › Add a child
@@ -188,7 +188,7 @@ Made-up content: tools/screens-before.sh (done).
 - `085.png` tablet: Settings › Notifications › How you're going (switched)
   - How you're going: switched on, then back
 - `086.png` tablet: Settings › Notifications › Low stock (nappies, wipes, cream, formula) (switched)
-  - Low stock (nappies, wipes, cream, formula): switched on, then back
+  - Low stock (nappies, wipes, cream, formula): switched (no change shown), then back
 - `087.png` tablet: Settings › Notifications › Night shift starting (switched)
   - Night shift starting: switched on, then back
 - `088.png` tablet: Settings › Notifications › Quiet hours, Off (over the page)
