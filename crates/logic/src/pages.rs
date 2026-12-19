@@ -442,6 +442,7 @@ mod tests {
             let said = match *k {
                 "nfc.stickers" => "nfc stickers",
                 "widget.style" => "widgets",
+                "notify.lockScreen" => "lock screen",
                 other => other,
             };
             assert!(words.contains(said), "{k}");
