@@ -1,133 +1,133 @@
 # screens-rust-tablet: success
 
-- commit: 66af4a3de52c28e25037b68528987bcce6b858bd
+- commit: b29461d5004b9276dc7940989fc5462749cdecb2
 - ref: rust
-- run: https://github.com/plentysoftware/little-joey/actions/runs/50248162863
-- time: 2026-12-18T09:16:56Z
+- run: https://github.com/plentysoftware/little-joey/actions/runs/50407256082
+- time: 2026-12-19T00:25:03Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-warning: little-joey@0.22.0: 5971 |             viewport-height: rows.preferred-height;
-warning: little-joey@0.22.0:      |             ^^^^^^^^^^^^^^^
-    Finished `release` profile [optimized] target(s) in 1m 28s
-     Copying libraries to /home/runner/work/little-joey/little-joey/crates/app/jniLibs
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-Daemon will be stopped at the end of the build 
-> Task :app:preBuild UP-TO-DATE
-> Task :app:preDebugBuild UP-TO-DATE
-> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
-> Task :app:generateDebugResources
-> Task :app:packageDebugResources
-> Task :shell:preBuild UP-TO-DATE
-> Task :shell:preDebugBuild UP-TO-DATE
-> Task :shell:processDebugNavigationResources
-> Task :app:processDebugNavigationResources
-> Task :shell:generateDebugResources
-> Task :shell:packageDebugResources
-> Task :app:javaPreCompileDebug
-> Task :app:generateDebugAssets UP-TO-DATE
-> Task :shell:generateDebugAssets UP-TO-DATE
-> Task :shell:javaPreCompileDebug
-> Task :shell:mergeDebugAssets
-> Task :shell:parseDebugLocalResources
-> Task :app:parseDebugLocalResources
-> Task :app:mergeDebugAssets
-> Task :app:compressDebugAssets
-> Task :shell:generateDebugRFile
-> Task :app:generateDebugRFile
-> Task :app:generateDebugGlobalSynthetics
-> Task :shell:compileDebugKotlin NO-SOURCE
-
-> Task :shell:compileDebugJavaWithJavac
-Note: Some input files use or override a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-
-> Task :shell:compressDebugJavaRes NO-SOURCE
-> Task :shell:bundleLibCompileToJarDebug
-> Task :app:compileDebugKotlin NO-SOURCE
-> Task :app:checkDebugDuplicateClasses
-> Task :app:compileDebugJavaWithJavac
-> Task :app:compressDebugJavaRes NO-SOURCE
-> Task :app:desugarDebugFileDependencies
-> Task :app:mergeDebugJavaResource
-> Task :app:mapDebugSourceSetPaths
-> Task :shell:writeDebugAarMetadata
-> Task :app:compileDebugNavigationResources
-> Task :shell:bundleLibRuntimeToDirDebug
-> Task :app:checkDebugAarMetadata
-> Task :app:createDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksDebug
-> Task :shell:extractDeepLinksDebug
-
-> Task :shell:processDebugManifest
-/home/runner/work/little-joey/little-joey/plenty-core/crates/plenty-shell/android/src/main/AndroidManifest.xml:95:9-96:96 Warning:
-	activity#com.journeyapps.barcodescanner.CaptureActivity@android:screenOrientation was tagged at AndroidManifest.xml:95 to replace other declarations but no other declaration present
-
-> Task :app:mergeDebugResources
-
-> Task :app:processDebugMainManifest
-/home/runner/work/little-joey/little-joey/android/app/src/main/AndroidManifest.xml:26:37-70 Warning:
-	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
-The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
-/home/runner/work/little-joey/little-joey/android/app/src/debug/AndroidManifest.xml Warning:
-	uses-permission#android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
-
-> Task :app:processDebugManifest
-> Task :shell:mapDebugSourceSetPaths
-> Task :app:processDebugManifestForPackage
-> Task :shell:compileDebugLibraryResources
-> Task :app:mergeDebugJniLibFolders
-> Task :shell:mergeDebugJniLibFolders
-> Task :shell:mergeDebugNativeLibs NO-SOURCE
-> Task :shell:copyDebugJniLibsProjectOnly
-> Task :app:mergeDebugNativeLibs
-> Task :app:processDebugResources
-
-> Task :app:stripDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: liblittle_joey.so. Run with --info option to learn more.
-
-> Task :app:dexBuilderDebug
-> Task :app:mergeProjectDexDebug
-> Task :app:mergeExtDexDebug
-> Task :app:validateSigningDebug
-> Task :app:writeDebugAppMetadata
-> Task :app:writeDebugSigningConfigVersions
-> Task :shell:checkDebugAarMetadata
-> Task :shell:stripDebugDebugSymbols NO-SOURCE
-> Task :shell:copyDebugJniLibsProjectAndLocalJars
-> Task :shell:extractDebugAnnotations
-> Task :shell:extractDeepLinksForAarDebug
-> Task :shell:mergeDebugGeneratedProguardFiles
-> Task :shell:mergeDebugConsumerProguardFiles
-> Task :shell:prepareDebugArtProfile
-> Task :shell:prepareLintJarForPublish
-> Task :shell:mergeDebugJavaResource
-> Task :shell:syncDebugLibJars
-> Task :shell:bundleDebugAar
-> Task :shell:assembleDebug
-> Task :app:mergeLibDexDebug
-
-> Task :app:packageDebug
-There are no .so files available to package in the APK for arm64-v8a.
-There are no .so files available to package in the APK for armeabi-v7a.
-
-> Task :app:createDebugApkListingFileRedirect
-> Task :app:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1797579803784.json
-
-[Incubating] Problems report is available at: file:///home/runner/work/little-joey/little-joey/android/build/reports/problems/problems-report.html
-
-Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
-
-You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
-
-For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
-
-BUILD SUCCESSFUL in 19s
-63 actionable tasks: 63 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
-131 screenshots, 0 problems: out/report.md
+walk: tablet: Settings › Children › Log for both (twins)
+walk: tablet: Settings › Trackers and buttons
+walk: tablet: Settings › Trackers and buttons › Breastfeeding
+walk: tablet: Settings › Trackers and buttons › Bottles
+walk: tablet: Settings › Trackers and buttons › Pumping and milk stash
+walk: tablet: Settings › Trackers and buttons › Solids and allergens
+walk: tablet: Settings › Trackers and buttons › Sleep and awake time
+walk: tablet: Settings › Trackers and buttons › Nappies
+walk: tablet: Settings › Trackers and buttons › Cloth nappies
+walk: tablet: Settings › Trackers and buttons › Tummy time, bath and play
+walk: tablet: Settings › Trackers and buttons › Medicines and temperature
+walk: tablet: Settings › Trackers and buttons › Growth and vaccines
+walk: tablet: Settings › Trackers and buttons › Teething and potty
+walk: tablet: Settings › Trackers and buttons › Moments and journal
+walk: tablet: Settings › Trackers and buttons › Before baby
+walk: tablet: Settings › Trackers and buttons › For the parents
+walk: tablet: Settings › Trackers and buttons › Hand, Right
+walk: tablet: Settings › Trackers and buttons › Gentle vibration
+walk: tablet: Settings › Trackers and buttons › NFC stickers
+walk: tablet: Settings › Night look
+walk: tablet: Settings › Night look › Night look, When it gets dark
+walk: tablet: Settings › Night look › From, 7:00pm
+walk: tablet: Settings › Night look › Until, 7:00am
+walk: tablet: Settings › Night look › Also when the phone goes dark
+walk: tablet: Settings › Night look › Dimmer screen while it's on
+walk: tablet: Settings › Night look › Bigger buttons at night
+walk: tablet: Settings › Night look › Keep the screen on during a feed
+walk: tablet: Settings › Notifications
+walk: tablet: Settings › Notifications › Running timers
+walk: tablet: Settings › Notifications › When someone logs something
+walk: tablet: Settings › Notifications › Need a hand?
+walk: tablet: Settings › Notifications › Get Need a hand? straight away
+walk: tablet: Settings › Notifications › Who's on handover
+walk: tablet: Settings › Notifications › Only when I'm on
+walk: tablet: Settings › Notifications › Feed-gap nudge, Off
+walk: tablet: Settings › Notifications › Formula bottle an hour old
+walk: tablet: Settings › Notifications › Medicines
+walk: tablet: Settings › Notifications › Milk use-by
+walk: tablet: Settings › Notifications › Pump parts wash
+walk: tablet: Settings › Notifications › Tummy time goal
+walk: tablet: Settings › Notifications › Water while breastfeeding
+walk: tablet: Settings › Notifications › How you're going
+walk: tablet: Settings › Notifications › Low stock (nappies, wipes, cream, formula)
+walk: tablet: Settings › Notifications › Night shift starting
+walk: tablet: Settings › Notifications › Quiet hours, Off
+walk: tablet: Settings › Notifications › On the lock screen, Everything
+walk: tablet: Settings › Notifications › Notification settings
+walk: tablet: Settings › Permissions
+walk: tablet: Settings › Permissions › Notifications, Allowed
+walk: tablet: Settings › Permissions › App permissions
+walk: tablet: Settings › Make it yours
+walk: tablet: Settings › Make it yours › Add the Today widget
+walk: tablet: Settings › Make it yours › Add the Quick Settings tiles
+walk: tablet: Settings › Make it yours › Widget style, Match the app
+walk: tablet: Settings › Make it yours › Colour ideas, Terracotta
+walk: tablet: Settings › Make it yours › Theme, True black
+walk: tablet: Settings › Make it yours › App colour
+walk: tablet: Settings › Make it yours › Accent
+walk: tablet: Settings › Make it yours › Same colours in every Plenty app
+walk: tablet: Settings › Make it yours › Style, Plenty
+walk: tablet: Settings › Make it yours › Corners, Round
+walk: tablet: Settings › Make it yours › Spacing, Normal
+walk: tablet: Settings › Make it yours › Names under the tabs, Always
+walk: tablet: Settings › Accessibility
+walk: tablet: Settings › Accessibility › Text size, Normal
+walk: tablet: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
+walk: tablet: Settings › Accessibility › Bold text
+walk: tablet: Settings › Accessibility › High contrast
+walk: tablet: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
+walk: tablet: Settings › Accessibility › Easier reading spacing
+walk: tablet: Settings › Accessibility › Show ticks on switches
+walk: tablet: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
+walk: tablet: Settings › Accessibility › Bigger buttons
+walk: tablet: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
+walk: tablet: Settings › Accessibility › No swiping
+walk: tablet: Settings › Accessibility › Less motion
+walk: tablet: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
+walk: tablet: Settings › Accessibility › Messages stay longer
+walk: tablet: Settings › Accessibility › Phone's accessibility settings
+walk: tablet: Settings › Language and region
+walk: tablet: Settings › Language and region › Language, English
+walk: tablet: Settings › Language and region › Region, As the phone: Australia
+walk: tablet: Settings › Language and region › Format
+walk: tablet: Settings › Language and region › Format › Units, Region default: Metric
+walk: tablet: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
+walk: tablet: Settings › Language and region › Format › Currency, Region default: AUD
+walk: tablet: Settings › Language and region › Format › Thousands marks, $1,234.00
+walk: tablet: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
+walk: tablet: Settings › Language and region › Format › Date format, Region default: 19/12/2026
+walk: tablet: Settings › Language and region › Format › Time format, Region default: 12-hour
+walk: tablet: Settings › Language and region › Format › First day of the week, Region default: Monday
+walk: tablet: Settings › Format
+walk: tablet: Settings › Privacy and security
+walk: tablet: Settings › Privacy and security › App lock, Off
+walk: tablet: Settings › Privacy and security › Hide from screenshots
+walk: tablet: Settings › Privacy and security › Offline mode
+walk: tablet: Settings › Privacy and security › Use a proxy or Tor, Off
+walk: tablet: Settings › Privacy and security › What this app sent. Nothing this month
+walk: tablet: Settings › Privacy and security › Share privately
+walk: tablet: Settings › Privacy and security › Plain file names
+walk: tablet: Settings › Help
+walk: tablet: Settings › Help › How do I share with my partner?
+walk: tablet: Settings › Help › How do I time a breastfeed?
+walk: tablet: Settings › Help › I logged something wrong. Can I fix it?
+walk: tablet: Settings › Help › What happens to my child's records if I lose my phone?
+walk: tablet: Settings › Help › Why are the numbers on Trends not targets?
+walk: tablet: Settings › Help › Is it really free? What's the catch?
+walk: tablet: Settings › Help › Do I need a server or an account?
+walk: tablet: Settings › Help › How do I keep my things safe?
+walk: tablet: Settings › Help › How do I get updates?
+walk: tablet: Settings › Help › More help on the web
+walk: tablet: Settings › About
+walk: tablet: Settings › About › App version, 0.22.0
+walk: tablet: Settings › About › Core version, 0.33.0
+walk: tablet: Settings › About › Made by, Plenty Software
+walk: tablet: Settings › About › What's new
+walk: tablet: Settings › About › This copy isn't signed with Plenty Software's key. It may be a test copy, or it may have been changed. Get the app from the Plenty Apps repository in F-Droid to be sure.
+walk: tablet: Settings › About › Privacy
+walk: tablet: Settings › Plenty Software
+140 screenshots, 0 problems: out/report.md
 ```
