@@ -1,0 +1,623 @@
+# Screens check: org.plentysoftware.littlejoey.debug
+
+## Problems
+
+None.
+
+The app's language: en-AU.
+
+## normal
+
+- `001.png` normal: joining
+- `002.png` normal: main screen
+- `003.png` normal: the Timeline tab
+  - Timeline tab: pictured
+- `004.png` normal: the Trends tab
+  - Trends tab: pictured
+- `005.png` normal: the More tab
+  - More tab: pictured
+- `006.png` normal: Settings
+- `007.png` normal: Settings › Plenty Connect
+  - Plenty Connect: opened Plenty Connect
+- `008.png` normal: Settings › Plenty Connect › Sync now (over the page)
+  - Sync now: changed the page
+- `009.png` normal: Settings › Plenty Connect › Sync in the background, Every 15 minutes (over the page)
+  - Sync in the background, Every 15 minutes: opened a dialog
+  - Encrypted link, On: did nothing on screen
+- `010.png` normal: Settings › Other ways to sync
+  - Other ways to sync: opened Other ways to sync
+- `011.png` normal: Settings › Other ways to sync › Sync with another device, Off
+  - Sync with another device, Off: opened Sync with another device
+- `012.png` normal: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+  - Pair a device: opened Pair a device
+- `013.png` normal: Settings › Your data
+  - Your data: opened Your data
+  - Choose what to export: opened another app or Android's own screen
+  - Choose what to import: opened another app or Android's own screen
+- `014.png` normal: Settings › Your data › Transfer between devices
+  - Transfer between devices: opened Move your data
+  - Save to a folder: opened another app or Android's own screen
+  - Share: opened another app or Android's own screen
+- `015.png` normal: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
+  - Send to a device nearby: opened a dialog
+  - From a file: did nothing on screen
+  - Report for the nurse or GP: opened another app or Android's own screen
+  - Export as CSV: opened another app or Android's own screen
+  - Export for Baby Buddy: opened another app or Android's own screen
+  - Bring in from Baby Buddy: opened another app or Android's own screen
+- `016.png` normal: Settings › Your data › What's stored (over the page)
+  - What's stored: opened a dialog
+- `017.png` normal: Settings › Backups
+  - Backups: opened Backups
+  - Backup folder, Not chosen: opened another app or Android's own screen
+  - Back up now, 9 minutes ago: opened another app or Android's own screen
+- `018.png` normal: Settings › Recycle bin
+  - Recycle bin: opened Recycle bin
+- `019.png` normal: Settings › Recycle bin › Use the recycle bin (switched)
+  - Use the recycle bin: switched on, then back
+- `020.png` normal: Settings › Children
+  - Children: opened Children
+- `021.png` normal: Settings › Children › Sam
+  - Sam: opened Sam
+- `022.png` normal: Settings › Children › Sam › Name or nickname, Sam. Sun 19 Jul
+  - Name or nickname, Sam. Sun 19 Jul: opened About Sam
+- `023.png` normal: Settings › Children › Sam › Birth weight, 3.35 kg
+  - Birth weight, 3.35 kg: opened About Sam
+- `024.png` normal: Settings › Children › Sam › For the growth chart, Girl
+  - For the growth chart, Girl: opened About Sam
+- `025.png` normal: Settings › Children › Sam › Who looks after them. Can edit · View only · Log only (over the page)
+  - Who looks after them. Can edit · View only · Log only: opened a dialog
+- `026.png` normal: Settings › Children › Add a child
+  - Add a child: opened Step 1 of 2
+- `027.png` normal: Settings › Children › Add a child › Bub's here (switched)
+  - Bub's here: switched (no change shown), then back
+- `028.png` normal: Settings › Children › Add a child › On the way (switched)
+  - On the way: switched on, then back
+- `029.png` normal: Settings › Children › Add a child › Born, Pick a day
+  - Born, Pick a day: opened 2026
+- `030.png` normal: Settings › Children › Add a child › Breast (switched)
+  - Breast: switched on, then back
+- `031.png` normal: Settings › Children › Add a child › Bottle (switched)
+  - Bottle: switched on, then back
+- `032.png` normal: Settings › Children › Add a child › Both (switched)
+  - Both: switched (no change shown), then back
+- `033.png` normal: Settings › Children › Add a child › + Twins? Add another child (over the page)
+  - + Twins? Add another child: changed the page
+- `034.png` normal: Settings › Children › Add a child › Next (back to Children)
+  - Next: closed Step 1 of 2, back to Children
+  - (opened Step 1 of 2 again to carry on)
+- `035.png` normal: Settings › Children › Bub
+  - Bub: opened Bub
+- `036.png` normal: Settings › Children › Bub › Name or nickname, Bub. Fri 18 Dec
+  - Name or nickname, Bub. Fri 18 Dec: opened About Bub
+- `037.png` normal: Settings › Children › Bub › Who looks after them. Can edit · View only · Log only (over the page)
+  - Who looks after them. Can edit · View only · Log only: opened a dialog
+- `038.png` normal: Settings › Children › Add one that's on the way
+  - Add one that's on the way: opened Step 1 of 2
+- `039.png` normal: Settings › Children › Add one that's on the way › Due date, Pick a day
+  - Due date, Pick a day: opened 2026
+- `040.png` normal: Settings › Children › Show age as, Weeks, then months (over the page)
+  - Show age as, Weeks, then months: opened a dialog
+- `041.png` normal: Settings › Children › Corrected age (switched)
+  - Corrected age: switched on, then back
+- `042.png` normal: Settings › Children › Log for both (twins) (switched)
+  - Log for both (twins): switched on, then back
+- `043.png` normal: Settings › Trackers and buttons
+  - Trackers and buttons: opened Trackers and buttons
+- `044.png` normal: Settings › Trackers and buttons › Breastfeeding (switched)
+  - Breastfeeding: switched on, then back
+- `045.png` normal: Settings › Trackers and buttons › Bottles (switched)
+  - Bottles: switched on, then back
+- `046.png` normal: Settings › Trackers and buttons › Pumping and milk stash (switched)
+  - Pumping and milk stash: switched on, then back
+- `047.png` normal: Settings › Trackers and buttons › Solids and allergens (switched)
+  - Solids and allergens: switched on, then back
+- `048.png` normal: Settings › Trackers and buttons › Sleep and awake time (switched)
+  - Sleep and awake time: switched on, then back
+- `049.png` normal: Settings › Trackers and buttons › Nappies (switched)
+  - Nappies: switched on, then back
+- `050.png` normal: Settings › Trackers and buttons › Cloth nappies (switched)
+  - Cloth nappies: switched on, then back
+- `051.png` normal: Settings › Trackers and buttons › Tummy time, bath and play (switched)
+  - Tummy time, bath and play: switched on, then back
+- `052.png` normal: Settings › Trackers and buttons › Medicines and temperature (switched)
+  - Medicines and temperature: switched on, then back
+- `053.png` normal: Settings › Trackers and buttons › Growth and vaccines (switched)
+  - Growth and vaccines: switched on, then back
+- `054.png` normal: Settings › Trackers and buttons › Teething and potty (switched)
+  - Teething and potty: switched on, then back
+- `055.png` normal: Settings › Trackers and buttons › Moments and journal (switched)
+  - Moments and journal: switched (no change shown), then back
+- `056.png` normal: Settings › Trackers and buttons › Before baby (switched)
+  - Before baby: switched on, then back
+- `057.png` normal: Settings › Trackers and buttons › For the parents (switched)
+  - For the parents: switched on, then back
+- `058.png` normal: Settings › Trackers and buttons › Hand, Right (over the page)
+  - Hand, Right: opened a dialog
+- `059.png` normal: Settings › Trackers and buttons › Gentle vibration (switched)
+  - Gentle vibration: switched on, then back
+- `060.png` normal: Settings › Trackers and buttons › NFC stickers (over the page)
+  - NFC stickers: changed the page
+- `061.png` normal: Settings › Night look
+  - Night look: opened Night look
+- `062.png` normal: Settings › Night look › Night look, When it gets dark (over the page)
+  - Night look, When it gets dark: opened a dialog
+  - From, 7:00pm: did nothing on screen
+  - Until, 7:00am: did nothing on screen
+- `063.png` normal: Settings › Night look › Also when the phone goes dark (switched)
+  - Also when the phone goes dark: switched on, then back
+- `064.png` normal: Settings › Night look › Dimmer screen while it's on (switched)
+  - Dimmer screen while it's on: switched on, then back
+- `065.png` normal: Settings › Night look › Bigger buttons at night (switched)
+  - Bigger buttons at night: switched (no change shown), then back
+- `066.png` normal: Settings › Night look › Keep the screen on during a feed (switched)
+  - Keep the screen on during a feed: switched on, then back
+- `067.png` normal: Settings › Notifications
+  - Notifications: opened Notifications
+  - Running timers: opened another app or Android's own screen
+- `068.png` normal: Settings › Notifications › When someone logs something (switched)
+  - When someone logs something: switched on, then back
+- `069.png` normal: Settings › Notifications › Need a hand? (switched)
+  - Need a hand?: switched on, then back
+- `070.png` normal: Settings › Notifications › Get Need a hand? straight away (switched)
+  - Get Need a hand? straight away: switched on, then back
+- `071.png` normal: Settings › Notifications › Who's on handover (switched)
+  - Who's on handover: switched (no change shown), then back
+- `072.png` normal: Settings › Notifications › Only when I'm on (switched)
+  - Only when I'm on: switched on, then back
+- `073.png` normal: Settings › Notifications › Feed-gap nudge, Off (over the page)
+  - Feed-gap nudge, Off: opened a dialog
+- `074.png` normal: Settings › Notifications › Formula bottle an hour old (switched)
+  - Formula bottle an hour old: switched on, then back
+- `075.png` normal: Settings › Notifications › Medicines (switched)
+  - Medicines: switched on, then back
+- `076.png` normal: Settings › Notifications › Milk use-by (switched)
+  - Milk use-by: switched on, then back
+- `077.png` normal: Settings › Notifications › Pump parts wash (switched)
+  - Pump parts wash: switched on, then back
+- `078.png` normal: Settings › Notifications › Tummy time goal (switched)
+  - Tummy time goal: switched on, then back
+- `079.png` normal: Settings › Notifications › Water while breastfeeding (switched)
+  - Water while breastfeeding: switched on, then back
+- `080.png` normal: Settings › Notifications › How you're going (switched)
+  - How you're going: switched on, then back
+- `081.png` normal: Settings › Notifications › Low stock (nappies, wipes, cream, formula) (switched)
+  - Low stock (nappies, wipes, cream, formula): switched on, then back
+- `082.png` normal: Settings › Notifications › Night shift starting (switched)
+  - Night shift starting: switched on, then back
+- `083.png` normal: Settings › Notifications › Quiet hours, Off (over the page)
+  - Quiet hours, Off: opened a dialog
+- `084.png` normal: Settings › Notifications › On the lock screen, Everything (over the page)
+  - On the lock screen, Everything: opened a dialog
+  - Notification settings: opened another app or Android's own screen
+- `085.png` normal: Settings › Permissions
+  - Permissions: opened Permissions
+  - Notifications, Allowed: opened another app or Android's own screen
+  - App permissions: opened another app or Android's own screen
+- `086.png` normal: Settings › Make it yours
+  - Make it yours: opened Make it yours
+  - Add the Today widget: opened another app or Android's own screen
+- `087.png` normal: Settings › Make it yours › Add the Quick Settings tiles (over the page)
+  - Add the Quick Settings tiles: changed the page
+- `088.png` normal: Settings › Make it yours › Widget style, Match the app (over the page)
+  - Widget style, Match the app: opened a dialog
+- `089.png` normal: Settings › Make it yours › Colour ideas, Terracotta (over the page)
+  - Colour ideas, Terracotta: opened a dialog
+- `090.png` normal: Settings › Make it yours › Theme, True black (over the page)
+  - Theme, True black: opened a dialog
+- `091.png` normal: Settings › Make it yours › App colour (a list of 10)
+  - App colour: opened a list of 10 choices
+- `092.png` normal: Settings › Make it yours › Accent (a list of 10)
+  - Accent: opened a list of 10 choices
+- `093.png` normal: Settings › Make it yours › Same colours in every Plenty app (switched)
+  - Same colours in every Plenty app: switched on, then back
+- `094.png` normal: Settings › Make it yours › Style, Plenty (over the page)
+  - Style, Plenty: opened a dialog
+- `095.png` normal: Settings › Make it yours › Corners, Round (over the page)
+  - Corners, Round: opened a dialog
+- `096.png` normal: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
+- `097.png` normal: Settings › Make it yours › Names under the tabs, Always (over the page)
+  - Names under the tabs, Always: opened a dialog
+- `098.png` normal: Settings › Accessibility
+  - Accessibility: opened Accessibility
+- `099.png` normal: Settings › Accessibility › Text size, Normal (over the page)
+  - Text size, Normal: opened a dialog
+- `100.png` normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+  - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
+- `101.png` normal: Settings › Accessibility › Bold text (switched)
+  - Bold text: switched on, then back
+- `102.png` normal: Settings › Accessibility › High contrast (switched)
+  - High contrast: switched on, then back
+- `103.png` normal: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+  - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched on, then back
+- `104.png` normal: Settings › Accessibility › Easier reading spacing (switched)
+  - Easier reading spacing: switched on, then back
+- `105.png` normal: Settings › Accessibility › Show ticks on switches (switched)
+  - Show ticks on switches: switched on, then back
+- `106.png` normal: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+  - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
+- `107.png` normal: Settings › Accessibility › Bigger buttons (switched)
+  - Bigger buttons: switched on, then back
+- `108.png` normal: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+  - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
+- `109.png` normal: Settings › Accessibility › No swiping (switched)
+  - No swiping: switched on, then back
+- `110.png` normal: Settings › Accessibility › Less motion (switched)
+  - Less motion: switched on, then back
+- `111.png` normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+  - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
+- `112.png` normal: Settings › Accessibility › Messages stay longer (switched)
+  - Messages stay longer: switched on, then back
+  - Phone's accessibility settings: did nothing on screen
+  - Language and region: did nothing on screen
+- `113.png` normal: Settings › Format
+  - Format: opened Format
+- `114.png` normal: Settings › Format › Units, Region default: Metric (over the page)
+  - Units, Region default: Metric: opened a dialog
+- `115.png` normal: Settings › Format › Temperature, Region default: Celsius (°C) (over the page)
+  - Temperature, Region default: Celsius (°C): opened a dialog
+- `116.png` normal: Settings › Format › Currency, Region default: AUD (over the page)
+  - Currency, Region default: AUD: opened a dialog
+- `117.png` normal: Settings › Format › Thousands marks, $1,234.00 (over the page)
+  - Thousands marks, $1,234.00: opened a dialog
+- `118.png` normal: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+  - Energy, Region default: Kilojoules (kJ): opened a dialog
+- `119.png` normal: Settings › Format › Date format, Region default: 18/12/2026 (over the page)
+  - Date format, Region default: 18/12/2026: opened a dialog
+- `120.png` normal: Settings › Format › Time format, Region default: 12-hour (over the page)
+  - Time format, Region default: 12-hour: opened a dialog
+- `121.png` normal: Settings › Format › First day of the week, Region default: Monday (over the page)
+  - First day of the week, Region default: Monday: opened a dialog
+- `122.png` normal: Settings › Privacy and security
+  - Privacy and security: opened Privacy and security
+- `123.png` normal: Settings › Privacy and security › App lock, Off (a list of 16)
+  - App lock, Off: opened a list of 16 choices
+- `124.png` normal: Settings › Privacy and security › Hide from screenshots (switched)
+  - Hide from screenshots: switched on, then back
+- `125.png` normal: Settings › Privacy and security › Offline mode (switched)
+  - Offline mode: switched on, then back
+- `126.png` normal: Settings › Privacy and security › Use a proxy or Tor, Off (over the page)
+  - Use a proxy or Tor, Off: opened a dialog
+- `127.png` normal: Settings › Privacy and security › What this app sent. Nothing this month
+  - What this app sent. Nothing this month: opened What this app sent
+- `128.png` normal: Settings › Privacy and security › Share privately (switched)
+  - Share privately: switched (no change shown), then back
+- `129.png` normal: Settings › Privacy and security › Plain file names (switched)
+  - Plain file names: switched on, then back
+- `130.png` normal: Settings › Help
+  - Help: opened Help
+  - How do I share with my partner?: did nothing on screen
+  - How do I time a breastfeed?: did nothing on screen
+  - I logged something wrong. Can I fix it?: did nothing on screen
+  - What happens to my child's records if I lose my phone?: did nothing on screen
+  - Why are the numbers on Trends not targets?: did nothing on screen
+  - Is it really free? What's the catch?: did nothing on screen
+  - Do I need a server or an account?: did nothing on screen
+  - How do I keep my things safe?: did nothing on screen
+  - How do I get updates?: did nothing on screen
+  - More help on the web: opened another app or Android's own screen
+- `131.png` normal: Settings › About
+  - About: opened About
+  - App version, 0.22.0: did nothing on screen
+  - Core version, 0.33.0: did nothing on screen
+  - Made by, Plenty Software: opened another app or Android's own screen
+  - What's new: did nothing on screen
+  - This copy isn't signed with Plenty Software's key. It may be a test copy, or it may have been changed. Get the app from the Plenty Apps repository in F-Droid to be sure.: did nothing on screen
+  - Privacy: opened another app or Android's own screen
+  - Plenty Software: opened another app or Android's own screen
+
+# After a reinstall, joined again
+# Screens check: org.plentysoftware.littlejoey.debug
+
+## Problems
+
+None.
+
+The app's language: en-AU.
+
+## normal
+
+- `001.png` normal: joining
+- `002.png` normal: main screen
+- `003.png` normal: the Timeline tab
+  - Timeline tab: pictured
+- `004.png` normal: the Trends tab
+  - Trends tab: pictured
+- `005.png` normal: the More tab
+  - More tab: pictured
+- `006.png` normal: Settings
+- `007.png` normal: Settings › Plenty Connect
+  - Plenty Connect: opened Plenty Connect
+- `008.png` normal: Settings › Plenty Connect › Sync now (over the page)
+  - Sync now: changed the page
+- `009.png` normal: Settings › Plenty Connect › Sync in the background, Every 15 minutes (over the page)
+  - Sync in the background, Every 15 minutes: opened a dialog
+  - Encrypted link, On: did nothing on screen
+- `010.png` normal: Settings › Other ways to sync
+  - Other ways to sync: opened Other ways to sync
+- `011.png` normal: Settings › Other ways to sync › Sync with another device, Off
+  - Sync with another device, Off: opened Sync with another device
+- `012.png` normal: Settings › Other ways to sync › Sync with another device, Off › Pair a device
+  - Pair a device: opened Pair a device
+- `013.png` normal: Settings › Your data
+  - Your data: opened Your data
+  - Choose what to export: opened another app or Android's own screen
+  - Choose what to import: opened another app or Android's own screen
+- `014.png` normal: Settings › Your data › Transfer between devices
+  - Transfer between devices: opened Move your data
+  - Save to a folder: opened another app or Android's own screen
+  - Share: opened another app or Android's own screen
+- `015.png` normal: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
+  - Send to a device nearby: opened a dialog
+  - From a file: did nothing on screen
+  - Report for the nurse or GP: opened another app or Android's own screen
+  - Export as CSV: opened another app or Android's own screen
+  - Export for Baby Buddy: opened another app or Android's own screen
+  - Bring in from Baby Buddy: opened another app or Android's own screen
+- `016.png` normal: Settings › Your data › What's stored (over the page)
+  - What's stored: opened a dialog
+- `017.png` normal: Settings › Backups
+  - Backups: opened Backups
+  - Backup folder, Not chosen: opened another app or Android's own screen
+  - Back up now, 9 minutes ago: opened another app or Android's own screen
+- `018.png` normal: Settings › Recycle bin
+  - Recycle bin: opened Recycle bin
+- `019.png` normal: Settings › Recycle bin › Use the recycle bin (switched)
+  - Use the recycle bin: switched on, then back
+- `020.png` normal: Settings › Children
+  - Children: opened Children
+- `021.png` normal: Settings › Children › Sam
+  - Sam: opened Sam
+- `022.png` normal: Settings › Children › Sam › Name or nickname, Sam. Sun 19 Jul
+  - Name or nickname, Sam. Sun 19 Jul: opened About Sam
+- `023.png` normal: Settings › Children › Sam › Birth weight, 3.35 kg
+  - Birth weight, 3.35 kg: opened About Sam
+- `024.png` normal: Settings › Children › Sam › For the growth chart, Girl
+  - For the growth chart, Girl: opened About Sam
+- `025.png` normal: Settings › Children › Sam › Who looks after them. Can edit · View only · Log only (over the page)
+  - Who looks after them. Can edit · View only · Log only: opened a dialog
+- `026.png` normal: Settings › Children › Add a child
+  - Add a child: opened Step 1 of 2
+- `027.png` normal: Settings › Children › Add a child › Bub's here (switched)
+  - Bub's here: switched (no change shown), then back
+- `028.png` normal: Settings › Children › Add a child › On the way (switched)
+  - On the way: switched on, then back
+- `029.png` normal: Settings › Children › Add a child › Born, Pick a day
+  - Born, Pick a day: opened 2026
+- `030.png` normal: Settings › Children › Add a child › Breast (switched)
+  - Breast: switched on, then back
+- `031.png` normal: Settings › Children › Add a child › Bottle (switched)
+  - Bottle: switched on, then back
+- `032.png` normal: Settings › Children › Add a child › Both (switched)
+  - Both: switched (no change shown), then back
+- `033.png` normal: Settings › Children › Add a child › + Twins? Add another child (over the page)
+  - + Twins? Add another child: changed the page
+- `034.png` normal: Settings › Children › Add a child › Next (back to Children)
+  - Next: closed Step 1 of 2, back to Children
+  - (opened Step 1 of 2 again to carry on)
+- `035.png` normal: Settings › Children › Bub
+  - Bub: opened Bub
+- `036.png` normal: Settings › Children › Bub › Name or nickname, Bub. Sat 19 Dec
+  - Name or nickname, Bub. Sat 19 Dec: opened About Bub
+- `037.png` normal: Settings › Children › Bub › Who looks after them. Can edit · View only · Log only (over the page)
+  - Who looks after them. Can edit · View only · Log only: opened a dialog
+- `038.png` normal: Settings › Children › Add one that's on the way
+  - Add one that's on the way: opened Step 1 of 2
+- `039.png` normal: Settings › Children › Add one that's on the way › Due date, Pick a day
+  - Due date, Pick a day: opened 2026
+- `040.png` normal: Settings › Children › Show age as, Weeks, then months (over the page)
+  - Show age as, Weeks, then months: opened a dialog
+- `041.png` normal: Settings › Children › Corrected age (switched)
+  - Corrected age: switched on, then back
+- `042.png` normal: Settings › Children › Log for both (twins) (switched)
+  - Log for both (twins): switched on, then back
+- `043.png` normal: Settings › Trackers and buttons
+  - Trackers and buttons: opened Trackers and buttons
+- `044.png` normal: Settings › Trackers and buttons › Breastfeeding (switched)
+  - Breastfeeding: switched on, then back
+- `045.png` normal: Settings › Trackers and buttons › Bottles (switched)
+  - Bottles: switched on, then back
+- `046.png` normal: Settings › Trackers and buttons › Pumping and milk stash (switched)
+  - Pumping and milk stash: switched on, then back
+- `047.png` normal: Settings › Trackers and buttons › Solids and allergens (switched)
+  - Solids and allergens: switched on, then back
+- `048.png` normal: Settings › Trackers and buttons › Sleep and awake time (switched)
+  - Sleep and awake time: switched on, then back
+- `049.png` normal: Settings › Trackers and buttons › Nappies (switched)
+  - Nappies: switched on, then back
+- `050.png` normal: Settings › Trackers and buttons › Cloth nappies (switched)
+  - Cloth nappies: switched on, then back
+- `051.png` normal: Settings › Trackers and buttons › Tummy time, bath and play (switched)
+  - Tummy time, bath and play: switched on, then back
+- `052.png` normal: Settings › Trackers and buttons › Medicines and temperature (switched)
+  - Medicines and temperature: switched on, then back
+- `053.png` normal: Settings › Trackers and buttons › Growth and vaccines (switched)
+  - Growth and vaccines: switched on, then back
+- `054.png` normal: Settings › Trackers and buttons › Teething and potty (switched)
+  - Teething and potty: switched on, then back
+- `055.png` normal: Settings › Trackers and buttons › Moments and journal (switched)
+  - Moments and journal: switched (no change shown), then back
+- `056.png` normal: Settings › Trackers and buttons › Before baby (switched)
+  - Before baby: switched on, then back
+- `057.png` normal: Settings › Trackers and buttons › For the parents (switched)
+  - For the parents: switched on, then back
+- `058.png` normal: Settings › Trackers and buttons › Hand, Right (over the page)
+  - Hand, Right: opened a dialog
+- `059.png` normal: Settings › Trackers and buttons › Gentle vibration (switched)
+  - Gentle vibration: switched on, then back
+- `060.png` normal: Settings › Trackers and buttons › NFC stickers (over the page)
+  - NFC stickers: changed the page
+- `061.png` normal: Settings › Night look
+  - Night look: opened Night look
+- `062.png` normal: Settings › Night look › Night look, When it gets dark (over the page)
+  - Night look, When it gets dark: opened a dialog
+  - From, 7:00pm: did nothing on screen
+  - Until, 7:00am: did nothing on screen
+- `063.png` normal: Settings › Night look › Also when the phone goes dark (switched)
+  - Also when the phone goes dark: switched on, then back
+- `064.png` normal: Settings › Night look › Dimmer screen while it's on (switched)
+  - Dimmer screen while it's on: switched on, then back
+- `065.png` normal: Settings › Night look › Bigger buttons at night (switched)
+  - Bigger buttons at night: switched (no change shown), then back
+- `066.png` normal: Settings › Night look › Keep the screen on during a feed (switched)
+  - Keep the screen on during a feed: switched on, then back
+- `067.png` normal: Settings › Notifications
+  - Notifications: opened Notifications
+  - Running timers: opened another app or Android's own screen
+- `068.png` normal: Settings › Notifications › When someone logs something (switched)
+  - When someone logs something: switched on, then back
+- `069.png` normal: Settings › Notifications › Need a hand? (switched)
+  - Need a hand?: switched on, then back
+- `070.png` normal: Settings › Notifications › Get Need a hand? straight away (switched)
+  - Get Need a hand? straight away: switched on, then back
+- `071.png` normal: Settings › Notifications › Who's on handover (switched)
+  - Who's on handover: switched (no change shown), then back
+- `072.png` normal: Settings › Notifications › Only when I'm on (switched)
+  - Only when I'm on: switched on, then back
+- `073.png` normal: Settings › Notifications › Feed-gap nudge, Off (over the page)
+  - Feed-gap nudge, Off: opened a dialog
+- `074.png` normal: Settings › Notifications › Formula bottle an hour old (switched)
+  - Formula bottle an hour old: switched on, then back
+- `075.png` normal: Settings › Notifications › Medicines (switched)
+  - Medicines: switched on, then back
+- `076.png` normal: Settings › Notifications › Milk use-by (switched)
+  - Milk use-by: switched on, then back
+- `077.png` normal: Settings › Notifications › Pump parts wash (switched)
+  - Pump parts wash: switched on, then back
+- `078.png` normal: Settings › Notifications › Tummy time goal (switched)
+  - Tummy time goal: switched on, then back
+- `079.png` normal: Settings › Notifications › Water while breastfeeding (switched)
+  - Water while breastfeeding: switched on, then back
+- `080.png` normal: Settings › Notifications › How you're going (switched)
+  - How you're going: switched on, then back
+- `081.png` normal: Settings › Notifications › Low stock (nappies, wipes, cream, formula) (switched)
+  - Low stock (nappies, wipes, cream, formula): switched on, then back
+- `082.png` normal: Settings › Notifications › Night shift starting (switched)
+  - Night shift starting: switched on, then back
+- `083.png` normal: Settings › Notifications › Quiet hours, Off (over the page)
+  - Quiet hours, Off: opened a dialog
+- `084.png` normal: Settings › Notifications › On the lock screen, Everything (over the page)
+  - On the lock screen, Everything: opened a dialog
+  - Notification settings: opened another app or Android's own screen
+- `085.png` normal: Settings › Permissions
+  - Permissions: opened Permissions
+  - Notifications, Allowed: opened another app or Android's own screen
+  - App permissions: opened another app or Android's own screen
+- `086.png` normal: Settings › Make it yours
+  - Make it yours: opened Make it yours
+  - Add the Today widget: opened another app or Android's own screen
+- `087.png` normal: Settings › Make it yours › Add the Quick Settings tiles (over the page)
+  - Add the Quick Settings tiles: changed the page
+- `088.png` normal: Settings › Make it yours › Widget style, Match the app (over the page)
+  - Widget style, Match the app: opened a dialog
+- `089.png` normal: Settings › Make it yours › Colour ideas, Terracotta (over the page)
+  - Colour ideas, Terracotta: opened a dialog
+- `090.png` normal: Settings › Make it yours › Theme, True black (over the page)
+  - Theme, True black: opened a dialog
+- `091.png` normal: Settings › Make it yours › App colour (a list of 10)
+  - App colour: opened a list of 10 choices
+- `092.png` normal: Settings › Make it yours › Accent (a list of 10)
+  - Accent: opened a list of 10 choices
+- `093.png` normal: Settings › Make it yours › Same colours in every Plenty app (switched)
+  - Same colours in every Plenty app: switched on, then back
+- `094.png` normal: Settings › Make it yours › Style, Plenty (over the page)
+  - Style, Plenty: opened a dialog
+- `095.png` normal: Settings › Make it yours › Corners, Round (over the page)
+  - Corners, Round: opened a dialog
+- `096.png` normal: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
+- `097.png` normal: Settings › Make it yours › Names under the tabs, Always (over the page)
+  - Names under the tabs, Always: opened a dialog
+- `098.png` normal: Settings › Accessibility
+  - Accessibility: opened Accessibility
+- `099.png` normal: Settings › Accessibility › Text size, Normal (over the page)
+  - Text size, Normal: opened a dialog
+- `100.png` normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+  - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
+- `101.png` normal: Settings › Accessibility › Bold text (switched)
+  - Bold text: switched on, then back
+- `102.png` normal: Settings › Accessibility › High contrast (switched)
+  - High contrast: switched on, then back
+- `103.png` normal: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+  - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched on, then back
+- `104.png` normal: Settings › Accessibility › Easier reading spacing (switched)
+  - Easier reading spacing: switched on, then back
+- `105.png` normal: Settings › Accessibility › Show ticks on switches (switched)
+  - Show ticks on switches: switched on, then back
+- `106.png` normal: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+  - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
+- `107.png` normal: Settings › Accessibility › Bigger buttons (switched)
+  - Bigger buttons: switched on, then back
+- `108.png` normal: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+  - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
+- `109.png` normal: Settings › Accessibility › No swiping (switched)
+  - No swiping: switched on, then back
+- `110.png` normal: Settings › Accessibility › Less motion (switched)
+  - Less motion: switched on, then back
+- `111.png` normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+  - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
+- `112.png` normal: Settings › Accessibility › Messages stay longer (switched)
+  - Messages stay longer: switched on, then back
+  - Phone's accessibility settings: did nothing on screen
+  - Language and region: did nothing on screen
+- `113.png` normal: Settings › Format
+  - Format: opened Format
+- `114.png` normal: Settings › Format › Units, Region default: Metric (over the page)
+  - Units, Region default: Metric: opened a dialog
+- `115.png` normal: Settings › Format › Temperature, Region default: Celsius (°C) (over the page)
+  - Temperature, Region default: Celsius (°C): opened a dialog
+- `116.png` normal: Settings › Format › Currency, Region default: AUD (over the page)
+  - Currency, Region default: AUD: opened a dialog
+- `117.png` normal: Settings › Format › Thousands marks, $1,234.00 (over the page)
+  - Thousands marks, $1,234.00: opened a dialog
+- `118.png` normal: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+  - Energy, Region default: Kilojoules (kJ): opened a dialog
+- `119.png` normal: Settings › Format › Date format, Region default: 19/12/2026 (over the page)
+  - Date format, Region default: 19/12/2026: opened a dialog
+- `120.png` normal: Settings › Format › Time format, Region default: 12-hour (over the page)
+  - Time format, Region default: 12-hour: opened a dialog
+- `121.png` normal: Settings › Format › First day of the week, Region default: Monday (over the page)
+  - First day of the week, Region default: Monday: opened a dialog
+- `122.png` normal: Settings › Privacy and security
+  - Privacy and security: opened Privacy and security
+- `123.png` normal: Settings › Privacy and security › App lock, Off (a list of 16)
+  - App lock, Off: opened a list of 16 choices
+- `124.png` normal: Settings › Privacy and security › Hide from screenshots (switched)
+  - Hide from screenshots: switched on, then back
+- `125.png` normal: Settings › Privacy and security › Offline mode (switched)
+  - Offline mode: switched on, then back
+- `126.png` normal: Settings › Privacy and security › Use a proxy or Tor, Off (over the page)
+  - Use a proxy or Tor, Off: opened a dialog
+- `127.png` normal: Settings › Privacy and security › What this app sent. Nothing this month
+  - What this app sent. Nothing this month: opened What this app sent
+- `128.png` normal: Settings › Privacy and security › Share privately (switched)
+  - Share privately: switched on, then back
+- `129.png` normal: Settings › Privacy and security › Plain file names (switched)
+  - Plain file names: switched on, then back
+- `130.png` normal: Settings › Help
+  - Help: opened Help
+  - How do I share with my partner?: did nothing on screen
+  - How do I time a breastfeed?: did nothing on screen
+  - I logged something wrong. Can I fix it?: did nothing on screen
+  - What happens to my child's records if I lose my phone?: did nothing on screen
+  - Why are the numbers on Trends not targets?: did nothing on screen
+  - Is it really free? What's the catch?: did nothing on screen
+  - Do I need a server or an account?: did nothing on screen
+  - How do I keep my things safe?: did nothing on screen
+  - How do I get updates?: did nothing on screen
+  - More help on the web: opened another app or Android's own screen
+- `131.png` normal: Settings › About
+  - About: opened About
+  - App version, 0.22.0: did nothing on screen
+  - Core version, 0.33.0: did nothing on screen
+  - Made by, Plenty Software: opened another app or Android's own screen
+  - What's new: did nothing on screen
+  - This copy isn't signed with Plenty Software's key. It may be a test copy, or it may have been changed. Get the app from the Plenty Apps repository in F-Droid to be sure.: did nothing on screen
+  - Privacy: opened another app or Android's own screen
+  - Plenty Software: opened another app or Android's own screen
+
+## Server log
+```
+listening http://127.0.0.1:18990
+```
