@@ -1,18 +1,15 @@
 # household-rust: success
 
-- commit: b29461d5004b9276dc7940989fc5462749cdecb2
+- commit: 3bd0540ff2073e0f2c2ecf5209ec4d8cd1782c7b
 - ref: rust
-- run: https://github.com/plentysoftware/little-joey/actions/runs/50407256129
-- time: 2026-12-19T01:08:19Z
+- run: https://github.com/plentysoftware/little-joey/actions/runs/50423434570
+- time: 2026-12-19T03:05:49Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-walk: normal: Settings › Children › Add one that's on the way › Due date, Pick a day
-walk: normal: Settings › Children › Show age as, Weeks, then months
-walk: normal: Settings › Children › Corrected age
 walk: normal: Settings › Children › Log for both (twins)
 walk: normal: Settings › Trackers and buttons
 walk: normal: Settings › Trackers and buttons › Breastfeeding
@@ -93,15 +90,18 @@ walk: normal: Settings › Accessibility › Messages stay longer. Short message
 walk: normal: Settings › Accessibility › Messages stay longer
 walk: normal: Settings › Accessibility › Phone's accessibility settings
 walk: normal: Settings › Language and region
+walk: normal: Settings › Language and region › Language, English
+walk: normal: Settings › Language and region › Region, As the phone: Australia
+walk: normal: Settings › Language and region › Format
+walk: normal: Settings › Language and region › Format › Units, Region default: Metric
+walk: normal: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
+walk: normal: Settings › Language and region › Format › Currency, Region default: AUD
+walk: normal: Settings › Language and region › Format › Thousands marks, $1,234.00
+walk: normal: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
+walk: normal: Settings › Language and region › Format › Date format, Region default: 19/12/2026
+walk: normal: Settings › Language and region › Format › Time format, Region default: 12-hour
+walk: normal: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: normal: Settings › Format
-walk: normal: Settings › Format › Units, Region default: Metric
-walk: normal: Settings › Format › Temperature, Region default: Celsius (°C)
-walk: normal: Settings › Format › Currency, Region default: AUD
-walk: normal: Settings › Format › Thousands marks, $1,234.00
-walk: normal: Settings › Format › Energy, Region default: Kilojoules (kJ)
-walk: normal: Settings › Format › Date format, Region default: 19/12/2026
-walk: normal: Settings › Format › Time format, Region default: 12-hour
-walk: normal: Settings › Format › First day of the week, Region default: Monday
 walk: normal: Settings › Privacy and security
 walk: normal: Settings › Privacy and security › App lock, Off
 walk: normal: Settings › Privacy and security › Hide from screenshots
@@ -129,5 +129,5 @@ walk: normal: Settings › About › What's new
 walk: normal: Settings › About › This copy isn't signed with Plenty Software's key. It may be a test copy, or it may have been changed. Get the app from the Plenty Apps repository in F-Droid to be sure.
 walk: normal: Settings › About › Privacy
 walk: normal: Settings › Plenty Software
-131 screenshots, 0 problems: out-reinstall/report.md
+135 screenshots, 0 problems: out-reinstall/report.md
 ```
