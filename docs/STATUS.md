@@ -110,7 +110,9 @@ None new.
 
 ## Runs
 
-0.22.0 on `rust` at 66af4a3 (18 Dec):
-- Build 50248162869: green.
-- Screens 50248162863: green (every variant).
-- Household: none yet; Little Joey has no Household check until Core 0.33.0's Join flow (PR #15) lands, then it is added as the release note for 0.33.0 says.
+0.22.0 on Plenty Core 0.33.0, `rust` at 3bd0540 (19 Dec):
+- Build 50423434648: green.
+- Screens 50423434660: green (every variant; Join Plenty Connect's Scan, Paste and Join checked).
+- Household 50423434570: green (joined through Join Plenty Connect with the household's link and walked, then uninstalled, installed again, joined again with a new code and walked again).
+
+Before: b29461d (the Core 0.33.0 move): Build 50407256098 red on one test (On the lock screen wasn't named in "Stays on this phone"), Household 50407256129 green, Screens 50407256082 green but sideways (a network fault checking out plenty-apps). On Core 0.32.0, 66af4a3: Build 50248162869 and Screens 50248162863 green.
