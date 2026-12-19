@@ -1,6 +1,14 @@
 # Little Joey: status
 
-**0.22.0 (beta), branch `rust`, not released** (the main session releases). Released before: 0.1.1 (17 Dec), 0.1.0 (16 Dec). VERSION_CODE 22 (221 armv7, 222 x86_64, 223 arm64).
+## 0.22.0 released (19 Dec 2026)
+
+- **Released:** https://github.com/plentysoftware/little-joey/releases/tag/v0.22.0 (pre-release, beta), from `main` 65a3c32, Release run 50462714638.
+- **Signing:** all three APKs (arm64, armv7, x86_64) checked with `apksigner verify --print-certs`: SHA-256 `1a5e1a45d5a311f2806e65d273ced968aea737f7d70c9c5c8eb4bfe62a45d83b`, the family key.
+- **F-Droid:** Little Joey's own repo, fdroid-repo.yml 50464059652 green; https://littlejoey.plentysoftware.org/repo/index-v1.json lists 0.22.0.
+- **Website:** plentysoftware.org/little-joey/ had its version typed in by hand: `public/little-joey/index.html` and `tools/make_pages.py` now say 0.22.0 (plentysoftware.org d17e87b), deploy.yml 50464234963 green; the page shows 0.22.0.
+- **Old releases:** 0.1.0 deleted; 0.1.1 kept as the fallback. Tags kept.
+
+**0.22.0 (beta), released 19 Dec 2026.** Released before: 0.1.1 (17 Dec), 0.1.0 (16 Dec). VERSION_CODE 22 (221 armv7, 222 x86_64, 223 arm64).
 
 ## 0.22.0 (18 Dec, the alignment round)
 - **Plenty Core 0.32.0** (`origin/main` 43bf3ad, the v0.32.0 content): `Tapped::Move` answered in `settings_action` (Save to a folder through Android's file maker, Share, Send to a device nearby and Scan another device's code over Plenty Core's `lan`, From a file, What's stored); Other ways to sync's rows open their pages (Core's `Nav::tap`); `sync_restoring` with `plenty_store::StoreRestore`; `crates/logic/src/rekey.rs` gone for `plenty_store::rekey` and `Engine::ready_to_push`; Slint from `tools/slint.sh`; Screens with `PLENTY_SCREENS_BEFORE=tools/screens-before.sh`, 180 minutes.
