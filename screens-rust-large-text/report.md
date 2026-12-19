@@ -65,8 +65,8 @@ Made-up content: tools/screens-before.sh (done).
   - Children: opened Children
 - `026.png` large-text: Settings › Children › Sam
   - Sam: opened Sam
-- `027.png` large-text: Settings › Children › Sam › Name or nickname, Sam. Sun 19 Jul
-  - Name or nickname, Sam. Sun 19 Jul: opened About Sam
+- `027.png` large-text: Settings › Children › Sam › Name or nickname, Sam. Mon 20 Jul
+  - Name or nickname, Sam. Mon 20 Jul: opened About Sam
 - `028.png` large-text: Settings › Children › Sam › Birth weight, 3.35 kg
   - Birth weight, 3.35 kg: opened About Sam
 - `029.png` large-text: Settings › Children › Sam › For the growth chart, Girl
@@ -121,19 +121,19 @@ Made-up content: tools/screens-before.sh (done).
 - `053.png` large-text: Settings › Trackers and buttons › Sleep and awake time (switched)
   - Sleep and awake time: switched on, then back
 - `054.png` large-text: Settings › Trackers and buttons › Nappies (switched)
-  - Nappies: switched on, then back
+  - Nappies: switched (no change shown), then back
 - `055.png` large-text: Settings › Trackers and buttons › Cloth nappies (switched)
   - Cloth nappies: switched on, then back
 - `056.png` large-text: Settings › Trackers and buttons › Tummy time, bath and play (switched)
   - Tummy time, bath and play: switched on, then back
 - `057.png` large-text: Settings › Trackers and buttons › Medicines and temperature (switched)
-  - Medicines and temperature: switched (no change shown), then back
+  - Medicines and temperature: switched on, then back
 - `058.png` large-text: Settings › Trackers and buttons › Growth and vaccines (switched)
   - Growth and vaccines: switched on, then back
 - `059.png` large-text: Settings › Trackers and buttons › Teething and potty (switched)
   - Teething and potty: switched on, then back
 - `060.png` large-text: Settings › Trackers and buttons › Moments and journal (switched)
-  - Moments and journal: switched on, then back
+  - Moments and journal: switched (no change shown), then back
 - `061.png` large-text: Settings › Trackers and buttons › Before baby (switched)
   - Before baby: switched on, then back
 - `062.png` large-text: Settings › Trackers and buttons › For the parents (switched)
@@ -184,18 +184,18 @@ Made-up content: tools/screens-before.sh (done).
 - `083.png` large-text: Settings › Notifications › Tummy time goal (switched)
   - Tummy time goal: switched on, then back
 - `084.png` large-text: Settings › Notifications › Water while breastfeeding (switched)
-  - Water while breastfeeding: switched (no change shown), then back
+  - Water while breastfeeding: switched on, then back
 - `085.png` large-text: Settings › Notifications › How you're going (switched)
   - How you're going: switched on, then back
 - `086.png` large-text: Settings › Notifications › Low stock (nappies, wipes, cream, formula) (switched)
   - Low stock (nappies, wipes, cream, formula): switched on, then back
 - `087.png` large-text: Settings › Notifications › Night shift starting (switched)
-  - Night shift starting: switched (no change shown), then back
+  - Night shift starting: switched on, then back
 - `088.png` large-text: Settings › Notifications › Quiet hours, Off (over the page)
   - Quiet hours, Off: opened a dialog
 - `089.png` large-text: Settings › Notifications › On the lock screen, Everything (over the page)
   - On the lock screen, Everything: opened a dialog
-  - Notification settings: did nothing on screen
+  - Notification settings: opened another app or Android's own screen
   - Permissions: did nothing on screen
 - `090.png` large-text: Settings › Make it yours
   - Make it yours: opened Make it yours
@@ -207,18 +207,18 @@ Made-up content: tools/screens-before.sh (done).
   - Colour ideas, Terracotta: opened a dialog
 - `093.png` large-text: Settings › Make it yours › Theme, True black (over the page)
   - Theme, True black: opened a dialog
-  - App colour: did nothing on screen
-- `094.png` large-text: Settings › Make it yours › Accent (a list of 10)
+- `094.png` large-text: Settings › Make it yours › App colour (a list of 10)
+  - App colour: opened a list of 10 choices
+- `095.png` large-text: Settings › Make it yours › Accent (a list of 10)
   - Accent: opened a list of 10 choices
-- `095.png` large-text: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `096.png` large-text: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched on, then back
   - Style, Plenty: did nothing on screen
-- `096.png` large-text: Settings › Make it yours › Corners, Round (over the page)
+- `097.png` large-text: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `097.png` large-text: Settings › Make it yours › Spacing, Normal (over the page)
+- `098.png` large-text: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `098.png` large-text: Settings › Make it yours › Names under the tabs, Always (over the page)
-  - Names under the tabs, Always: opened a dialog
+  - Names under the tabs, Always: did nothing on screen
 - `099.png` large-text: Settings › Accessibility
   - Accessibility: opened Accessibility
 - `100.png` large-text: Settings › Accessibility › Text size, Normal (over the page)
@@ -284,7 +284,7 @@ Made-up content: tools/screens-before.sh (done).
 - `129.png` large-text: Settings › Privacy and security › Share privately (switched)
   - Share privately: switched on, then back
 - `130.png` large-text: Settings › Privacy and security › Plain file names (switched)
-  - Plain file names: switched on, then back
+  - Plain file names: switched (no change shown), then back
 - `131.png` large-text: Settings › Help
   - Help: opened Help
   - How do I share with my partner?: did nothing on screen
