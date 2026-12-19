@@ -65,8 +65,8 @@ Made-up content: tools/screens-before.sh (done).
   - Children: opened Children
 - `026.png` normal: Settings › Children › Sam
   - Sam: opened Sam
-- `027.png` normal: Settings › Children › Sam › Name or nickname, Sam. Sun 19 Jul
-  - Name or nickname, Sam. Sun 19 Jul: opened About Sam
+- `027.png` normal: Settings › Children › Sam › Name or nickname, Sam. Mon 20 Jul
+  - Name or nickname, Sam. Mon 20 Jul: opened About Sam
 - `028.png` normal: Settings › Children › Sam › Birth weight, 3.35 kg
   - Birth weight, 3.35 kg: opened About Sam
 - `029.png` normal: Settings › Children › Sam › For the growth chart, Girl
@@ -75,8 +75,8 @@ Made-up content: tools/screens-before.sh (done).
   - Who looks after them. Can edit · View only · Log only: opened a dialog
 - `031.png` normal: Settings › Children › Bub
   - Bub: opened Bub
-- `032.png` normal: Settings › Children › Bub › Name or nickname, Bub. Fri 18 Dec
-  - Name or nickname, Bub. Fri 18 Dec: opened About Bub
+- `032.png` normal: Settings › Children › Bub › Name or nickname, Bub. Sat 19 Dec
+  - Name or nickname, Bub. Sat 19 Dec: opened About Bub
 - `033.png` normal: Settings › Children › Bub › Who looks after them. Can edit · View only · Log only (over the page)
   - Who looks after them. Can edit · View only · Log only: opened a dialog
 - `034.png` normal: Settings › Children › Add a child
