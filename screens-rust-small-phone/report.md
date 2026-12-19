@@ -65,8 +65,8 @@ Made-up content: tools/screens-before.sh (done).
   - Children: opened Children
 - `026.png` small-phone: Settings › Children › Sam
   - Sam: opened Sam
-- `027.png` small-phone: Settings › Children › Sam › Name or nickname, Sam. Sun 19 Jul
-  - Name or nickname, Sam. Sun 19 Jul: opened About Sam
+- `027.png` small-phone: Settings › Children › Sam › Name or nickname, Sam. Mon 20 Jul
+  - Name or nickname, Sam. Mon 20 Jul: opened About Sam
 - `028.png` small-phone: Settings › Children › Sam › Birth weight, 3.35 kg
   - Birth weight, 3.35 kg: opened About Sam
 - `029.png` small-phone: Settings › Children › Sam › For the growth chart, Girl
@@ -75,8 +75,8 @@ Made-up content: tools/screens-before.sh (done).
   - Who looks after them. Can edit · View only · Log only: opened a dialog
 - `031.png` small-phone: Settings › Children › Bub
   - Bub: opened Bub
-- `032.png` small-phone: Settings › Children › Bub › Name or nickname, Bub. Fri 18 Dec
-  - Name or nickname, Bub. Fri 18 Dec: opened About Bub
+- `032.png` small-phone: Settings › Children › Bub › Name or nickname, Bub. Sat 19 Dec
+  - Name or nickname, Bub. Sat 19 Dec: opened About Bub
 - `033.png` small-phone: Settings › Children › Bub › Who looks after them. Can edit · View only · Log only (over the page)
   - Who looks after them. Can edit · View only · Log only: opened a dialog
 - `034.png` small-phone: Settings › Children › Add a child
@@ -133,164 +133,163 @@ Made-up content: tools/screens-before.sh (done).
 - `059.png` small-phone: Settings › Trackers and buttons › Teething and potty (switched)
   - Teething and potty: switched on, then back
 - `060.png` small-phone: Settings › Trackers and buttons › Moments and journal (switched)
-  - Moments and journal: switched (no change shown), then back
+  - Moments and journal: switched on, then back
 - `061.png` small-phone: Settings › Trackers and buttons › Before baby (switched)
   - Before baby: switched on, then back
 - `062.png` small-phone: Settings › Trackers and buttons › For the parents (switched)
   - For the parents: switched on, then back
-- `063.png` small-phone: Settings › Trackers and buttons › Hand, Right (over the page)
-  - Hand, Right: opened a dialog
-- `064.png` small-phone: Settings › Trackers and buttons › Gentle vibration (switched)
+  - Hand, Right: did nothing on screen
+- `063.png` small-phone: Settings › Trackers and buttons › Gentle vibration (switched)
   - Gentle vibration: switched on, then back
-- `065.png` small-phone: Settings › Trackers and buttons › NFC stickers (over the page)
+- `064.png` small-phone: Settings › Trackers and buttons › NFC stickers (over the page)
   - NFC stickers: changed the page
-- `066.png` small-phone: Settings › Night look
+- `065.png` small-phone: Settings › Night look
   - Night look: opened Night look
-- `067.png` small-phone: Settings › Night look › Night look, When it gets dark (over the page)
+- `066.png` small-phone: Settings › Night look › Night look, When it gets dark (over the page)
   - Night look, When it gets dark: opened a dialog
   - From, 7:00pm: did nothing on screen
   - Until, 7:00am: did nothing on screen
-- `068.png` small-phone: Settings › Night look › Also when the phone goes dark (switched)
+- `067.png` small-phone: Settings › Night look › Also when the phone goes dark (switched)
   - Also when the phone goes dark: switched on, then back
-- `069.png` small-phone: Settings › Night look › Dimmer screen while it's on (switched)
+- `068.png` small-phone: Settings › Night look › Dimmer screen while it's on (switched)
   - Dimmer screen while it's on: switched on, then back
-- `070.png` small-phone: Settings › Night look › Bigger buttons at night (switched)
+- `069.png` small-phone: Settings › Night look › Bigger buttons at night (switched)
   - Bigger buttons at night: switched (no change shown), then back
-- `071.png` small-phone: Settings › Night look › Keep the screen on during a feed (switched)
+- `070.png` small-phone: Settings › Night look › Keep the screen on during a feed (switched)
   - Keep the screen on during a feed: switched on, then back
-- `072.png` small-phone: Settings › Notifications
+- `071.png` small-phone: Settings › Notifications
   - Notifications: opened Notifications
   - Running timers: opened another app or Android's own screen
-- `073.png` small-phone: Settings › Notifications › When someone logs something (switched)
+- `072.png` small-phone: Settings › Notifications › When someone logs something (switched)
   - When someone logs something: switched on, then back
-- `074.png` small-phone: Settings › Notifications › Need a hand? (switched)
+- `073.png` small-phone: Settings › Notifications › Need a hand? (switched)
   - Need a hand?: switched on, then back
-- `075.png` small-phone: Settings › Notifications › Get Need a hand? straight away (switched)
+- `074.png` small-phone: Settings › Notifications › Get Need a hand? straight away (switched)
   - Get Need a hand? straight away: switched on, then back
-- `076.png` small-phone: Settings › Notifications › Who's on handover (switched)
+- `075.png` small-phone: Settings › Notifications › Who's on handover (switched)
   - Who's on handover: switched (no change shown), then back
-- `077.png` small-phone: Settings › Notifications › Only when I'm on (switched)
+- `076.png` small-phone: Settings › Notifications › Only when I'm on (switched)
   - Only when I'm on: switched on, then back
-- `078.png` small-phone: Settings › Notifications › Feed-gap nudge, Off (over the page)
+- `077.png` small-phone: Settings › Notifications › Feed-gap nudge, Off (over the page)
   - Feed-gap nudge, Off: opened a dialog
-- `079.png` small-phone: Settings › Notifications › Formula bottle an hour old (switched)
+- `078.png` small-phone: Settings › Notifications › Formula bottle an hour old (switched)
   - Formula bottle an hour old: switched on, then back
-- `080.png` small-phone: Settings › Notifications › Medicines (switched)
+- `079.png` small-phone: Settings › Notifications › Medicines (switched)
   - Medicines: switched on, then back
-- `081.png` small-phone: Settings › Notifications › Milk use-by (switched)
+- `080.png` small-phone: Settings › Notifications › Milk use-by (switched)
   - Milk use-by: switched on, then back
-- `082.png` small-phone: Settings › Notifications › Pump parts wash (switched)
+- `081.png` small-phone: Settings › Notifications › Pump parts wash (switched)
   - Pump parts wash: switched on, then back
-- `083.png` small-phone: Settings › Notifications › Tummy time goal (switched)
+- `082.png` small-phone: Settings › Notifications › Tummy time goal (switched)
   - Tummy time goal: switched on, then back
-- `084.png` small-phone: Settings › Notifications › Water while breastfeeding (switched)
+- `083.png` small-phone: Settings › Notifications › Water while breastfeeding (switched)
   - Water while breastfeeding: switched on, then back
-- `085.png` small-phone: Settings › Notifications › How you're going (switched)
+- `084.png` small-phone: Settings › Notifications › How you're going (switched)
   - How you're going: switched on, then back
-- `086.png` small-phone: Settings › Notifications › Low stock (nappies, wipes, cream, formula) (switched)
+- `085.png` small-phone: Settings › Notifications › Low stock (nappies, wipes, cream, formula) (switched)
   - Low stock (nappies, wipes, cream, formula): switched on, then back
-- `087.png` small-phone: Settings › Notifications › Night shift starting (switched)
+- `086.png` small-phone: Settings › Notifications › Night shift starting (switched)
   - Night shift starting: switched on, then back
-- `088.png` small-phone: Settings › Notifications › Quiet hours, Off (over the page)
+- `087.png` small-phone: Settings › Notifications › Quiet hours, Off (over the page)
   - Quiet hours, Off: opened a dialog
-- `089.png` small-phone: Settings › Notifications › On the lock screen, Everything (over the page)
+- `088.png` small-phone: Settings › Notifications › On the lock screen, Everything (over the page)
   - On the lock screen, Everything: opened a dialog
   - Notification settings: opened another app or Android's own screen
-- `090.png` small-phone: Settings › Permissions
+- `089.png` small-phone: Settings › Permissions
   - Permissions: opened Permissions
   - Notifications, Allowed: opened another app or Android's own screen
   - App permissions: opened another app or Android's own screen
-- `091.png` small-phone: Settings › Make it yours
+- `090.png` small-phone: Settings › Make it yours
   - Make it yours: opened Make it yours
   - Add the Today widget: opened another app or Android's own screen
   - Add the Quick Settings tiles: did nothing on screen
-- `092.png` small-phone: Settings › Make it yours › Widget style, Match the app (over the page)
+- `091.png` small-phone: Settings › Make it yours › Widget style, Match the app (over the page)
   - Widget style, Match the app: opened a dialog
-- `093.png` small-phone: Settings › Make it yours › Colour ideas, Terracotta (over the page)
+- `092.png` small-phone: Settings › Make it yours › Colour ideas, Terracotta (over the page)
   - Colour ideas, Terracotta: opened a dialog
-- `094.png` small-phone: Settings › Make it yours › Theme, True black (over the page)
+- `093.png` small-phone: Settings › Make it yours › Theme, True black (over the page)
   - Theme, True black: opened a dialog
-- `095.png` small-phone: Settings › Make it yours › App colour (a list of 10)
+- `094.png` small-phone: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
-- `096.png` small-phone: Settings › Make it yours › Accent (a list of 10)
+- `095.png` small-phone: Settings › Make it yours › Accent (a list of 10)
   - Accent: opened a list of 10 choices
-- `097.png` small-phone: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `096.png` small-phone: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched on, then back
-- `098.png` small-phone: Settings › Make it yours › Style, Plenty (over the page)
+- `097.png` small-phone: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `099.png` small-phone: Settings › Make it yours › Corners, Round (over the page)
+- `098.png` small-phone: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `100.png` small-phone: Settings › Make it yours › Spacing, Normal (over the page)
+- `099.png` small-phone: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `101.png` small-phone: Settings › Make it yours › Names under the tabs, Always (over the page)
+- `100.png` small-phone: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
-- `102.png` small-phone: Settings › Accessibility
+- `101.png` small-phone: Settings › Accessibility
   - Accessibility: opened Accessibility
-- `103.png` small-phone: Settings › Accessibility › Text size, Normal (over the page)
+- `102.png` small-phone: Settings › Accessibility › Text size, Normal (over the page)
   - Text size, Normal: opened a dialog
-- `104.png` small-phone: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+- `103.png` small-phone: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
   - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
-- `105.png` small-phone: Settings › Accessibility › Bold text (switched)
+- `104.png` small-phone: Settings › Accessibility › Bold text (switched)
   - Bold text: switched on, then back
-- `106.png` small-phone: Settings › Accessibility › High contrast (switched)
+- `105.png` small-phone: Settings › Accessibility › High contrast (switched)
   - High contrast: switched on, then back
-- `107.png` small-phone: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+- `106.png` small-phone: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
   - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched on, then back
-- `108.png` small-phone: Settings › Accessibility › Easier reading spacing (switched)
+- `107.png` small-phone: Settings › Accessibility › Easier reading spacing (switched)
   - Easier reading spacing: switched on, then back
-- `109.png` small-phone: Settings › Accessibility › Show ticks on switches (switched)
+- `108.png` small-phone: Settings › Accessibility › Show ticks on switches (switched)
   - Show ticks on switches: switched on, then back
-- `110.png` small-phone: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+- `109.png` small-phone: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
   - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
-- `111.png` small-phone: Settings › Accessibility › Bigger buttons (switched)
+- `110.png` small-phone: Settings › Accessibility › Bigger buttons (switched)
   - Bigger buttons: switched on, then back
-- `112.png` small-phone: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+- `111.png` small-phone: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
   - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
-- `113.png` small-phone: Settings › Accessibility › No swiping (switched)
+- `112.png` small-phone: Settings › Accessibility › No swiping (switched)
   - No swiping: switched on, then back
-- `114.png` small-phone: Settings › Accessibility › Less motion (switched)
+- `113.png` small-phone: Settings › Accessibility › Less motion (switched)
   - Less motion: switched on, then back
-- `115.png` small-phone: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+- `114.png` small-phone: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
-- `116.png` small-phone: Settings › Accessibility › Messages stay longer (switched)
+- `115.png` small-phone: Settings › Accessibility › Messages stay longer (switched)
   - Messages stay longer: switched on, then back
   - Phone's accessibility settings: did nothing on screen
   - Language and region: did nothing on screen
-- `117.png` small-phone: Settings › Format
+- `116.png` small-phone: Settings › Format
   - Format: opened Format
-- `118.png` small-phone: Settings › Format › Units, Region default: Metric (over the page)
+- `117.png` small-phone: Settings › Format › Units, Region default: Metric (over the page)
   - Units, Region default: Metric: opened a dialog
-- `119.png` small-phone: Settings › Format › Temperature, Region default: Celsius (°C) (over the page)
+- `118.png` small-phone: Settings › Format › Temperature, Region default: Celsius (°C) (over the page)
   - Temperature, Region default: Celsius (°C): opened a dialog
-- `120.png` small-phone: Settings › Format › Currency, Region default: AUD (over the page)
+- `119.png` small-phone: Settings › Format › Currency, Region default: AUD (over the page)
   - Currency, Region default: AUD: opened a dialog
-- `121.png` small-phone: Settings › Format › Thousands marks, $1,234.00 (over the page)
+- `120.png` small-phone: Settings › Format › Thousands marks, $1,234.00 (over the page)
   - Thousands marks, $1,234.00: opened a dialog
-- `122.png` small-phone: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+- `121.png` small-phone: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `123.png` small-phone: Settings › Format › Date format, Region default: 19/12/2026 (over the page)
+- `122.png` small-phone: Settings › Format › Date format, Region default: 19/12/2026 (over the page)
   - Date format, Region default: 19/12/2026: opened a dialog
-- `124.png` small-phone: Settings › Format › Time format, Region default: 12-hour (over the page)
+- `123.png` small-phone: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `125.png` small-phone: Settings › Format › First day of the week, Region default: Monday (over the page)
+- `124.png` small-phone: Settings › Format › First day of the week, Region default: Monday (over the page)
   - First day of the week, Region default: Monday: opened a dialog
-- `126.png` small-phone: Settings › Privacy and security
+- `125.png` small-phone: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `127.png` small-phone: Settings › Privacy and security › App lock, Off (a list of 16)
+- `126.png` small-phone: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `128.png` small-phone: Settings › Privacy and security › Hide from screenshots (switched)
+- `127.png` small-phone: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched on, then back
-- `129.png` small-phone: Settings › Privacy and security › Offline mode (switched)
+- `128.png` small-phone: Settings › Privacy and security › Offline mode (switched)
   - Offline mode: switched on, then back
-- `130.png` small-phone: Settings › Privacy and security › Use a proxy or Tor, Off (over the page)
+- `129.png` small-phone: Settings › Privacy and security › Use a proxy or Tor, Off (over the page)
   - Use a proxy or Tor, Off: opened a dialog
-- `131.png` small-phone: Settings › Privacy and security › What this app sent. Nothing this month
+- `130.png` small-phone: Settings › Privacy and security › What this app sent. Nothing this month
   - What this app sent. Nothing this month: opened What this app sent
-- `132.png` small-phone: Settings › Privacy and security › Share privately (switched)
+- `131.png` small-phone: Settings › Privacy and security › Share privately (switched)
   - Share privately: switched (no change shown), then back
-- `133.png` small-phone: Settings › Privacy and security › Plain file names (switched)
+- `132.png` small-phone: Settings › Privacy and security › Plain file names (switched)
   - Plain file names: switched on, then back
-- `134.png` small-phone: Settings › Help
+- `133.png` small-phone: Settings › Help
   - Help: opened Help
   - How do I share with my partner?: did nothing on screen
   - How do I time a breastfeed?: did nothing on screen
@@ -302,7 +301,7 @@ Made-up content: tools/screens-before.sh (done).
   - How do I keep my things safe?: did nothing on screen
   - How do I get updates?: did nothing on screen
   - More help on the web: opened another app or Android's own screen
-- `135.png` small-phone: Settings › About
+- `134.png` small-phone: Settings › About
   - About: opened About
   - App version, 0.22.0: did nothing on screen
   - Core version, 0.33.0: did nothing on screen
